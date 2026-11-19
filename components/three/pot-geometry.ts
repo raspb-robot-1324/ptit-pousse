@@ -198,8 +198,7 @@ export type PartKind =
   | 'pod'
   | 'bezel'
   | 'screen'
-  | 'usb'
-  | 'window';
+  | 'usb';
 
 export interface Part {
   key: string;
@@ -278,13 +277,6 @@ function spigot(): THREE.BufferGeometry {
   const g = new THREE.CylinderGeometry(15, 15, 6, 44, 1, true);
   g.rotateX(Math.PI / 2);
   g.translate(0, 0, DIM.H + 3);
-  return g;
-}
-
-/** Model B: the 16 × 32 mm sight window, sitting in the +Y back wall. */
-function sightWindow(): THREE.BufferGeometry {
-  const g = new THREE.BoxGeometry(32, 2.4, 16);
-  g.translate(0, DIM.WBODY - 0.4, 55);
   return g;
 }
 
@@ -424,24 +416,14 @@ export function buildModule(kind: ModuleKey): Part[] {
   }
 
   if (kind === 'tower') {
-    parts.push(
-      {
-        key: `${kind}-spigot`,
-        kind: 'spigot',
-        geometry: bake(spigot()),
-        rest: V(0, 0, 0),
-        explode: V(0, 0.05, 0),
-        legend: 'Rim spigot · Ø30 mm',
-      },
-      {
-        key: `${kind}-window`,
-        kind: 'window',
-        geometry: bake(sightWindow()),
-        rest: V(0, 0, 0),
-        explode: V(0, 0.035, -0.03),
-        legend: '16 × 32 mm window',
-      },
-    );
+    parts.push({
+      key: `${kind}-spigot`,
+      kind: 'spigot',
+      geometry: bake(spigot()),
+      rest: V(0, 0, 0),
+      explode: V(0, 0.05, 0),
+      legend: 'Rim spigot · Ø30 mm',
+    });
   }
 
   if (kind === 'screen') {

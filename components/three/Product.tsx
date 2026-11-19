@@ -61,9 +61,8 @@ const COLOR: Partial<Record<string, string>> = {
   bezel: '#16181a',
   screen: '#0c0e10',
   usb: '#17181a',
-  window: '#aeb9b4',
 };
-const ROUGH: Partial<Record<string, number>> = { screen: 0.24, bezel: 0.42, reservoir: 0.5, window: 0.14 };
+const ROUGH: Partial<Record<string, number>> = { screen: 0.24, bezel: 0.42, reservoir: 0.5 };
 
 let striation: THREE.CanvasTexture | null = null;
 function printLines(): THREE.CanvasTexture | null {
