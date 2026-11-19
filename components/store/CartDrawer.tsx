@@ -82,7 +82,7 @@ export default function CartDrawer() {
                       <button type="button" onClick={() => setQty(line.key, line.qty - 1)} disabled={line.qty <= 1} aria-label="Decrease quantity">−</button>
                       <span>{line.qty}</span>
                       <button type="button" onClick={() => setQty(line.key, line.qty + 1)} disabled={line.qty >= 99} aria-label="Increase quantity">+</button>
-                      <button type="button" onClick={() => remove(line.key)} className="cart-close" style={{ marginLeft: '0.6rem' }} aria-label={`Remove ${line.variantName}`}>Remove</button>
+                      <button type="button" onClick={() => remove(line.key)} className="cart-remove" aria-label={`Remove ${line.variantName}`}>Remove</button>
                     </div>
                   </div>
                   <span className="price">{formatCad(line.unitCents * line.qty)}</span>

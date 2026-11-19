@@ -101,6 +101,7 @@ export default function StageCanvas() {
     <div className="stage-canvas" aria-hidden="true">
       <Canvas
         frameloop="never"
+        style={{ pointerEvents: 'none' }}
         dpr={[1, 1.75]}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', stencil: false }}
         onCreated={onCreated}
