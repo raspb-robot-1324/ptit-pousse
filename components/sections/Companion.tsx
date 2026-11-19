@@ -77,8 +77,6 @@ export default function Companion() {
                 </button>
               ))}
             </div>
-
-            <p className="companion-note">{s.note}</p>
           </div>
 
           <div className="companion-stage-col">
@@ -97,7 +95,7 @@ export default function Companion() {
               </div>
             </div>
             <p className="screen-caption">
-              Ø32 mm face · Ø38 mm bezel · <span className="screen-state">{line.state}</span>
+              The face, right now · <span className="screen-state">{line.state}</span>
             </p>
           </div>
         </div>
@@ -109,10 +107,10 @@ export default function Companion() {
             </StageView>
           </div>
           <dl className="companion-specs">
-            <div><dt>display</dt><dd>Ø32 mm round, Ø38 mm bezel</dd></div>
-            <div><dt>bay</dt><dd>34 × 42 × 10.5 mm</dd></div>
-            <div><dt>power</dt><dd>LiPo 402030, or 3 × AAA</dd></div>
-            <div><dt>rail</dt><dd>same dovetail as every module</dd></div>
+            <div><dt>face</dt><dd>32 mm round screen</dd></div>
+            <div><dt>listens for</dt><dd>one button, when you water</dd></div>
+            <div><dt>power</dt><dd>rechargeable, or 3 × AAA</dd></div>
+            <div><dt>joins</dt><dd>the same rail as every module</dd></div>
           </dl>
         </div>
 

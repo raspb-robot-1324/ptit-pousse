@@ -26,9 +26,15 @@ export default function Marquee({ text }: { text: string }) {
       const target = dir * (1 + Math.min(6, Math.abs(v) * 0.22));
       loop.timeScale(loop.timeScale() + (target - loop.timeScale()) * 0.08);
     };
-    gsap.ticker.add(tick);
-
-    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? loop.play() : loop.pause()));
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) {
+        loop.play();
+        gsap.ticker.add(tick);
+      } else {
+        loop.pause();
+        gsap.ticker.remove(tick);
+      }
+    });
     io.observe(el);
     return () => {
       io.disconnect();

@@ -55,7 +55,7 @@ export default function Hero() {
       .to('.hero-stage', {
         x: () => centre().x,
         y: () => centre().y,
-        scale: () => (window.innerWidth < 860 ? 1.45 : 1.12),
+        scale: () => (window.innerWidth < 860 && window.innerHeight > 520 ? 1.45 : 1.12),
         duration: 0.55,
         ease: 'power2.inOut',
       }, 0.06)

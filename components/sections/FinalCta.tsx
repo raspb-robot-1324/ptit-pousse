@@ -6,7 +6,7 @@ import { product } from '@/lib/product-data';
 import { siteConfig } from '@/lib/site-config';
 
 const MARQUEE =
-  'sliding dovetail · 78 × 78 mm module · 204.7 ml reservoir · 51.8 mm rail travel · 4.55 mm engagement · Ø32 mm face · printed in montréal · sold by the module · ';
+  'one rail, every module · 78 × 78 mm · 204.7 ml of water in the base · stacks, docks, comes apart · a small face that notices · printed in montréal · sold by the module · ';
 
 /**
  * One photograph, one line, one action. Then a marquee that names what the
@@ -38,7 +38,7 @@ export default function FinalCta() {
             <a href="#shop" className="btn btn-primary" data-magnetic>
               Buy a module <span className="arrow" aria-hidden="true">↗</span>
             </a>
-            <p className="final-price">from <b>{formatCents(fromCents)}</b> · printed in Montréal</p>
+            <p className="final-price">from <b>{formatCents(fromCents)}</b><span>printed to order in Montréal</span></p>
           </div>
         </div>
       </section>
@@ -54,7 +54,7 @@ export default function FinalCta() {
               no sensor in the soil.
             </p>
             <p className="meta" style={{ marginTop: '1.6rem', opacity: 0.55 }}>
-              Concept photography and character art are registered placeholders.
+              Lifestyle photography is illustrative.
             </p>
           </div>
 
@@ -77,7 +77,7 @@ export default function FinalCta() {
         <div className="footer-mark" aria-hidden="true">P’tit Pousse</div>
 
         <div className="wrap footer-bottom">
-          <span>© {new Date().getFullYear()} P’tit Pousse · preview build</span>
+          <span>© {new Date().getFullYear()} P’tit Pousse</span>
           <span>Designed and printed in Montréal, Québec</span>
         </div>
       </footer>

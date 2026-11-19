@@ -60,7 +60,6 @@ export default function InContext() {
             width={1536}
             height={936}
             sizes="100vw"
-            priority
           />
           <figcaption>
             <div className="t">Morning, on the sill.</div>
@@ -78,8 +77,6 @@ export default function InContext() {
             </figure>
           ))}
         </div>
-
-        <p className="meta gallery-note" data-reveal="fade">{s.note}</p>
       </div>
     </section>
   );

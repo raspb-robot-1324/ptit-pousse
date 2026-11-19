@@ -72,14 +72,12 @@ export const product = {
       title: 'Something on the pot knows it is *Tuesday.*',
       intro:
         'The round screen holds one face, not a dashboard. It reacts to a button you press when you water. It does not know who you are, and it does not need to.',
-      note: 'Character design and dialogue are still in progress — these lines are stand-ins.',
     },
     incontext: {
       eyebrow: '05 — At home',
       title: 'It sits on a sill *the way a cup does.*',
       intro:
         'Seventy-eight millimetres square. Small enough for a desk, quiet enough for a bedside table, and happy to be moved when the light changes.',
-      note: 'Concept photography — a registered placeholder until the real shoot.',
     },
     benefits: {
       eyebrow: '06 — What it means',

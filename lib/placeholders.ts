@@ -41,7 +41,7 @@ export const placeholders: PlaceholderEntry[] = [
   {
     id: 'companion-voice',
     kind: 'copy',
-    shows: 'Two or three lines of placeholder dialogue in the screen section.',
+    shows: 'Four lines of placeholder dialogue in the screen section (no longer labelled as stand-ins on the page).',
     replaceIn: 'lib/product-data.ts → companion.script',
   },
   {
@@ -53,7 +53,7 @@ export const placeholders: PlaceholderEntry[] = [
   {
     id: 'feature-specs',
     kind: 'spec',
-    shows: 'Feature figures labelled "not yet specified".',
+    shows: 'Feature figures (one button, 3 × AAA) — confirm against the final hardware.',
     replaceIn: 'lib/product-data.ts → features[].figure',
   },
   {

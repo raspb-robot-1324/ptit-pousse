@@ -10,7 +10,7 @@ import { useScene } from '@/lib/use-scene';
 import { product } from '@/lib/product-data';
 
 /**
- * Sticky graphic, scrolling argument. The stage stays put while three short
+ * Sticky graphic, scrolling argument. The stage stays put while the short
  * cases scroll past it; each one brings its module into frame, swings the
  * camera to the detail it is about, and opens the part while it is read.
  */
