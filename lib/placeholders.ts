@@ -1,0 +1,97 @@
+/**
+ * The placeholder register.
+ *
+ * `npm run verify` prints this list so nobody can ship the site believing an
+ * invented number is a real one. Delete a row only when the real value lands
+ * in `lib/site-config.ts` / `lib/product-data.ts`.
+ */
+
+export type PlaceholderKind =
+  | 'model'
+  | 'texture'
+  | 'photography'
+  | 'copy'
+  | 'price'
+  | 'spec'
+  | 'feature'
+  | 'policy';
+
+export interface PlaceholderEntry {
+  id: string;
+  kind: PlaceholderKind;
+  /** What the visitor currently sees. */
+  shows: string;
+  /** Where the real thing goes. */
+  replaceIn: string;
+}
+
+export const placeholders: PlaceholderEntry[] = [
+  {
+    id: 'companion-art',
+    kind: 'texture',
+    shows: 'A procedurally drawn round face on the Ø32 mm screen.',
+    replaceIn: 'lib/site-config.ts → character (mode: "texture" | "gltf")',
+  },
+  {
+    id: 'companion-name',
+    kind: 'copy',
+    shows: 'The neuter label "Companion" wherever the character is named.',
+    replaceIn: 'lib/site-config.ts → character.displayName',
+  },
+  {
+    id: 'companion-voice',
+    kind: 'copy',
+    shows: 'Two or three lines of placeholder dialogue in the screen section.',
+    replaceIn: 'lib/product-data.ts → companion.script',
+  },
+  {
+    id: 'feature-list',
+    kind: 'feature',
+    shows: 'Three feature sections built from a data array.',
+    replaceIn: 'lib/product-data.ts → features[] (add or remove entries freely)',
+  },
+  {
+    id: 'feature-specs',
+    kind: 'spec',
+    shows: 'Feature figures labelled "not yet specified".',
+    replaceIn: 'lib/product-data.ts → features[].figure',
+  },
+  {
+    id: 'lifestyle-photos',
+    kind: 'photography',
+    shows: 'Seven art-directed concept frames in public/images/*.webp (35mm film look). These are NOT photographs of the manufactured object.',
+    replaceIn: 'lib/site-config.ts → images / lifestyle.photos + mode: "photo-final"',
+  },
+  {
+    id: 'shipping-table',
+    kind: 'policy',
+    shows: 'Three shipping tiers with made-up prices and lead times.',
+    replaceIn: 'lib/site-config.ts → commerce.shipping',
+  },
+  {
+    id: 'tax-note',
+    kind: 'policy',
+    shows: '"GST/QST calculated at checkout."',
+    replaceIn: 'lib/site-config.ts → commerce.taxNote',
+  },
+  {
+    id: 'product-copy',
+    kind: 'copy',
+    shows: 'Draft marketing copy throughout.',
+    replaceIn: 'lib/product-data.ts (all `copy`/`blurb` fields)',
+  },
+  {
+    id: 'modular-model',
+    kind: 'model',
+    shows: 'Parametric Three.js geometry matching the CAD dimensions.',
+    replaceIn: 'lib/site-config.ts → models.* (kind: "gltf")',
+  },
+  {
+    id: 'reviews',
+    kind: 'copy',
+    shows: 'Nothing — there is no review section, because there are none.',
+    replaceIn: 'Only add reviews once real ones exist.',
+  },
+];
+
+export const placeholderIds = placeholders.map((p) => p.id);

@@ -1,0 +1,1 @@
+self.__REACT_LOADABLE_MANIFEST="{\"components/three/Stage.tsx -> @/components/three/StageCanvas\":{\"id\":\"components/three/Stage.tsx -> @/components/three/StageCanvas\",\"files\":[\"static/chunks/_app-pages-browser_components_three_StageCanvas_tsx.js\"]}}"

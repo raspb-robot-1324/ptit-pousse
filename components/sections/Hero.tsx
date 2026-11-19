@@ -1,0 +1,141 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import StageView from '@/components/three/StageView';
+import { HeroScene } from '@/components/three/scenes';
+import { gsap } from '@/lib/gsap';
+import { signals } from '@/lib/signals';
+import { useScene } from '@/lib/use-scene';
+import { product } from '@/lib/product-data';
+
+/**
+ * Room one. The headline is set, then taken apart by the scroll: each line
+ * leaves through its own mask while the pot's box travels to the centre of
+ * the screen, the object turns a quarter, and its real dimensions are drawn
+ * around it at poster size.
+ */
+export default function Hero() {
+  const h = product.hero;
+  const lines = [...h.lines, h.emphasis];
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => setOpen(true), 80);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  const ref = useScene<HTMLElement>((scope, reduced) => {
+    if (reduced) {
+      signals.hero.p = 0;
+      return;
+    }
+    const slot = scope.querySelector<HTMLElement>('.hero-slot')!;
+    const centre = () => {
+      const r = slot.getBoundingClientRect();
+      return {
+        x: window.innerWidth / 2 - (r.left + r.width / 2),
+        y: window.innerHeight * 0.5 - (r.top + r.height / 2),
+      };
+    };
+
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: {
+        trigger: scope,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: true,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => { signals.hero.p = self.progress; },
+      },
+    });
+
+    tl.fromTo('.hero-out, .hero-foot', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -28, duration: 0.16, stagger: 0.02 }, 0)
+      .fromTo('.hero-title .line-out', { yPercent: 0 }, { yPercent: -112, duration: 0.3, stagger: 0.07, ease: 'power2.in' }, 0.02)
+      .to('.hero-stage', {
+        x: () => centre().x,
+        y: () => centre().y,
+        scale: () => (window.innerWidth < 860 ? 1.45 : 1.12),
+        duration: 0.55,
+        ease: 'power2.inOut',
+      }, 0.06)
+      .fromTo('.hero-dims', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.5)
+      .fromTo('.dim-rule', { scaleX: 0 }, { scaleX: 1, duration: 0.2, stagger: 0.06, ease: 'power2.out' }, 0.52)
+      .fromTo('.dim .wm .w', { yPercent: 110 }, { yPercent: 0, duration: 0.18, stagger: 0.02, ease: 'power3.out' }, 0.56)
+      .to('.hero-dims', { autoAlpha: 0, y: -40, duration: 0.12, ease: 'power1.in' }, 0.9);
+
+    // The object rises into its box on load, behind the scissor, like a line
+    // of type rising behind its mask.
+    gsap.fromTo(signals.hero, { intro: 0 }, { intro: 1, duration: 2.2, ease: 'expo.out', delay: 0.25 });
+  });
+
+  return (
+    <section
+      id="top"
+      ref={ref}
+      className="pin hero-pin"
+      data-open={open ? 'true' : undefined}
+      data-chapter="intro — the pot"
+    >
+      <div className="pin-sticky hero-sticky">
+        <div className="hero-grid">
+          <div className="hero-copy">
+            <h1 className="d1 hero-title" aria-label={lines.join(' ')}>
+              {lines.map((line, i) => (
+                <span className="line-mask" key={line} aria-hidden="true">
+                  <span className="line-out">
+                    <span className="line" style={{ '--i': i } as React.CSSProperties}>
+                      {i === lines.length - 1 ? <span className="em">{line}</span> : line}
+                    </span>
+                  </span>
+                </span>
+              ))}
+            </h1>
+
+            <div className="hero-out">
+              <p className="hero-sub hero-in">{h.standfirst}</p>
+
+              <div className="hero-actions hero-in">
+                <a href="#anatomy" className="btn btn-primary" data-magnetic>
+                  {h.ctaPrimary} <span className="arrow" aria-hidden="true">↘</span>
+                </a>
+                <a href="#shop" className="text-link">{h.ctaSecondary}</a>
+              </div>
+            </div>
+          </div>
+
+          <div className="hero-slot">
+            <div className="hero-stage">
+              <StageView className="hero-view" label="P’tit Pousse planter with a small plant, three-quarter view">
+                <HeroScene />
+              </StageView>
+            </div>
+          </div>
+        </div>
+
+        <div className="hero-dims" aria-hidden="true">
+          <div className="dim dim-l">
+            <span className="dim-v"><span className="wm"><span className="w">78 × 78</span></span></span>
+            <span className="dim-rule" />
+            <span className="dim-k"><span className="wm"><span className="w">footprint, mm</span></span></span>
+          </div>
+          <div className="dim dim-r">
+            <span className="dim-v"><span className="wm"><span className="w">90</span></span></span>
+            <span className="dim-rule" />
+            <span className="dim-k"><span className="wm"><span className="w">height, mm</span></span></span>
+          </div>
+          <div className="dim dim-b">
+            <span className="dim-k"><span className="wm"><span className="w">204.7 ml reservoir · 2.4 mm wall · one rail</span></span></span>
+          </div>
+        </div>
+
+        <div className="hero-foot">
+          <div className="hero-foot-in hero-in">
+            <span className="hero-note"><i className="hero-cue" aria-hidden="true" />{h.note}</span>
+            <span className="hero-price">from $11 · printed in Montréal</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
