@@ -1,22 +1,52 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useStore, formatCad } from '@/components/store/StoreProvider';
 import { siteConfig } from '@/lib/site-config';
 import { getLenis } from '@/lib/lenis';
 
-/** Paper-white drawer. Checkout says it is disabled instead of pretending. */
+/** Paper-white drawer. Checkout hands off to Stripe's hosted page. */
 export default function CartDrawer() {
   const {
     lines, open, setOpen, remove, setQty, subtotalCents,
     shippingId, setShippingId, shippingCents, totalCents, count,
   } = useStore();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const checkout = async () => {
+    setPending(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/checkout/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          lines: lines.map((l) => ({ variantId: l.variantId, qty: l.qty })),
+          shippingId,
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+      if (!res.ok || !data.url) throw new Error(data.error ?? 'Checkout is unavailable right now.');
+      window.location.assign(data.url);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Checkout is unavailable right now.');
+      setPending(false);
+    }
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [setOpen]);
+
+  // Coming back from Stripe with the Back button restores this page from cache, mid-redirect.
+  useEffect(() => {
+    const onShow = () => setPending(false);
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, []);
 
   // The page behind an open drawer stays where it was.
   useEffect(() => {
@@ -82,16 +112,13 @@ export default function CartDrawer() {
 
           <button
             type="button"
-            disabled={siteConfig.commerce.paymentsEnabled === false || lines.length === 0}
-            onClick={() => {
-              if (!siteConfig.commerce.paymentsEnabled) {
-                window.alert('Preview storefront — payments are disabled. See project brief.');
-              }
-            }}
+            disabled={!siteConfig.commerce.paymentsEnabled || lines.length === 0 || pending}
+            onClick={checkout}
             className="btn btn-primary w-full"
           >
-            {siteConfig.commerce.paymentsEnabled ? 'Proceed to checkout' : 'Checkout disabled in preview'}
+            {pending ? 'Opening secure checkout…' : 'Proceed to checkout'}
           </button>
+          {error && <p className="meta" role="alert" style={{ marginTop: '0.75rem' }}>{error}</p>}
         </footer>
       </aside>
     </>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { useStore } from '@/components/store/StoreProvider';
 import { getLenis } from '@/lib/lenis';
 
@@ -19,6 +20,8 @@ const links = [
 export default function Header() {
   const [menu, setMenu] = useState(false);
   const { count, setOpen } = useStore();
+  // Bare #anchors let Lenis smooth-scroll on the home page; elsewhere they must leave the page.
+  const base = usePathname() === '/' ? '' : '/';
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false);
@@ -36,13 +39,13 @@ export default function Header() {
     <>
       <header className="site-header">
         <div className="header-inner">
-          <a href="#top" className="brand" aria-label="P’tit Pousse, back to top">
+          <a href={`${base}#top`} className="brand" aria-label="P’tit Pousse, back to top">
             P’tit Pousse<span className="tm">™</span>
           </a>
 
           <nav className="nav" aria-label="Primary">
             {links.map((l) => (
-              <a key={l.href} href={l.href}>{l.label}</a>
+              <a key={l.href} href={base + l.href}>{l.label}</a>
             ))}
           </nav>
 
@@ -73,7 +76,7 @@ export default function Header() {
         <div id="mobile-nav" className="mobile-menu">
           <nav aria-label="Primary, mobile">
             {links.map((l) => (
-              <a key={l.href} href={l.href} onClick={() => setMenu(false)}>{l.label}</a>
+              <a key={l.href} href={base + l.href} onClick={() => setMenu(false)}>{l.label}</a>
             ))}
           </nav>
         </div>

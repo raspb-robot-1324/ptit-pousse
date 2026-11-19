@@ -1,15 +1,25 @@
 # P'tit Pousse — build record
 
 Immersive, scroll-driven product site for the modular plant-pot system.
-Static export, no backend. Everything the final art/spec team will replace is
-isolated in `lib/site-config.ts` + `lib/product-data.ts`.
+The page is prerendered; checkout is one server route (`app/api/checkout`)
+that hands off to Stripe Checkout, so it deploys to Vercel, not as static
+files. Everything the final art/spec team will replace is isolated in
+`lib/site-config.ts` + `lib/product-data.ts`.
+
+## Store
+
+- Prices: `product.variants[].priceCents`. Shipping: `siteConfig.commerce.shipping`.
+  The server reads both; the browser only sends variant ids and quantities.
+- Env (see `.env.example`): `STRIPE_SECRET_KEY`, and `STRIPE_AUTOMATIC_TAX=true`
+  once Stripe Tax is activated.
+- Orders, receipts and refunds live in the Stripe dashboard.
 
 ## Run
 
 ```bash
 npm install --cache /tmp/npm-cache-dsh
 npm run dev          # http://localhost:3000
-npm run build        # static export -> ./out
+npm run build        # production build -> ./.next
 npm run verify       # typecheck + lint + build + print asset audit
 ```
 

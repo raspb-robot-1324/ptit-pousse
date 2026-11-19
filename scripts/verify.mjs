@@ -23,13 +23,13 @@ function ok(condition, message) {
 
 /* ---------------------------------------------------------------- the export */
 
-const outDir = join(root, 'out');
-if (!existsSync(outDir)) {
-  console.error('out/ is missing — run `npm run build` first.');
+const homeHtml = join(root, '.next', 'server', 'app', 'index.html');
+if (!existsSync(homeHtml)) {
+  console.error('.next/server/app/index.html is missing — run `npm run build` first.');
   process.exit(1);
 }
 
-const html = readFileSync(join(outDir, 'index.html'), 'utf8');
+const html = readFileSync(homeHtml, 'utf8');
 
 // Every section in the brief must have a landmark with a real accessible name.
 const anchors = [
@@ -86,21 +86,19 @@ for (const id of registered) {
   notes.push(`placeholder · ${id}`);
 }
 
-// No payments means the checkout must say so, not pretend.
+// Payments on means a processor must actually be wired, server-side.
+const route = join(root, 'app', 'api', 'checkout', 'route.ts');
+ok(config.includes('paymentsEnabled: true'), 'paymentsEnabled is not true');
+ok(existsSync(route), 'paymentsEnabled is true but app/api/checkout/route.ts is missing');
 ok(
-  config.includes('paymentsEnabled: false'),
-  'paymentsEnabled is no longer false but no processor is wired',
+  existsSync(route) && readFileSync(route, 'utf8').includes('product.variants') && readFileSync(route, 'utf8').includes('v.priceCents'),
+  'the checkout route no longer prices from lib/product-data.ts — the browser could set its own price',
 );
 ok(
-  html.includes('Preview storefront') && html.includes('no payment processor is wired yet'),
-  'the shop no longer states that no payment processor is wired',
+  readFileSync(join(root, 'components', 'store', 'CartDrawer.tsx'), 'utf8').includes("'/api/checkout/'"),
+  'the cart no longer posts to /api/checkout/',
 );
-ok(
-  readFileSync(join(root, 'components', 'store', 'CartDrawer.tsx'), 'utf8').includes(
-    "Checkout disabled in preview",
-  ),
-  'the cart no longer disables the checkout button',
-);
+ok(html.includes('Secure checkout by Stripe'), 'the shop no longer names its payment processor');
 
 /* ---------------------------------------------------------------- the report */
 

@@ -90,14 +90,15 @@ export const siteConfig = {
 
   commerce: {
     currency: 'CAD' as const,
-    /** Preview storefront: no payment processor is wired. */
-    paymentsEnabled: false,
+    /** Stripe Checkout via app/api/checkout. Needs STRIPE_SECRET_KEY on the server. */
+    paymentsEnabled: true,
+    /** `countries` is where Stripe will accept a shipping address; empty means no address is asked for. */
     shipping: [
-      { id: 'mtl', label: 'Montréal pickup', detail: 'Free · arrange by email', priceCents: 0, placeholder: true },
-      { id: 'ca', label: 'Canada Post, tracked', detail: '3–6 business days', priceCents: 1400, placeholder: true },
-      { id: 'us', label: 'US, tracked', detail: '6–10 business days', priceCents: 2200, placeholder: true },
+      { id: 'mtl', label: 'Montréal pickup', detail: 'Free · arrange by email', priceCents: 0, countries: [], days: null, placeholder: true },
+      { id: 'ca', label: 'Canada Post, tracked', detail: '3–6 business days', priceCents: 1400, countries: ['CA'], days: [3, 6], placeholder: true },
+      { id: 'us', label: 'US, tracked', detail: '6–10 business days', priceCents: 2200, countries: ['US'], days: [6, 10], placeholder: true },
     ],
-    taxNote: 'GST/QST calculated at checkout.',
+    taxNote: 'Taxes, if any, are shown at checkout.',
   },
 
   /** REPLACE: contact + policy links. */

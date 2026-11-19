@@ -37,7 +37,7 @@ export default function Shop() {
         </ul>
 
         <p className="meta shop-note" data-reveal="fade">
-          Preview storefront — no payment processor is wired yet
+          Secure checkout by Stripe · Prices in CAD
         </p>
       </div>
     </section>

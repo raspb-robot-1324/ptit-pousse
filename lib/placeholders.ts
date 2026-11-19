@@ -71,7 +71,7 @@ export const placeholders: PlaceholderEntry[] = [
   {
     id: 'tax-note',
     kind: 'policy',
-    shows: '"GST/QST calculated at checkout."',
+    shows: '"Taxes, if any, are shown at checkout." — GST/QST only apply once STRIPE_AUTOMATIC_TAX is on.',
     replaceIn: 'lib/site-config.ts → commerce.taxNote',
   },
   {
