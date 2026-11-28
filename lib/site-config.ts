@@ -101,10 +101,10 @@ export const siteConfig = {
     taxNote: 'Taxes, if any, are shown at checkout.',
   },
 
-  /** REPLACE: contact + policy links. */
   links: {
-    email: 'hello@ptitpousse.example',
-    instagram: 'https://instagram.com/',
+    email: 'ptit.pousse.official@gmail.com',
+    instagram: 'https://www.instagram.com/ptit_pousse_official/',
+    linkedin: 'https://www.linkedin.com/company/p-tit-pousse',
     source: '/pousse-web.zip',
   },
 } as const;

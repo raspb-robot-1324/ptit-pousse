@@ -5,7 +5,7 @@ import SplitText from '@/components/ui/SplitText';
 import Statement from '@/components/sections/Statement';
 import { gsap } from '@/lib/gsap';
 import { useScene } from '@/lib/use-scene';
-import { product } from '@/lib/product-data';
+import { useProduct, useLocale } from '@/lib/i18n/LocaleProvider';
 import { siteConfig } from '@/lib/site-config';
 
 /**
@@ -13,14 +13,24 @@ import { siteConfig } from '@/lib/site-config';
  * full width as it arrives, then three off-axis crops drifting at different
  * depths. Concept photographs, registered as placeholders.
  */
-const SCENES = [
-  { src: siteConfig.images.desk, label: 'On a desk', alt: 'Two docked planters on a pale desk in late afternoon light', speed: 10 },
-  { src: siteConfig.images.kitchen, label: 'Kitchen sill', alt: 'A small planter on a stone kitchen windowsill', speed: -6 },
-  { src: siteConfig.images.shelf, label: 'Shelf line', alt: 'Stacked modular planters on a shelf beside books', speed: 14 },
-];
+const SCENES = {
+  en: [
+    { src: siteConfig.images.desk, label: 'On a desk', alt: 'Two docked planters on a pale desk in late afternoon light', speed: 10 },
+    { src: siteConfig.images.kitchen, label: 'Kitchen sill', alt: 'A small planter on a stone kitchen windowsill', speed: -6 },
+    { src: siteConfig.images.shelf, label: 'Shelf line', alt: 'Stacked modular planters on a shelf beside books', speed: 14 },
+  ],
+  fr: [
+    { src: siteConfig.images.desk, label: 'Sur un bureau', alt: 'Deux pots accouplés sur un bureau pâle en fin d’après-midi', speed: 10 },
+    { src: siteConfig.images.kitchen, label: 'Rebord de cuisine', alt: 'Un petit pot sur un rebord de cuisine en pierre', speed: -6 },
+    { src: siteConfig.images.shelf, label: 'Sur une étagère', alt: 'Pots modulaires empilés sur une étagère près de livres', speed: 14 },
+  ],
+};
 
 export default function InContext() {
+  const product = useProduct();
+  const { locale } = useLocale();
   const s = product.sections.incontext;
+  const scenes = SCENES[locale];
 
   const ref = useScene<HTMLElement>((scope, reduced) => {
     if (reduced) return;
@@ -39,7 +49,7 @@ export default function InContext() {
   });
 
   return (
-    <section id="incontext" ref={ref} aria-labelledby="incontext-title" className="section rule-t" data-chapter="05 — at home">
+    <section id="incontext" ref={ref} aria-labelledby="incontext-title" className="section rule-t" data-chapter={product.chapters.incontext}>
       <div className="wrap">
         <div className="gallery-head">
           <div>
@@ -68,7 +78,7 @@ export default function InContext() {
         </figure>
 
         <div className="gallery-row">
-          {SCENES.map((scene, i) => (
+          {scenes.map((scene, i) => (
             <figure className="gallery-item" key={scene.label} data-reveal="up" style={{ '--i': i } as React.CSSProperties}>
               <div className="gallery-img" data-speed={scene.speed}>
                 <Image src={scene.src} alt={scene.alt} width={1536} height={936} sizes="(min-width: 900px) 33vw, 100vw" />

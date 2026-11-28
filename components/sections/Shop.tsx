@@ -4,21 +4,27 @@ import { useState } from 'react';
 import Image from 'next/image';
 import SplitText from '@/components/ui/SplitText';
 import { useStore } from '@/components/store/StoreProvider';
-import { product } from '@/lib/product-data';
+import { useProduct, useUi, useLocale } from '@/lib/i18n/LocaleProvider';
 import { siteConfig } from '@/lib/site-config';
 
-/** The three real modules, priced as confirmed. Three plates on a white wall. */
+/** The real modules, priced as confirmed. */
 const PLATES: Record<string, string> = {
   A: siteConfig.plates.core,
-  B: siteConfig.plates.towerStack,
-  C: siteConfig.plates.screen,
+  B: siteConfig.plates.screen,
 };
 
 export default function Shop() {
+  const product = useProduct();
+  const ui = useUi();
   const s = product.sections.shop;
 
   return (
-    <section id="shop" aria-labelledby="shop-title" className="section rule-t" data-chapter="07 — the modules">
+    <section
+      id="shop"
+      aria-labelledby="shop-title"
+      className="section rule-t"
+      data-chapter={product.chapters.shop}
+    >
       <div className="wrap">
         <div className="shop-head">
           <div>
@@ -30,14 +36,14 @@ export default function Shop() {
           <p className="lede shop-intro" data-reveal="up">{product.shippingCopy}</p>
         </div>
 
-        <ul className="shop-grid" role="list">
+        <ul className="shop-grid shop-grid-2" role="list">
           {product.variants.map((v, i) => (
             <ProductCard key={v.id} variantId={v.id} index={i} />
           ))}
         </ul>
 
         <p className="meta shop-note" data-reveal="fade">
-          Secure checkout by Stripe · Prices in CAD
+          {ui.secureCheckout}
         </p>
       </div>
     </section>
@@ -46,9 +52,13 @@ export default function Shop() {
 
 function ProductCard({ variantId, index }: { variantId: string; index: number }) {
   const { add } = useStore();
+  const product = useProduct();
+  const ui = useUi();
+  const { formatMoney } = useLocale();
   const v = product.variants.find((x) => x.id === variantId)!;
   const [qty, setQty] = useState(1);
   const [sent, setSent] = useState(false);
+  const preorder = Boolean(v.preorder);
 
   const onAdd = () => {
     add({
@@ -56,7 +66,7 @@ function ProductCard({ variantId, index }: { variantId: string; index: number })
       variantName: v.name,
       sku: v.sku,
       finishId: 'pla',
-      finishName: 'PLA, unprinted — ordered per module',
+      finishName: preorder ? `${ui.preorderBadge} · PLA` : 'PLA',
       unitCents: v.priceCents,
       qty,
       model: v.model,
@@ -64,6 +74,8 @@ function ProductCard({ variantId, index }: { variantId: string; index: number })
     setSent(true);
     window.setTimeout(() => setSent(false), 1400);
   };
+
+  const label = preorder ? product.cta.preorder : product.cta.addToCart;
 
   return (
     <li className="product" data-reveal="up" style={{ '--i': index } as React.CSSProperties}>
@@ -73,15 +85,16 @@ function ProductCard({ variantId, index }: { variantId: string; index: number })
           alt={`${v.name}, CAD plate`}
           width={1500}
           height={1000}
-          sizes="(min-width: 900px) 30vw, 100vw"
+          sizes="(min-width: 900px) 45vw, 100vw"
         />
         <span className="sku">{v.sku}</span>
+        {preorder && <span className="preorder-badge">{ui.preorderBadge}</span>}
       </div>
 
       <div className="product-info">
         <div className="product-top">
-          <h3 className="product-name">{v.name.replace('Model ', '')}</h3>
-          <span className="product-price">{formatCents(v.priceCents)}</span>
+          <h3 className="product-name">{v.name.replace(/^Model |^Modèle /, '')}</h3>
+          <span className="product-price">{formatMoney(v.priceCents)}</span>
         </div>
         <p className="product-blurb">{v.blurb}</p>
 
@@ -91,29 +104,20 @@ function ProductCard({ variantId, index }: { variantId: string; index: number })
 
         <div className="product-actions">
           <div className="qty">
-            <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label={`Decrease quantity of ${v.name}`}>−</button>
+            <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label={`${ui.decreaseQty} ${v.name}`}>−</button>
             <span aria-live="polite">{String(qty).padStart(2, '0')}</span>
-            <button type="button" onClick={() => setQty((q) => Math.min(99, q + 1))} aria-label={`Increase quantity of ${v.name}`}>+</button>
+            <button type="button" onClick={() => setQty((q) => Math.min(99, q + 1))} aria-label={`${ui.increaseQty} ${v.name}`}>+</button>
           </div>
           <button
             type="button"
-            className="btn btn-primary"
-            aria-label={`Add to cart — ${v.name}`}
+            className="btn btn-primary btn-cta"
+            aria-label={`${label} — ${v.name}`}
             onClick={onAdd}
           >
-            {sent ? 'Added' : 'Add to cart'}
+            {sent ? product.cta.added : label}
           </button>
         </div>
       </div>
     </li>
   );
-}
-
-function formatCents(cents: number): string {
-  return new Intl.NumberFormat('en-CA', {
-    style: 'currency',
-    currency: siteConfig.commerce.currency,
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(cents / 100);
 }

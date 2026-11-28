@@ -25,6 +25,8 @@ import { setLenis } from '@/lib/lenis';
 import { signals } from '@/lib/signals';
 import { prefersReducedMotion } from '@/lib/scroll';
 
+type ShopGate = 'above' | 'catching' | 'settled' | 'below';
+
 export default function Motion() {
   useEffect(() => {
     const root = document.documentElement;
@@ -36,6 +38,9 @@ export default function Motion() {
 
     let lenis: Lenis | null = null;
     let lenisTick: ((time: number) => void) | null = null;
+    let shopGate: ShopGate = 'above';
+    let offShopGate: (() => void) | null = null;
+
     if (!reduced) {
       lenis = new Lenis({ lerp: 0.09, smoothWheel: true, wheelMultiplier: 0.95, anchors: true, autoRaf: false });
       lenis.on('scroll', ScrollTrigger.update);
@@ -43,6 +48,79 @@ export default function Motion() {
       // First in the tick, so timelines and the canvas see this frame's scroll.
       gsap.ticker.add(lenisTick, false, true);
       setLenis(lenis);
+
+      /* ------------------------------------------------ snap lock: 07 shop
+         Wheel/touch into the section is intercepted: scroll locks and lands
+         on #shop. You cannot scroll past until that landing finishes. */
+
+      const shop = document.querySelector<HTMLElement>('#shop');
+      if (shop && lenis) {
+        const engine = lenis;
+        // Land far enough down that the secure-checkout line (and below) is on screen.
+        const shopTop = () => shop.getBoundingClientRect().top + engine.scroll;
+        const landY = () => {
+          const note = shop.querySelector<HTMLElement>('.shop-note');
+          const anchor = note ?? shop;
+          const bottom = anchor.getBoundingClientRect().bottom + engine.scroll;
+          // Keep a clear band above the buy dock / home indicator.
+          const pad = Math.round(88 + Math.min(48, window.innerHeight * 0.04));
+          return Math.max(0, bottom - window.innerHeight + pad);
+        };
+
+        const catchShop = () => {
+          if (shopGate === 'catching') return;
+          shopGate = 'catching';
+          engine.scrollTo(landY(), {
+            lock: true,
+            duration: 0.7,
+            easing: (t) => Math.min(1, 1.001 - 2 ** (-10 * t)),
+            onComplete: () => {
+              shopGate = 'settled';
+            },
+          });
+        };
+
+        const onShopVirtual = ({ deltaY, event }: { deltaY: number; event: Event & { lenisStopPropagation?: boolean } }) => {
+          if (shopGate === 'catching' || engine.isLocked) {
+            event.lenisStopPropagation = true;
+            event.preventDefault();
+            return;
+          }
+
+          const target = landY();
+          const view = window.innerHeight;
+          const scroll = engine.scroll;
+
+          // Catch once the shop header is approaching — then land on the checkout line.
+          if (shopGate === 'above' && deltaY > 0 && scroll >= shopTop() - view * 0.58) {
+            event.lenisStopPropagation = true;
+            event.preventDefault();
+            catchShop();
+          }
+        };
+
+        const onShopScroll = (instance: Lenis) => {
+          const target = landY();
+          const view = window.innerHeight;
+          const scroll = instance.scroll;
+
+          if (shopGate !== 'catching') {
+            if (scroll < shopTop() - view * 0.9) shopGate = 'above';
+            else if (shopGate === 'settled' && scroll > target + 48) shopGate = 'below';
+            else if (shopGate === 'below' && scroll <= target + 12) shopGate = 'settled';
+          }
+
+          // Safety: overshot past the landing without settling — pull back.
+          if (shopGate === 'above' && scroll > target + 2) catchShop();
+        };
+
+        const offVirtual = engine.on('virtual-scroll', onShopVirtual);
+        engine.on('scroll', onShopScroll);
+        offShopGate = () => {
+          offVirtual();
+          engine.off('scroll', onShopScroll);
+        };
+      }
     }
 
     const ctx = gsap.context(() => {
@@ -99,8 +177,9 @@ export default function Motion() {
 
       const label = document.querySelector<HTMLElement>('.bar-chapter');
       gsap.utils.toArray<HTMLElement>('[data-chapter]').forEach((sec) => {
-        const name = sec.dataset.chapter ?? '';
         const show = () => {
+          // Read live so language toggles update the chapter name.
+          const name = sec.dataset.chapter ?? '';
           if (!label || label.dataset.name === name) return;
           label.dataset.name = name;
           gsap.killTweensOf(label);
@@ -117,6 +196,7 @@ export default function Motion() {
           onEnterBack: show,
         });
       });
+
     });
 
     /* ------------------------------------------------ progress + header hide */
@@ -183,6 +263,7 @@ export default function Motion() {
       window.removeEventListener('load', refresh);
       window.removeEventListener('scroll', onScroll);
       if (fine) window.removeEventListener('pointermove', onPointer);
+      offShopGate?.();
       ctx.revert();
       if (lenisTick) gsap.ticker.remove(lenisTick);
       lenis?.destroy();

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useStore, formatCad } from '@/components/store/StoreProvider';
+import { useUi, useLocale } from '@/lib/i18n/LocaleProvider';
 import { siteConfig } from '@/lib/site-config';
 import { getLenis } from '@/lib/lenis';
 
@@ -11,8 +12,12 @@ export default function CartDrawer() {
     lines, open, setOpen, remove, setQty, subtotalCents,
     shippingId, setShippingId, shippingCents, totalCents, count,
   } = useStore();
+  const ui = useUi();
+  const { locale, formatMoney } = useLocale();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const money = (cents: number) => (locale === 'fr' ? formatMoney(cents, 2) : formatCad(cents));
 
   const checkout = async () => {
     setPending(true);
@@ -24,6 +29,7 @@ export default function CartDrawer() {
         body: JSON.stringify({
           lines: lines.map((l) => ({ variantId: l.variantId, qty: l.qty })),
           shippingId,
+          locale,
         }),
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
@@ -41,14 +47,12 @@ export default function CartDrawer() {
     return () => window.removeEventListener('keydown', onKey);
   }, [setOpen]);
 
-  // Coming back from Stripe with the Back button restores this page from cache, mid-redirect.
   useEffect(() => {
     const onShow = () => setPending(false);
     window.addEventListener('pageshow', onShow);
     return () => window.removeEventListener('pageshow', onShow);
   }, []);
 
-  // The page behind an open drawer stays where it was.
   useEffect(() => {
     const lenis = getLenis();
     if (open) lenis?.stop();
@@ -60,16 +64,16 @@ export default function CartDrawer() {
   return (
     <>
       <div className="cart-backdrop" onClick={() => setOpen(false)} aria-hidden="true" />
-      <aside className="cart-panel" role="dialog" aria-modal="true" aria-label="Shopping cart" data-lenis-prevent>
+      <aside className="cart-panel" role="dialog" aria-modal="true" aria-label={ui.cartTitle} data-lenis-prevent>
         <header className="cart-head">
-          <h2>Your modules</h2>
-          <button type="button" className="cart-close" onClick={() => setOpen(false)} aria-label="Close cart">Close ✕</button>
+          <h2>{ui.cartTitle}</h2>
+          <button type="button" className="cart-close" onClick={() => setOpen(false)} aria-label={ui.close}>{ui.cartClose}</button>
         </header>
 
         <div className="cart-body">
           {lines.length === 0 ? (
             <p className="body-copy" style={{ padding: '2rem 0' }}>
-              Nothing here yet. Pick a module and we will keep it for you.
+              {ui.cartEmpty}
             </p>
           ) : (
             <ul role="list">
@@ -79,13 +83,13 @@ export default function CartDrawer() {
                     <h3>{line.variantName}</h3>
                     <p className="sub">{line.finishName}</p>
                     <div className="cart-qty">
-                      <button type="button" onClick={() => setQty(line.key, line.qty - 1)} disabled={line.qty <= 1} aria-label="Decrease quantity">−</button>
+                      <button type="button" onClick={() => setQty(line.key, line.qty - 1)} disabled={line.qty <= 1} aria-label={ui.decreaseQty}>−</button>
                       <span>{line.qty}</span>
-                      <button type="button" onClick={() => setQty(line.key, line.qty + 1)} disabled={line.qty >= 99} aria-label="Increase quantity">+</button>
-                      <button type="button" onClick={() => remove(line.key)} className="cart-remove" aria-label={`Remove ${line.variantName}`}>Remove</button>
+                      <button type="button" onClick={() => setQty(line.key, line.qty + 1)} disabled={line.qty >= 99} aria-label={ui.increaseQty}>+</button>
+                      <button type="button" onClick={() => remove(line.key)} className="cart-remove" aria-label={`${ui.remove} ${line.variantName}`}>{ui.remove}</button>
                     </div>
                   </div>
-                  <span className="price">{formatCad(line.unitCents * line.qty)}</span>
+                  <span className="price">{money(line.unitCents * line.qty)}</span>
                 </li>
               ))}
             </ul>
@@ -93,30 +97,30 @@ export default function CartDrawer() {
         </div>
 
         <footer className="cart-foot">
-          <div className="cart-row"><span className="meta">Subtotal</span><span className="num">{formatCad(subtotalCents)}</span></div>
+          <div className="cart-row"><span className="meta">{ui.subtotal}</span><span className="num">{money(subtotalCents)}</span></div>
 
           <fieldset className="cart-shipping">
-            <legend className="eyebrow" style={{ marginBottom: '0.6rem' }}>Shipping</legend>
+            <legend className="eyebrow" style={{ marginBottom: '0.6rem' }}>{ui.shipping}</legend>
             {siteConfig.commerce.shipping.map((tier) => (
               <label key={tier.id}>
                 <input type="radio" name="shipping" checked={shippingId === tier.id} onChange={() => setShippingId(tier.id)} />
                 <span style={{ flex: 1 }}>{tier.label} <span className="meta">· {tier.detail}</span></span>
-                <span className="num">{formatCad(count ? tier.priceCents : 0)}</span>
+                <span className="num">{money(count ? tier.priceCents : 0)}</span>
               </label>
             ))}
           </fieldset>
 
-          <div className="cart-row"><span className="meta">Shipping</span><span className="num">{formatCad(shippingCents)}</span></div>
-          <div className="cart-row total"><span>Total</span><span className="num">{formatCad(totalCents)}</span></div>
+          <div className="cart-row"><span className="meta">{ui.shipping}</span><span className="num">{money(shippingCents)}</span></div>
+          <div className="cart-row total"><span>{ui.total}</span><span className="num">{money(totalCents)}</span></div>
           <p className="meta" style={{ margin: '0.5rem 0 1.1rem', opacity: 0.6 }}>{siteConfig.commerce.taxNote}</p>
 
           <button
             type="button"
             disabled={!siteConfig.commerce.paymentsEnabled || lines.length === 0 || pending}
             onClick={checkout}
-            className="btn btn-primary w-full"
+            className="btn btn-primary btn-cta w-full"
           >
-            {pending ? 'Opening secure checkout…' : 'Proceed to checkout'}
+            {pending ? ui.checkoutPending : ui.checkout}
           </button>
           {error && <p className="meta" role="alert" style={{ marginTop: '0.75rem' }}>{error}</p>}
         </footer>

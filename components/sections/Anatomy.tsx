@@ -8,21 +8,22 @@ import { ScrollTrigger } from '@/lib/gsap';
 import { scrollToY } from '@/lib/lenis';
 import { signals } from '@/lib/signals';
 import { useScene } from '@/lib/use-scene';
-import { product } from '@/lib/product-data';
+import SectionCta from '@/components/ui/SectionCta';
+import { useProduct } from '@/lib/i18n/LocaleProvider';
 import type { ModuleKey } from '@/components/three/pot-geometry';
 
-const DIRS: Record<ModuleKey, [number, number, number]> = {
+const DIRS: Partial<Record<ModuleKey, [number, number, number]>> = {
   core: [0.24, 0.13, 0.41],
-  tower: [-0.12, 0.13, 0.45],
   screen: [0.2, 0.1, 0.42],
 };
 
 /**
- * Three modules, one pinned frame. Each module owns a third of the scroll:
- * the reel hands the frame from one object to the next, the tab under the
+ * Two modules, one pinned frame. Each module owns half of the scroll: the
+ * reel hands the frame from one object to the next, the tab under the
  * reader fills as its chapter is read, and pressing a tab travels to it.
  */
 export default function Anatomy() {
+  const product = useProduct();
   const s = product.sections.anatomy;
   const [active, setActive] = useState(0);
   const activeRef = useRef(0);
@@ -30,8 +31,13 @@ export default function Anatomy() {
   const trigger = useRef<ScrollTrigger | null>(null);
 
   const slots = useMemo<Slot[]>(
-    () => product.modules.map((m) => ({ model: m.id as ModuleKey, plant: m.id === 'core', dir: DIRS[m.id as ModuleKey] })),
-    [],
+    () =>
+      product.modules.map((m) => ({
+        model: m.id as ModuleKey,
+        plant: m.id === 'core',
+        dir: DIRS[m.id as ModuleKey] ?? [0.2, 0.1, 0.42],
+      })),
+    [product.modules],
   );
   const scene = useMemo(
     () => <CarouselScene slots={slots} source={() => signals.anatomy} fill={0.8} />,
@@ -76,7 +82,7 @@ export default function Anatomy() {
   const current = product.modules[active];
 
   return (
-    <section id="anatomy" ref={ref} aria-labelledby="anatomy-title" className="anatomy" data-chapter="01 — three modules">
+    <section id="anatomy" ref={ref} aria-labelledby="anatomy-title" className="anatomy" data-chapter={product.chapters.anatomy}>
       <div className="wrap section-head">
         <p className="eyebrow">{s.eyebrow}</p>
         <h2 id="anatomy-title" className="d2" data-reveal="set">
@@ -138,6 +144,10 @@ export default function Anatomy() {
             </div>
           </div>
         </div>
+      </div>
+
+      <div className="wrap section-cta-wrap">
+        <SectionCta />
       </div>
     </section>
   );

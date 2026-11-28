@@ -8,7 +8,8 @@ import SplitText from '@/components/ui/SplitText';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
 import { signals } from '@/lib/signals';
 import { useScene } from '@/lib/use-scene';
-import { product } from '@/lib/product-data';
+import SectionCta from '@/components/ui/SectionCta';
+import { useProduct } from '@/lib/i18n/LocaleProvider';
 
 type FaceState = 'idle' | 'curious' | 'thirsty' | 'happy';
 
@@ -19,6 +20,7 @@ type FaceState = 'idle' | 'curious' | 'thirsty' | 'happy';
  * siteConfig.character without touching this file.
  */
 export default function Companion() {
+  const product = useProduct();
   const c = product.companion;
   const s = product.sections.companion;
   const steps = c.script.length;
@@ -52,7 +54,8 @@ export default function Companion() {
   });
 
   return (
-    <section id="companion" ref={ref} className="pin companion-pin" data-theme="dark" data-chapter="04 — the screen">
+    <>
+    <section id="companion" ref={ref} className="pin companion-pin" data-theme="dark" data-chapter={product.chapters.companion}>
       <div className="pin-sticky companion-sticky">
         <div className="companion-grid wrap">
           <div className="companion-copy-col">
@@ -110,12 +113,16 @@ export default function Companion() {
             <div><dt>face</dt><dd>32 mm round screen</dd></div>
             <div><dt>listens for</dt><dd>one button, when you water</dd></div>
             <div><dt>power</dt><dd>rechargeable, or 3 × AAA</dd></div>
-            <div><dt>joins</dt><dd>the same rail as every module</dd></div>
+            <div><dt>joins</dt><dd>the same rail as the Core</dd></div>
           </dl>
         </div>
 
         <div className="companion-meter" aria-hidden="true"><i /></div>
       </div>
     </section>
+    <div className="wrap section-cta-wrap">
+      <SectionCta />
+    </div>
+    </>
   );
 }

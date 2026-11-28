@@ -6,7 +6,7 @@ import { HeroScene } from '@/components/three/scenes';
 import { gsap } from '@/lib/gsap';
 import { signals } from '@/lib/signals';
 import { useScene } from '@/lib/use-scene';
-import { product } from '@/lib/product-data';
+import { useProduct } from '@/lib/i18n/LocaleProvider';
 
 /**
  * Room one. The headline is set, then taken apart by the scroll: each line
@@ -15,6 +15,7 @@ import { product } from '@/lib/product-data';
  * around it at poster size.
  */
 export default function Hero() {
+  const product = useProduct();
   const h = product.hero;
   const lines = [...h.lines, h.emphasis];
   const [open, setOpen] = useState(false);
@@ -50,8 +51,10 @@ export default function Hero() {
       },
     });
 
-    tl.fromTo('.hero-out, .hero-foot', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -28, duration: 0.16, stagger: 0.02 }, 0)
-      .fromTo('.hero-title .line-out', { yPercent: 0 }, { yPercent: -112, duration: 0.3, stagger: 0.07, ease: 'power2.in' }, 0.02)
+    tl.fromTo('.hero-out', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -28, duration: 0.16 }, 0)
+      .fromTo('.hero-title .line-out', { yPercent: 0 }, { yPercent: -112, duration: 0.28, stagger: 0.06, ease: 'power2.in' }, 0.02)
+      // Headline is fully gone before the dimension callouts land.
+      .to('.hero-title', { autoAlpha: 0, duration: 0.08 }, 0.38)
       .to('.hero-stage', {
         x: () => centre().x,
         y: () => centre().y,
@@ -75,7 +78,7 @@ export default function Hero() {
       ref={ref}
       className="pin hero-pin"
       data-open={open ? 'true' : undefined}
-      data-chapter="intro — the pot"
+      data-chapter={product.chapters.intro}
     >
       <div className="pin-sticky hero-sticky">
         <div className="hero-grid">
@@ -96,10 +99,12 @@ export default function Hero() {
               <p className="hero-sub hero-in">{h.standfirst}</p>
 
               <div className="hero-actions hero-in">
-                <a href="#anatomy" className="btn btn-primary" data-magnetic>
+                <a href="#anatomy" className="btn btn-primary btn-lg" data-magnetic>
                   {h.ctaPrimary} <span className="arrow" aria-hidden="true">↘</span>
                 </a>
-                <a href="#shop" className="text-link">{h.ctaSecondary}</a>
+                <a href="#shop" className="btn btn-primary btn-cta" data-magnetic>
+                  {h.ctaSecondary} <span className="arrow" aria-hidden="true">↗</span>
+                </a>
               </div>
             </div>
           </div>
@@ -129,12 +134,6 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className="hero-foot">
-          <div className="hero-foot-in hero-in">
-            <span className="hero-note"><i className="hero-cue" aria-hidden="true" />{h.note}</span>
-            <span className="hero-price">from $11 · printed in Montréal</span>
-          </div>
-        </div>
       </div>
     </section>
   );

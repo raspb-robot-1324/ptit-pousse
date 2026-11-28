@@ -3,15 +3,9 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useStore } from '@/components/store/StoreProvider';
+import { useLocale, useUi } from '@/lib/i18n/LocaleProvider';
+import { LOCALE_LABEL, type Locale } from '@/lib/i18n/ui';
 import { getLenis } from '@/lib/lenis';
-
-/** lowercase and blunt, like the reference */
-const links = [
-  { href: '#anatomy', label: 'the pot' },
-  { href: '#architecture', label: 'the rail' },
-  { href: '#companion', label: 'the screen' },
-  { href: '#shop', label: 'buy' },
-];
 
 /**
  * Scrolled, hidden and dark states live on <html> as classes written by the
@@ -20,8 +14,18 @@ const links = [
 export default function Header() {
   const [menu, setMenu] = useState(false);
   const { count, setOpen } = useStore();
+  const { locale, setLocale } = useLocale();
+  const ui = useUi();
   // Bare #anchors let Lenis smooth-scroll on the home page; elsewhere they must leave the page.
   const base = usePathname() === '/' ? '' : '/';
+
+  const links = [
+    { href: '#anatomy', label: ui.nav.pot },
+    { href: '#architecture', label: ui.nav.rail },
+    { href: '#companion', label: ui.nav.screen },
+    { href: '#shop', label: ui.nav.buy },
+    { href: '#faq', label: ui.nav.faq },
+  ];
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false);
@@ -34,6 +38,11 @@ export default function Header() {
     if (menu) lenis?.stop();
     else lenis?.start();
   }, [menu]);
+
+  const toggleLocale = (next: Locale) => {
+    setLocale(next);
+    setMenu(false);
+  };
 
   return (
     <>
@@ -50,13 +59,26 @@ export default function Header() {
           </nav>
 
           <div className="header-actions">
+            <div className="lang-toggle" role="group" aria-label={ui.language}>
+              {(['en', 'fr'] as const).map((l) => (
+                <button
+                  key={l}
+                  type="button"
+                  className={`lang-btn ${locale === l ? 'is-active' : ''}`}
+                  aria-pressed={locale === l}
+                  onClick={() => toggleLocale(l)}
+                >
+                  {LOCALE_LABEL[l]}
+                </button>
+              ))}
+            </div>
             <button
               type="button"
               className="cart-btn"
               onClick={() => setOpen(true)}
-              aria-label={`Open cart, ${count} item${count === 1 ? '' : 's'}`}
+              aria-label={ui.cartAria(count)}
             >
-              <span>cart</span>
+              <span>{ui.cart}</span>
               <span className="cart-count">{String(count).padStart(2, '0')}</span>
             </button>
             <button
@@ -66,7 +88,7 @@ export default function Header() {
               aria-controls="mobile-nav"
               onClick={() => setMenu((v) => !v)}
             >
-              {menu ? 'close' : 'menu'}
+              {menu ? ui.close : ui.menu}
             </button>
           </div>
         </div>
@@ -79,6 +101,19 @@ export default function Header() {
               <a key={l.href} href={base + l.href} onClick={() => setMenu(false)}>{l.label}</a>
             ))}
           </nav>
+          <div className="lang-toggle lang-toggle-mobile" role="group" aria-label={ui.language}>
+            {(['en', 'fr'] as const).map((l) => (
+              <button
+                key={l}
+                type="button"
+                className={`lang-btn ${locale === l ? 'is-active' : ''}`}
+                aria-pressed={locale === l}
+                onClick={() => toggleLocale(l)}
+              >
+                {LOCALE_LABEL[l]}
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </>

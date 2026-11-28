@@ -36,7 +36,7 @@ export interface StoreState {
 }
 
 const CartContext = createContext<StoreState | null>(null);
-const STORAGE_KEY = 'pp.cart.v1';
+const STORAGE_KEY = 'pp.cart.v2';
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -50,7 +50,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as { lines?: CartLine[]; shippingId?: string };
-        if (Array.isArray(parsed.lines)) setLines(parsed.lines);
+        if (Array.isArray(parsed.lines)) {
+          setLines(
+            parsed.lines.filter(
+              (l) => (l.variantId === 'A' || l.variantId === 'B') && (l.sku === 'PP-A' || l.sku === 'PP-B'),
+            ),
+          );
+        }
         if (parsed.shippingId) setShippingId(parsed.shippingId);
       }
     } catch {

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import type Stripe from 'stripe';
 import { getStripe } from '@/lib/stripe';
 import { product } from '@/lib/product-data';
+import { productFr } from '@/lib/i18n/product-fr';
 import { siteConfig } from '@/lib/site-config';
 
 export const dynamic = 'force-dynamic';
@@ -11,6 +12,7 @@ type Country = Stripe.Checkout.SessionCreateParams.ShippingAddressCollection.All
 interface CheckoutBody {
   lines?: { variantId?: unknown; qty?: unknown }[];
   shippingId?: unknown;
+  locale?: unknown;
 }
 
 /**
@@ -42,19 +44,23 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Pick a shipping option.' }, { status: 400 });
   }
 
+  const locale = body.locale === 'fr' ? 'fr' : 'en';
+  const catalog = locale === 'fr' ? productFr : product;
   const currency = siteConfig.commerce.currency.toLowerCase();
   const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [...qtyByVariant].map(([id, qty]) => {
-    const v = product.variants.find((x) => x.id === id)!;
+    const priced = product.variants.find((x) => x.id === id)!;
+    const labeled = catalog.variants.find((x) => x.id === id) ?? priced;
+    const preorderTag = priced.preorder ? (locale === 'fr' ? 'Précommande — ' : 'Pre-order — ') : '';
     return {
       quantity: qty,
       price_data: {
         currency,
-        unit_amount: v.priceCents,
+        unit_amount: priced.priceCents,
         tax_behavior: 'exclusive',
         product_data: {
-          name: `P’tit Pousse ${v.name}`,
-          description: v.blurb,
-          metadata: { sku: v.sku },
+          name: `${preorderTag}P’tit Pousse ${labeled.name}`,
+          description: labeled.blurb,
+          metadata: { sku: priced.sku, preorder: priced.preorder ? '1' : '0' },
         },
       },
     };

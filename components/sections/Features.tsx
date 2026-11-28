@@ -7,7 +7,7 @@ import SplitText from '@/components/ui/SplitText';
 import { ScrollTrigger } from '@/lib/gsap';
 import { signals } from '@/lib/signals';
 import { useScene } from '@/lib/use-scene';
-import { product } from '@/lib/product-data';
+import { useProduct } from '@/lib/i18n/LocaleProvider';
 
 /**
  * Sticky graphic, scrolling argument. The stage stays put while the short
@@ -15,10 +15,11 @@ import { product } from '@/lib/product-data';
  * camera to the detail it is about, and opens the part while it is read.
  */
 export default function Features() {
+  const product = useProduct();
   const s = product.sections.features;
   const slots = useMemo<Slot[]>(
     () => product.features.map((f) => ({ model: f.model, dir: f.focus, explode: 0.9 })),
-    [],
+    [product.features],
   );
   const scene = useMemo(
     () => <CarouselScene slots={slots} source={() => signals.features} fill={0.66} />,
@@ -56,7 +57,7 @@ export default function Features() {
   });
 
   return (
-    <section id="features" ref={ref} aria-labelledby="features-title" className="features" data-chapter="03 — in the details">
+    <section id="features" ref={ref} aria-labelledby="features-title" className="features" data-chapter={product.chapters.features}>
       <div className="wrap section-head">
         <p className="eyebrow">{s.eyebrow}</p>
         <h2 id="features-title" className="d2" data-reveal="set">

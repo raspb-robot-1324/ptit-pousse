@@ -18,9 +18,9 @@ export function getLenis(): Lenis | null {
 }
 
 /** Smooth-scroll to a y offset, falling back to native scrolling. */
-export function scrollToY(y: number, immediate = false) {
+export function scrollToY(y: number, immediate = false, duration = 1.4) {
   if (instance) {
-    instance.scrollTo(y, { immediate, duration: 1.4 });
+    instance.scrollTo(y, { immediate, duration });
   } else {
     window.scrollTo({ top: y, behavior: immediate ? 'auto' : 'smooth' });
   }

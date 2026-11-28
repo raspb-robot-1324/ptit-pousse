@@ -148,12 +148,13 @@ export function CarouselScene({
 /* ==================================================================== rail */
 
 /**
- * Core and Tower, mated. Scroll lifts the Tower off the rail while the camera
- * swings round and pulls back, so the open joint is the last thing in frame.
+ * Core and Screen, mated. Scroll lifts the Screen off the rail while the
+ * camera swings round and pulls back, so the open joint is the last thing
+ * in frame.
  */
 export function ArchScene() {
-  const closed = useMemo(() => envelope('core', { stack: 'tower' }), []);
-  const open = useMemo(() => envelope('core', { stack: 'tower', opened: true }), []);
+  const closed = useMemo(() => envelope('core', { stack: 'screen' }), []);
+  const open = useMemo(() => envelope('core', { stack: 'screen', opened: true }), []);
   const d1 = useMemo(() => v3(0.54, 0.13, 0.92).normalize(), []);
   const d2 = useMemo(() => v3(0.16, 0.28, 1.05).normalize(), []);
   const stack = useRef<THREE.Group>(null);
@@ -185,7 +186,7 @@ export function ArchScene() {
       <Sway base={0.36} spin>
         <ModuleGroup kind="core" explode={opened} />
         <group ref={stack} position={[0, MM, 0]}>
-          <ModuleGroup kind="tower" />
+          <ModuleGroup kind="screen" />
         </group>
       </Sway>
     </>

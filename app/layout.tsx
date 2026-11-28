@@ -2,9 +2,11 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import '../styles/globals.css';
 import { StoreProvider } from '@/components/store/StoreProvider';
+import { LocaleProvider } from '@/lib/i18n/LocaleProvider';
 import Header from '@/components/chrome/Header';
 import Motion from '@/components/chrome/Motion';
 import BottomBar from '@/components/chrome/BottomBar';
+import BuyDock from '@/components/chrome/BuyDock';
 import CartDrawer from '@/components/store/CartDrawer';
 import Stage from '@/components/three/Stage';
 
@@ -16,9 +18,9 @@ import Stage from '@/components/three/Stage';
  * OWN-WORLD   One grotesk. Black on white. A single dark room for the rail
  *             and a single dark room for the face. No gradients, no grain,
  *             no washes, no accent colour. Hairlines at full opacity.
- * STORY       Hero → why it exists → three modules → the joint, pinned and
+ * STORY       Hero → why it exists → two modules → the joint, pinned and
  *             pulled apart → the details → the face → rooms → consequences
- *             → buy → close. Every room is one idea.
+ *             → buy → ask → close. Every room is one idea.
  * FIRST VIEW  Split hero: headline left at display scale, the pot alone on
  *             the right, one pill button, a fixed bottom bar carrying the
  *             live scroll position.
@@ -36,7 +38,7 @@ const sans = localFont({
 });
 
 const description =
-  'P’tit Pousse is a modular 3D-printed planter made in Montréal. One sliding dovetail rail lets every module dock, stack and come apart. A small round screen keeps a quiet companion. No app, no sensor, no water near the electronics.';
+  'P’tit Pousse is a modular 3D-printed planter made in Montréal. One sliding dovetail rail lets Core and Screen dock and come apart. A small round screen keeps a quiet companion. No app, no sensor, no water near the electronics.';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://ptitpousse.example'),
@@ -80,14 +82,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <StoreProvider>
-          <Header />
-          <main id="main">{children}</main>
-          <Stage />
-          <BottomBar />
-          <CartDrawer />
-          <Motion />
-        </StoreProvider>
+        <LocaleProvider>
+          <StoreProvider>
+            <Header />
+            <main id="main">{children}</main>
+            <Stage />
+            <BottomBar />
+            <BuyDock />
+            <CartDrawer />
+            <Motion />
+          </StoreProvider>
+        </LocaleProvider>
       </body>
     </html>
   );

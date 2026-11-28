@@ -1,0 +1,20 @@
+'use client';
+
+import { useProduct } from '@/lib/i18n/LocaleProvider';
+
+/**
+ * Always-visible conversion dock. Sits above the chapter bar on desktop;
+ * becomes the sole bottom chrome on phones where the chapter bar is hidden.
+ */
+export default function BuyDock() {
+  const product = useProduct();
+
+  return (
+    <div className="buy-dock" role="region" aria-label={product.cta.buyNow}>
+      <span className="buy-dock-price">{product.cta.stickyPrice}<span>· {product.hero.priceNote.split('·')[1]?.trim() ?? 'Montréal'}</span></span>
+      <a href="#shop" className="btn btn-primary btn-cta buy-dock-btn" data-magnetic>
+        {product.cta.buyNow} <span className="arrow" aria-hidden="true">↗</span>
+      </a>
+    </div>
+  );
+}

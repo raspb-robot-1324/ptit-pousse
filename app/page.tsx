@@ -7,12 +7,14 @@ import Companion from '@/components/sections/Companion';
 import InContext from '@/components/sections/InContext';
 import Benefits from '@/components/sections/Benefits';
 import Shop from '@/components/sections/Shop';
+import Faq from '@/components/sections/Faq';
 import FinalCta from '@/components/sections/FinalCta';
 
 /**
  * The page is an argument, in order: feel it, understand why it exists,
- * choose a module, watch the joint come apart, look at the details, meet the
- * companion, see it in a room, weigh the consequences, buy one, close.
+ * choose between Core and Screen, watch the joint come apart, look at the
+ * details, meet the companion, see it in a room, weigh the consequences,
+ * buy one, ask, close.
  * Section order is a design decision, not a refactor.
  */
 export default function Page() {
@@ -27,6 +29,7 @@ export default function Page() {
       <InContext />
       <Benefits />
       <Shop />
+      <Faq />
       <FinalCta />
     </>
   );

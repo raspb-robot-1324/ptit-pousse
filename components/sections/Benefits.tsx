@@ -1,14 +1,23 @@
+'use client';
+
 import SplitText from '@/components/ui/SplitText';
 import Statement from '@/components/sections/Statement';
-import { product } from '@/lib/product-data';
+import SectionCta from '@/components/ui/SectionCta';
+import { useProduct } from '@/lib/i18n/LocaleProvider';
 
 /** Consequences, not adjectives. Each rule is drawn before its row is set. */
 export default function Benefits() {
+  const product = useProduct();
   const s = product.sections.benefits;
   const benefits = product.benefits.filter((b) => !b.placeholder);
 
   return (
-    <section id="benefits" aria-labelledby="benefits-title" className="section rule-t" data-chapter="06 — what it means">
+    <section
+      id="benefits"
+      aria-labelledby="benefits-title"
+      className="section rule-t"
+      data-chapter={product.chapters.benefits}
+    >
       <div className="wrap">
         <div className="benefits-head">
           <div>
@@ -29,6 +38,8 @@ export default function Benefits() {
             </div>
           ))}
         </div>
+
+        <SectionCta />
       </div>
     </section>
   );

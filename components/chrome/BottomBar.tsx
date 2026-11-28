@@ -1,3 +1,7 @@
+'use client';
+
+import { useUi } from '@/lib/i18n/LocaleProvider';
+
 /**
  * A fixed bar at the bottom of the viewport: three plain promises on the left,
  * the chapter being read and a live scroll readout on the right. Difference
@@ -5,12 +9,14 @@
  * Motion.tsx writes the chapter, the line and the percentage directly.
  */
 export default function BottomBar() {
+  const ui = useUi();
+
   return (
     <div className="bottom-bar" aria-hidden="true">
       <div className="bar-left">
-        <span className="promise">build it up <b>·</b></span>
-        <span className="promise">take it apart <b>·</b></span>
-        <span className="promise">keep it alive</span>
+        <span className="promise">{ui.promises[0]} <b>·</b></span>
+        <span className="promise">{ui.promises[1]} <b>·</b></span>
+        <span className="promise">{ui.promises[2]}</span>
       </div>
       <div className="bar-right">
         <span className="bar-chapter-mask"><span className="bar-chapter">intro — the pot</span></span>

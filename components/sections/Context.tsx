@@ -3,7 +3,7 @@
 import SplitText from '@/components/ui/SplitText';
 import { gsap } from '@/lib/gsap';
 import { useScene } from '@/lib/use-scene';
-import { product } from '@/lib/product-data';
+import { useProduct } from '@/lib/i18n/LocaleProvider';
 
 /**
  * Why it exists. A small window of a room opens to fill the screen, and the
@@ -11,6 +11,7 @@ import { product } from '@/lib/product-data';
  * speed of the scroll — one at a time, over it.
  */
 export default function Context() {
+  const product = useProduct();
   const m = product.manifesto;
   const steps = [m.quote, m.body[0], m.body[1]];
 
@@ -63,14 +64,14 @@ export default function Context() {
   });
 
   return (
-    <section id="context" ref={ref} className="pin context-pin" data-theme="dark" data-chapter="intro — why it exists">
+    <section id="context" ref={ref} className="pin context-pin" data-theme="dark" data-chapter={product.chapters.context}>
       <div className="pin-sticky context-sticky">
         <figure className="context-media">
           <img src="/images/shelf.webp" alt="" width={1536} height={936} />
           <div className="context-scrim" />
         </figure>
 
-        <p className="eyebrow context-eyebrow">Why it exists</p>
+        <p className="eyebrow context-eyebrow">{product.chapters.context}</p>
 
         <div className="context-lines">
           {steps.map((text, i) => (
