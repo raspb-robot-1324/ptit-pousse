@@ -100,7 +100,7 @@ export async function POST(req: NextRequest) {
         items: [...qtyByVariant].map(([id, qty]) => `${id}×${qty}`).join(', '),
       },
       success_url: `${origin}/checkout/success/?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/#shop`,
+      cancel_url: `${origin}/checkout/cancel/`,
     });
 
     if (!session.url) throw new Error('Stripe returned no checkout URL');

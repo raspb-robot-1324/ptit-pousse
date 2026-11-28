@@ -72,9 +72,7 @@ export default function CartDrawer() {
 
         <div className="cart-body">
           {lines.length === 0 ? (
-            <p className="body-copy" style={{ padding: '2rem 0' }}>
-              {ui.cartEmpty}
-            </p>
+            <p className="body-copy cart-empty">{ui.cartEmpty}</p>
           ) : (
             <ul role="list">
               {lines.map((line) => (
@@ -82,7 +80,7 @@ export default function CartDrawer() {
                   <div>
                     <h3>{line.variantName}</h3>
                     <p className="sub">{line.finishName}</p>
-                    <div className="cart-qty">
+                    <div className="cart-qty" role="group" aria-label={line.variantName}>
                       <button type="button" onClick={() => setQty(line.key, line.qty - 1)} disabled={line.qty <= 1} aria-label={ui.decreaseQty}>−</button>
                       <span>{line.qty}</span>
                       <button type="button" onClick={() => setQty(line.key, line.qty + 1)} disabled={line.qty >= 99} aria-label={ui.increaseQty}>+</button>
@@ -100,19 +98,37 @@ export default function CartDrawer() {
           <div className="cart-row"><span className="meta">{ui.subtotal}</span><span className="num">{money(subtotalCents)}</span></div>
 
           <fieldset className="cart-shipping">
-            <legend className="eyebrow" style={{ marginBottom: '0.6rem' }}>{ui.shipping}</legend>
-            {siteConfig.commerce.shipping.map((tier) => (
-              <label key={tier.id}>
-                <input type="radio" name="shipping" checked={shippingId === tier.id} onChange={() => setShippingId(tier.id)} />
-                <span style={{ flex: 1 }}>{tier.label} <span className="meta">· {tier.detail}</span></span>
-                <span className="num">{money(count ? tier.priceCents : 0)}</span>
-              </label>
-            ))}
+            <legend className="eyebrow cart-shipping-legend">{ui.shipping}</legend>
+            <div className="ship-options" role="radiogroup" aria-label={ui.shipping}>
+              {siteConfig.commerce.shipping.map((tier) => {
+                const selected = shippingId === tier.id;
+                return (
+                  <label
+                    key={tier.id}
+                    className={`ship-option ${selected ? 'is-selected' : ''}`}
+                  >
+                    <input
+                      type="radio"
+                      name="shipping"
+                      className="ship-option-input"
+                      checked={selected}
+                      onChange={() => setShippingId(tier.id)}
+                    />
+                    <span className="ship-option-mark" aria-hidden="true" />
+                    <span className="ship-option-copy">
+                      <span className="ship-option-label">{tier.label}</span>
+                      <span className="ship-option-detail meta">{tier.detail}</span>
+                    </span>
+                    <span className="ship-option-price num">{money(count ? tier.priceCents : 0)}</span>
+                  </label>
+                );
+              })}
+            </div>
           </fieldset>
 
           <div className="cart-row"><span className="meta">{ui.shipping}</span><span className="num">{money(shippingCents)}</span></div>
           <div className="cart-row total"><span>{ui.total}</span><span className="num">{money(totalCents)}</span></div>
-          <p className="meta" style={{ margin: '0.5rem 0 1.1rem', opacity: 0.6 }}>{siteConfig.commerce.taxNote}</p>
+          <p className="meta cart-tax-note">{siteConfig.commerce.taxNote}</p>
 
           <button
             type="button"
@@ -122,7 +138,14 @@ export default function CartDrawer() {
           >
             {pending ? ui.checkoutPending : ui.checkout}
           </button>
-          {error && <p className="meta" role="alert" style={{ marginTop: '0.75rem' }}>{error}</p>}
+          {error && (
+            <div className="cart-alert" role="alert">
+              <p>{error}</p>
+              <button type="button" className="cart-alert-dismiss" onClick={() => setError(null)}>
+                {ui.close}
+              </button>
+            </div>
+          )}
         </footer>
       </aside>
     </>
