@@ -234,7 +234,12 @@ export const productFr: ProductCatalog = {
     {
       id: 'what',
       q: 'Qu’est-ce que P’tit Pousse ?',
-      a: 'Un pot de plantes modulaire imprimé en 3D à Montréal. Core et Screen partagent le même rail coulissant : ils s’accouplent et se séparent sans support ni outil. Le Screen porte un petit visage compagnon qui remarque quand vous oubliez d’arroser.',
+      a: 'P’tit Pousse est un pot de plantes modulaire imprimé en 3D à Montréal. Core et Screen partagent le même rail coulissant : ils s’accouplent et se séparent sans support ni outil. Le Screen porte un petit visage compagnon qui remarque quand vous oubliez d’arroser.',
+    },
+    {
+      id: 'spelling',
+      q: 'Ça s’écrit Petit Pousse ou P’tit Pousse ?',
+      a: 'La marque s’écrit P’tit Pousse — avec une apostrophe après le P (P’tit), pas Petit. Le site est ptit-pousse.com. C’est une marque de pots modulaires de Montréal, distincte des autres entreprises qui utilisent l’orthographe Petit Pousse.',
     },
     {
       id: 'modules',

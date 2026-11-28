@@ -19,6 +19,8 @@ export const UNITS = { mm: 0.001 } as const;
 export const siteConfig = {
   brand: {
     name: "P'tit Pousse",
+    /** Apostrophe after P — not “Petit Pousse” (a different / common misspelling). */
+    spellingNote: "P'tit (with apostrophe), not Petit",
     tagline: 'A plant that asks for water.',
     city: 'Montréal',
   },

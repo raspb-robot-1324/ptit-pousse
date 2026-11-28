@@ -20,11 +20,12 @@ export default function Header() {
   const base = usePathname() === '/' ? '' : '/';
 
   const links = [
-    { href: '#anatomy', label: ui.nav.pot },
-    { href: '#architecture', label: ui.nav.rail },
-    { href: '#companion', label: ui.nav.screen },
-    { href: '#shop', label: ui.nav.buy },
-    { href: '#faq', label: ui.nav.faq },
+    { href: `${base}#anatomy`, label: ui.nav.pot },
+    { href: `${base}#architecture`, label: ui.nav.rail },
+    { href: `${base}#companion`, label: ui.nav.screen },
+    { href: `${base}#shop`, label: ui.nav.buy },
+    { href: '/guide/', label: 'guides' },
+    { href: '/about/', label: 'about' },
   ];
 
   useEffect(() => {
@@ -54,7 +55,7 @@ export default function Header() {
 
           <nav className="nav" aria-label="Primary">
             {links.map((l) => (
-              <a key={l.href} href={base + l.href}>{l.label}</a>
+              <a key={l.href} href={l.href}>{l.label}</a>
             ))}
           </nav>
 
@@ -98,7 +99,7 @@ export default function Header() {
         <div id="mobile-nav" className="mobile-menu">
           <nav aria-label="Primary, mobile">
             {links.map((l) => (
-              <a key={l.href} href={base + l.href} onClick={() => setMenu(false)}>{l.label}</a>
+              <a key={l.href} href={l.href} onClick={() => setMenu(false)}>{l.label}</a>
             ))}
           </nav>
           <div className="lang-toggle lang-toggle-mobile" role="group" aria-label={ui.language}>

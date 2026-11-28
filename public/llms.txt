@@ -1,11 +1,25 @@
 # P'tit Pousse
 
-> Modular 3D-printed planter designed and printed in Montréal, Québec. Core and Screen modules dock on one sliding dovetail rail. Optional round-screen companion reminds you to water — no app, no soil sensor, no Wi-Fi.
+> P'tit Pousse (spelled P'tit with an apostrophe — not "Petit Pousse") is a modular 3D-printed planter designed and printed in Montréal, Québec. Core and Screen modules dock on one sliding dovetail rail. Optional round-screen companion reminds you to water — no app, no soil sensor, no Wi-Fi.
+
+## Brand spelling
+- Official name: P'tit Pousse
+- Also written: Ptit Pousse, ptit pousse, ptit-pousse
+- Domain: https://ptit-pousse.com
+- Not the same entity as businesses branded "Petit Pousse"
 
 ## Site
 - Homepage: https://ptit-pousse.com/
-- Shop anchor: https://ptit-pousse.com/#shop
+- About: https://ptit-pousse.com/about/
+- Core (Model A): https://ptit-pousse.com/shop/core/
+- Screen (Model B): https://ptit-pousse.com/shop/screen/
+- Guides: https://ptit-pousse.com/guide/
 - FAQ: https://ptit-pousse.com/#faq
+
+## Guides
+- Watering without an app: https://ptit-pousse.com/guide/watering-without-an-app/
+- Desk plants for small spaces: https://ptit-pousse.com/guide/desk-plants-small-spaces/
+- Modular planter vs smart pot: https://ptit-pousse.com/guide/modular-planter-vs-smart-pot/
 
 ## Product facts
 - Brand: P'tit Pousse
@@ -21,7 +35,7 @@
 - Currency: CAD
 
 ## Variants
-- Model A — Core (SKU PP-A): from CAD $25 — pot + reservoir, docks to Screen
+- Model A — Core (SKU PP-A): CAD $25 — pot + reservoir, docks to Screen
 - Model B — Screen (SKU PP-B): CAD $35 — pot with display bay; pre-order
 
 ## Shipping

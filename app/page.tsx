@@ -9,6 +9,7 @@ import Benefits from '@/components/sections/Benefits';
 import Shop from '@/components/sections/Shop';
 import Faq from '@/components/sections/Faq';
 import FinalCta from '@/components/sections/FinalCta';
+import JsonLd from '@/components/seo/JsonLd';
 
 /**
  * The page is an argument, in order: feel it, understand why it exists,
@@ -20,6 +21,7 @@ import FinalCta from '@/components/sections/FinalCta';
 export default function Page() {
   return (
     <>
+      <JsonLd />
       <Hero />
       <Context />
       <Anatomy />

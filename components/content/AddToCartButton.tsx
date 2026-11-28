@@ -1,0 +1,39 @@
+'use client';
+
+import { useState } from 'react';
+import { useStore } from '@/components/store/StoreProvider';
+import { useProduct, useUi } from '@/lib/i18n/LocaleProvider';
+
+/** Minimal cart CTA for product pages (no full shop card chrome). */
+export default function AddToCartButton({ variantId }: { variantId: 'A' | 'B' }) {
+  const { add } = useStore();
+  const product = useProduct();
+  const ui = useUi();
+  const v = product.variants.find((x) => x.id === variantId)!;
+  const [sent, setSent] = useState(false);
+  const preorder = Boolean(v.preorder);
+
+  const onAdd = () => {
+    add({
+      variantId: v.id,
+      variantName: v.name,
+      sku: v.sku,
+      finishId: 'pla',
+      finishName: preorder ? `${ui.preorderBadge} · PLA` : 'PLA',
+      unitCents: v.priceCents,
+      qty: 1,
+      model: v.model,
+    });
+    setSent(true);
+    window.setTimeout(() => setSent(false), 1400);
+  };
+
+  return (
+    <button type="button" className="btn btn-primary btn-cta" onClick={onAdd} data-magnetic>
+      {sent ? product.cta.added : preorder ? product.cta.preorder : product.cta.addToCart}
+      <span className="arrow" aria-hidden="true">
+        ↗
+      </span>
+    </button>
+  );
+}

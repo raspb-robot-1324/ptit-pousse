@@ -2,10 +2,16 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import SplitText from '@/components/ui/SplitText';
 import { useStore } from '@/components/store/StoreProvider';
 import { useProduct, useUi, useLocale } from '@/lib/i18n/LocaleProvider';
 import { siteConfig } from '@/lib/site-config';
+
+const PRODUCT_HREF: Record<string, string> = {
+  A: '/shop/core/',
+  B: '/shop/screen/',
+};
 
 /** The real modules, priced as confirmed. */
 const PLATES: Record<string, string> = {
@@ -93,7 +99,9 @@ function ProductCard({ variantId, index }: { variantId: string; index: number })
 
       <div className="product-info">
         <div className="product-top">
-          <h3 className="product-name">{v.name.replace(/^Model |^Modèle /, '')}</h3>
+          <h3 className="product-name">
+            <Link href={PRODUCT_HREF[v.id] ?? '/#shop'}>{v.name.replace(/^Model |^Modèle /, '')}</Link>
+          </h3>
           <span className="product-price">{formatMoney(v.priceCents)}</span>
         </div>
         <p className="product-blurb">{v.blurb}</p>

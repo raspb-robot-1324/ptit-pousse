@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { useProduct } from '@/lib/i18n/LocaleProvider';
 
 /**
@@ -8,11 +9,12 @@ import { useProduct } from '@/lib/i18n/LocaleProvider';
  */
 export default function BuyDock() {
   const product = useProduct();
+  const shopHref = usePathname() === '/' ? '#shop' : '/#shop';
 
   return (
     <div className="buy-dock" role="region" aria-label={product.cta.buyNow}>
       <span className="buy-dock-price">{product.cta.stickyPrice}<span>· {product.hero.priceNote.split('·')[1]?.trim() ?? 'Montréal'}</span></span>
-      <a href="#shop" className="btn btn-primary btn-cta buy-dock-btn" data-magnetic>
+      <a href={shopHref} className="btn btn-primary btn-cta buy-dock-btn" data-magnetic>
         {product.cta.buyNow} <span className="arrow" aria-hidden="true">↗</span>
       </a>
     </div>

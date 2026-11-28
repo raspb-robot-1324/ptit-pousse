@@ -1,0 +1,141 @@
+import type { Metadata } from 'next';
+import Image from 'next/image';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import ContentHeader from '@/components/content/ContentHeader';
+import SiteFooter from '@/components/chrome/SiteFooter';
+import PageJsonLd from '@/components/seo/PageJsonLd';
+import { getGuide, guides } from '@/lib/content/guides';
+import { articleLd, buildPageMetadata } from '@/lib/seo';
+
+export function generateStaticParams() {
+  return guides.map((g) => ({ slug: g.slug }));
+}
+
+export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+  const guide = getGuide(params.slug);
+  if (!guide) return {};
+  return buildPageMetadata({
+    title: guide.title,
+    description: guide.description,
+    path: `/guide/${guide.slug}/`,
+    type: 'article',
+    image: { url: guide.heroImage, alt: guide.heroAlt },
+  });
+}
+
+export default function GuidePage({ params }: { params: { slug: string } }) {
+  const guide = getGuide(params.slug);
+  if (!guide) notFound();
+
+  const others = guides.filter((g) => g.slug !== guide.slug);
+
+  const faqLd =
+    guide.faq.length > 0
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: guide.faq.map((item) => ({
+            '@type': 'Question',
+            name: item.q,
+            acceptedAnswer: { '@type': 'Answer', text: item.a },
+          })),
+        }
+      : null;
+
+  return (
+    <>
+      <PageJsonLd data={articleLd(guide)} />
+      {faqLd && <PageJsonLd data={faqLd} />}
+      <article className="content-page">
+        <ContentHeader
+          eyebrow={guide.eyebrow}
+          title={guide.title}
+          lede={guide.description}
+          crumbs={[
+            { href: '/', label: 'Home' },
+            { href: '/guide/', label: 'Guides' },
+            { label: guide.title },
+          ]}
+        />
+
+        <div className="wrap">
+          <figure className="guide-hero-fig">
+            <Image
+              src={guide.heroImage}
+              alt={guide.heroAlt}
+              width={1536}
+              height={936}
+              sizes="100vw"
+              priority
+            />
+            <figcaption className="meta">
+              {guide.readingMinutes} min read · Updated {guide.dateModified}
+            </figcaption>
+          </figure>
+        </div>
+
+        <div className="wrap content-body guide-body">
+          {guide.intro.map((p) => (
+            <p key={p.slice(0, 48)}>{p}</p>
+          ))}
+
+          {guide.sections.map((section) => (
+            <section key={section.heading}>
+              <h2>{section.heading}</h2>
+              {section.paragraphs.map((p) => (
+                <p key={p.slice(0, 48)}>{p}</p>
+              ))}
+              {section.list && (
+                <ul>
+                  {section.list.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))}
+
+          {guide.faq.length > 0 && (
+            <section>
+              <h2>Questions</h2>
+              <dl className="guide-faq">
+                {guide.faq.map((item) => (
+                  <div key={item.q}>
+                    <dt>{item.q}</dt>
+                    <dd>{item.a}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+
+          <p className="content-cta-row">
+            <Link href={guide.cta.href} className="btn btn-primary btn-cta">
+              {guide.cta.label} <span className="arrow" aria-hidden="true">↗</span>
+            </Link>
+            <Link href="/guide/" className="text-link">
+              All guides →
+            </Link>
+          </p>
+
+          <h2>Keep reading</h2>
+          <ul className="content-related">
+            {others.map((g) => (
+              <li key={g.slug}>
+                <Link href={`/guide/${g.slug}/`}>{g.title}</Link>
+              </li>
+            ))}
+            <li>
+              <Link href="/shop/core/">Shop Core</Link>
+            </li>
+            <li>
+              <Link href="/shop/screen/">Shop Screen</Link>
+            </li>
+          </ul>
+        </div>
+      </article>
+      <SiteFooter />
+    </>
+  );
+}

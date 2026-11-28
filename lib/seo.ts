@@ -1,24 +1,38 @@
+import type { Metadata } from 'next';
 import { product, fromPriceCents } from '@/lib/product-data';
 import { siteConfig } from '@/lib/site-config';
 
 /** Canonical production origin — matches the Vercel custom domain. */
 export const SITE_URL = 'https://ptit-pousse.com';
 
+/** Official spelling — apostrophe after P. Not “Petit Pousse”. */
 export const SITE_NAME = "P'tit Pousse";
 
+/** Spellings people type / Google may treat as variants of the brand entity. */
+export const SITE_NAME_ALIASES = [
+  "P'tit Pousse",
+  'P’tit Pousse',
+  'Ptit Pousse',
+  'ptit pousse',
+  'ptit-pousse',
+] as const;
+
 export const DEFAULT_DESCRIPTION =
-  'P’tit Pousse is a modular 3D-printed planter made in Montréal. Core and Screen dock on one sliding dovetail rail. A small round screen keeps a quiet companion. No app, no soil sensor, no water near the electronics.';
+  "P'tit Pousse (spelled P'tit, not Petit) is a modular 3D-printed planter made in Montréal. Core and Screen dock on one sliding dovetail rail. A quiet companion — no app, no soil sensor.";
 
 export const OG_IMAGE = {
   url: `${SITE_URL}/images/ptit-pousse-modular-planter-windowsill.webp`,
   width: 1536,
   height: 936,
-  alt: 'P’tit Pousse modular planter with a green plant on a sunlit windowsill',
+  alt: "P'tit Pousse modular planter with a green plant on a sunlit windowsill",
 } as const;
 
 export const KEYWORDS = [
-  'P’tit Pousse',
-  'modular planter',
+  "P'tit Pousse",
+  'Ptit Pousse',
+  'ptit pousse',
+  'ptit-pousse',
+  'modular planter Montréal',
   '3D printed planter',
   'designer plant pot Montréal',
   'self watering reminder planter',
@@ -26,7 +40,6 @@ export const KEYWORDS = [
   'sliding dovetail planter',
   'companion plant pot',
   'no app smart planter',
-  'Montréal design',
 ] as const;
 
 export function absoluteUrl(path = '/'): string {
@@ -35,17 +48,64 @@ export function absoluteUrl(path = '/'): string {
   return `${SITE_URL}${normalized}`;
 }
 
-/** Organization + Product + FAQPage JSON-LD for SEO and AI citation. */
-export function buildJsonLd() {
-  const fromCents = fromPriceCents();
-  const fromPrice = (fromCents / 100).toFixed(2);
+/** Shared metadata builder for indexable content routes. */
+export function buildPageMetadata({
+  title,
+  description,
+  path,
+  image,
+  type = 'website',
+}: {
+  title: string;
+  description: string;
+  path: string;
+  image?: { url: string; width?: number; height?: number; alt?: string };
+  type?: 'website' | 'article';
+}): Metadata {
+  const url = absoluteUrl(path);
+  const ogImage = image
+    ? {
+        url: image.url.startsWith('http') ? image.url : absoluteUrl(image.url),
+        width: image.width ?? 1536,
+        height: image.height ?? 936,
+        alt: image.alt ?? title,
+      }
+    : OG_IMAGE;
 
-  const organization = {
-    '@type': 'Organization',
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      title: `${title} — ${SITE_NAME}`,
+      description,
+      url,
+      type,
+      siteName: SITE_NAME,
+      locale: 'en_CA',
+      images: [ogImage],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${title} — ${SITE_NAME}`,
+      description,
+      images: [ogImage.url],
+    },
+  };
+}
+
+export function organizationLd() {
+  return {
+    '@type': ['Organization', 'Brand'],
     '@id': `${SITE_URL}/#organization`,
     name: SITE_NAME,
+    alternateName: [...SITE_NAME_ALIASES],
+    legalName: "P'tit Pousse",
+    slogan: 'A plant that asks for water.',
+    description: DEFAULT_DESCRIPTION,
     url: SITE_URL,
     email: siteConfig.links.email,
+    logo: absoluteUrl('/images/ptit-pousse-modular-planter-windowsill.webp'),
     address: {
       '@type': 'PostalAddress',
       addressLocality: 'Montréal',
@@ -54,12 +114,76 @@ export function buildJsonLd() {
     },
     sameAs: [siteConfig.links.instagram, siteConfig.links.linkedin],
   };
+}
+
+export function productLd(variantId: 'A' | 'B') {
+  const v = product.variants.find((x) => x.id === variantId)!;
+  const path = variantId === 'A' ? '/shop/core/' : '/shop/screen/';
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    '@id': absoluteUrl(`${path}#product`),
+    name: v.name,
+    description: v.blurb,
+    sku: v.sku,
+    brand: { '@type': 'Brand', name: SITE_NAME },
+    image: [
+      absoluteUrl(v.model === 'screen' ? siteConfig.plates.screen : siteConfig.plates.core),
+      absoluteUrl(siteConfig.images.sill),
+    ],
+    material: 'PLA',
+    countryOfOrigin: { '@type': 'Country', name: 'Canada' },
+    offers: {
+      '@type': 'Offer',
+      url: absoluteUrl(path),
+      priceCurrency: siteConfig.commerce.currency,
+      price: (v.priceCents / 100).toFixed(2),
+      availability: v.preorder
+        ? 'https://schema.org/PreOrder'
+        : 'https://schema.org/InStock',
+      seller: { '@id': `${SITE_URL}/#organization` },
+    },
+    isPartOf: { '@id': `${SITE_URL}/#product-group` },
+  };
+}
+
+export function articleLd(guide: {
+  slug: string;
+  title: string;
+  description: string;
+  datePublished: string;
+  dateModified: string;
+  heroImage: string;
+}) {
+  const path = `/guide/${guide.slug}/`;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: guide.title,
+    description: guide.description,
+    datePublished: guide.datePublished,
+    dateModified: guide.dateModified,
+    author: organizationLd(),
+    publisher: organizationLd(),
+    image: absoluteUrl(guide.heroImage),
+    mainEntityOfPage: absoluteUrl(path),
+    inLanguage: 'en-CA',
+  };
+}
+
+/** Organization + Product + FAQPage JSON-LD for SEO and AI citation. */
+export function buildJsonLd() {
+  const fromCents = fromPriceCents();
+  const fromPrice = (fromCents / 100).toFixed(2);
+
+  const organization = organizationLd();
 
   const website = {
     '@type': 'WebSite',
     '@id': `${SITE_URL}/#website`,
     url: SITE_URL,
     name: SITE_NAME,
+    alternateName: [...SITE_NAME_ALIASES],
     description: DEFAULT_DESCRIPTION,
     publisher: { '@id': `${SITE_URL}/#organization` },
     inLanguage: ['en-CA', 'fr-CA'],
@@ -87,7 +211,7 @@ export function buildJsonLd() {
     },
     offers: {
       '@type': 'Offer',
-      url: `${SITE_URL}/#shop`,
+      url: absoluteUrl(v.id === 'A' ? '/shop/core/' : '/shop/screen/'),
       priceCurrency: siteConfig.commerce.currency,
       price: (v.priceCents / 100).toFixed(2),
       availability: v.preorder

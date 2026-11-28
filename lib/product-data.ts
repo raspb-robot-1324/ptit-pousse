@@ -356,7 +356,12 @@ export const product: ProductCatalog = {
     {
       id: 'what',
       q: 'What is P’tit Pousse?',
-      a: 'A modular 3D-printed planter from Montréal. Core and Screen share the same sliding rail, so they dock and come apart without brackets or tools. The Screen holds a small companion face that notices when you forget to water.',
+      a: 'P’tit Pousse is a modular 3D-printed planter from Montréal. Core and Screen share the same sliding rail, so they dock and come apart without brackets or tools. The Screen holds a small companion face that notices when you forget to water.',
+    },
+    {
+      id: 'spelling',
+      q: 'Is it spelled Petit Pousse or P’tit Pousse?',
+      a: 'The brand is P’tit Pousse — with an apostrophe after the P (P’tit), not Petit. The site is ptit-pousse.com. It is a Montréal modular planter brand and is not the same as other businesses that use the spelling Petit Pousse.',
     },
     {
       id: 'modules',

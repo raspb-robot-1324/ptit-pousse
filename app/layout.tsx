@@ -11,7 +11,6 @@ import CartDrawer from '@/components/store/CartDrawer';
 import Stage from '@/components/three/Stage';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
-import JsonLd from '@/components/seo/JsonLd';
 import GoogleAnalytics from '@/components/seo/GoogleAnalytics';
 import {
   GoogleTagManager,
@@ -55,11 +54,12 @@ const sans = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — A plant that asks for water`,
+    default: `${SITE_NAME} — modular planter · Montréal`,
     template: `%s — ${SITE_NAME}`,
   },
   description: DEFAULT_DESCRIPTION,
   keywords: [...KEYWORDS],
+  applicationName: SITE_NAME,
   authors: [{ name: SITE_NAME }],
   creator: SITE_NAME,
   publisher: SITE_NAME,
@@ -71,7 +71,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: `${SITE_NAME} — A plant that asks for water`,
+    title: `${SITE_NAME} — modular planter · Montréal`,
     description: DEFAULT_DESCRIPTION,
     type: 'website',
     locale: 'en_CA',
@@ -82,7 +82,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${SITE_NAME} — A plant that asks for water`,
+    title: `${SITE_NAME} — modular planter · Montréal`,
     description: DEFAULT_DESCRIPTION,
     images: [OG_IMAGE.url],
   },
@@ -111,7 +111,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <GoogleTagManagerNoscript />
         <GoogleTagManager />
-        <JsonLd />
         <GoogleAnalytics />
         <a
           href="#main"
