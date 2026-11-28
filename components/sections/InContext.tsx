@@ -15,14 +15,44 @@ import { siteConfig } from '@/lib/site-config';
  */
 const SCENES = {
   en: [
-    { src: siteConfig.images.desk, label: 'On a desk', alt: 'Two docked planters on a pale desk in late afternoon light', speed: 10 },
-    { src: siteConfig.images.kitchen, label: 'Kitchen sill', alt: 'A small planter on a stone kitchen windowsill', speed: -6 },
-    { src: siteConfig.images.shelf, label: 'Shelf line', alt: 'Stacked modular planters on a shelf beside books', speed: 14 },
+    {
+      src: siteConfig.images.desk,
+      label: 'On a desk',
+      alt: 'P’tit Pousse modular planters docked on a pale desk in late afternoon light',
+      speed: 10,
+    },
+    {
+      src: siteConfig.images.kitchen,
+      label: 'Kitchen sill',
+      alt: 'P’tit Pousse modular planter on a stone kitchen windowsill',
+      speed: -6,
+    },
+    {
+      src: siteConfig.images.shelf,
+      label: 'Shelf line',
+      alt: 'P’tit Pousse modular planters stacked on a shelf beside books',
+      speed: 14,
+    },
   ],
   fr: [
-    { src: siteConfig.images.desk, label: 'Sur un bureau', alt: 'Deux pots accouplés sur un bureau pâle en fin d’après-midi', speed: 10 },
-    { src: siteConfig.images.kitchen, label: 'Rebord de cuisine', alt: 'Un petit pot sur un rebord de cuisine en pierre', speed: -6 },
-    { src: siteConfig.images.shelf, label: 'Sur une étagère', alt: 'Pots modulaires empilés sur une étagère près de livres', speed: 14 },
+    {
+      src: siteConfig.images.desk,
+      label: 'Sur un bureau',
+      alt: 'Pots modulaires P’tit Pousse accouplés sur un bureau pâle en fin d’après-midi',
+      speed: 10,
+    },
+    {
+      src: siteConfig.images.kitchen,
+      label: 'Rebord de cuisine',
+      alt: 'Pot modulaire P’tit Pousse sur un rebord de cuisine en pierre',
+      speed: -6,
+    },
+    {
+      src: siteConfig.images.shelf,
+      label: 'Sur une étagère',
+      alt: 'Pots modulaires P’tit Pousse empilés sur une étagère près de livres',
+      speed: 14,
+    },
   ],
 };
 
@@ -66,7 +96,7 @@ export default function InContext() {
         <figure className="gallery-hero" data-reveal="fade">
           <Image
             src={siteConfig.images.sill}
-            alt="A small ivory planter with a green plant on a sunlit windowsill"
+            alt="P’tit Pousse modular planter with a green plant on a sunlit windowsill"
             width={1536}
             height={936}
             sizes="100vw"

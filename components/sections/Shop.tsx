@@ -82,7 +82,7 @@ function ProductCard({ variantId, index }: { variantId: string; index: number })
       <div className="product-frame">
         <Image
           src={PLATES[v.id]}
-          alt={`${v.name}, CAD plate`}
+          alt={`${v.name} — P’tit Pousse 3D-printed modular planter CAD view`}
           width={1500}
           height={1000}
           sizes="(min-width: 900px) 45vw, 100vw"

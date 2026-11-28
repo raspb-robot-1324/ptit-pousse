@@ -9,6 +9,21 @@ import BottomBar from '@/components/chrome/BottomBar';
 import BuyDock from '@/components/chrome/BuyDock';
 import CartDrawer from '@/components/store/CartDrawer';
 import Stage from '@/components/three/Stage';
+import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
+import JsonLd from '@/components/seo/JsonLd';
+import GoogleAnalytics from '@/components/seo/GoogleAnalytics';
+import {
+  GoogleTagManager,
+  GoogleTagManagerNoscript,
+} from '@/components/seo/GoogleTagManager';
+import {
+  DEFAULT_DESCRIPTION,
+  KEYWORDS,
+  OG_IMAGE,
+  SITE_NAME,
+  SITE_URL,
+} from '@/lib/seo';
 
 /**
  * DIRECTION CONTRACT — P'tit Pousse, sofi grammar
@@ -37,34 +52,52 @@ const sans = localFont({
   variable: '--font-sans',
 });
 
-const description =
-  'P’tit Pousse is a modular 3D-printed planter made in Montréal. One sliding dovetail rail lets Core and Screen dock and come apart. A small round screen keeps a quiet companion. No app, no sensor, no water near the electronics.';
-
 export const metadata: Metadata = {
-  metadataBase: new URL('https://ptitpousse.example'),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: 'P’tit Pousse — A plant that asks for water',
-    template: '%s — P’tit Pousse',
+    default: `${SITE_NAME} — A plant that asks for water`,
+    template: `%s — ${SITE_NAME}`,
   },
-  description,
-  keywords: [
-    'modular planter',
-    '3D printed planter',
-    'designer plant pot',
-    'desk planter',
-    'sliding dovetail',
-    'Montréal design',
-  ],
-  authors: [{ name: 'P’tit Pousse' }],
+  description: DEFAULT_DESCRIPTION,
+  keywords: [...KEYWORDS],
+  authors: [{ name: SITE_NAME }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  alternates: {
+    canonical: '/',
+    languages: {
+      'en-CA': '/',
+      'fr-CA': '/',
+    },
+  },
   openGraph: {
-    title: 'P’tit Pousse — A plant that asks for water',
-    description,
+    title: `${SITE_NAME} — A plant that asks for water`,
+    description: DEFAULT_DESCRIPTION,
     type: 'website',
     locale: 'en_CA',
-    siteName: 'P’tit Pousse',
+    alternateLocale: ['fr_CA'],
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    images: [OG_IMAGE],
   },
-  twitter: { card: 'summary_large_image', title: 'P’tit Pousse', description },
-  robots: { index: true, follow: true },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${SITE_NAME} — A plant that asks for water`,
+    description: DEFAULT_DESCRIPTION,
+    images: [OG_IMAGE.url],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  },
+  category: 'shopping',
 };
 
 export const viewport: Viewport = {
@@ -76,6 +109,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-CA" className={sans.variable}>
       <body>
+        <GoogleTagManagerNoscript />
+        <GoogleTagManager />
+        <JsonLd />
+        <GoogleAnalytics />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:bg-black focus:px-4 focus:py-2 focus:text-white"
@@ -91,6 +128,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <BuyDock />
             <CartDrawer />
             <Motion />
+            <Analytics />
+            <SpeedInsights />
           </StoreProvider>
         </LocaleProvider>
       </body>

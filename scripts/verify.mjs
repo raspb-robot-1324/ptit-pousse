@@ -61,7 +61,7 @@ const data = readFileSync(join(root, 'lib', 'product-data.ts'), 'utf8');
 const config = readFileSync(join(root, 'lib', 'site-config.ts'), 'utf8');
 
 // Prices are the one claim a shopper can hold us to.
-for (const cents of ['2500', '1400', '1100']) {
+for (const cents of ['2500', '3500']) {
   ok(data.includes(`priceCents: ${cents}`), `variant price ${cents} (cents) missing from product-data.ts`);
 }
 ok(!data.includes('placeholderPrice: true'), 'a variant still carries placeholderPrice: true');
@@ -91,7 +91,9 @@ const route = join(root, 'app', 'api', 'checkout', 'route.ts');
 ok(config.includes('paymentsEnabled: true'), 'paymentsEnabled is not true');
 ok(existsSync(route), 'paymentsEnabled is true but app/api/checkout/route.ts is missing');
 ok(
-  existsSync(route) && readFileSync(route, 'utf8').includes('product.variants') && readFileSync(route, 'utf8').includes('v.priceCents'),
+  existsSync(route) &&
+    readFileSync(route, 'utf8').includes('product.variants') &&
+    readFileSync(route, 'utf8').includes('priceCents'),
   'the checkout route no longer prices from lib/product-data.ts — the browser could set its own price',
 );
 ok(

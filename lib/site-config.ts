@@ -32,39 +32,42 @@ export const siteConfig = {
     puck: { kind: 'procedural' } as ModelSource,
   },
 
-  /** Real CAD renders, used only where a measured drawing is the point. */
+  /**
+   * Real CAD renders. Filenames are keyword-descriptive for image search /
+   * crawlers (not generic plate IDs).
+   */
   plates: {
-    core: '/plates/out/core-iso.webp',
-    coreSection: '/plates/out/core-section.webp',
-    coreLock: '/plates/out/core-lock.webp',
-    coreTop: '/plates/out/core-top.webp',
-    coreMated: '/plates/out/core-mated.webp',
-    tower: '/plates/out/tower-iso.webp',
-    towerStack: '/plates/out/tower-stack.webp',
-    towerSection: '/plates/out/tower-section.webp',
-    towerRim: '/plates/out/tower-rim.webp',
-    screen: '/plates/out/screen-iso.webp',
-    screenFront: '/plates/out/screen-front.webp',
-    screenFace: '/plates/out/screen-face.webp',
-    screenSection: '/plates/out/screen-section.webp',
-    screenSide: '/plates/out/screen-side.webp',
-    screenMated: '/plates/out/screen-mated.webp',
+    core: '/plates/out/ptit-pousse-core-module-iso.webp',
+    coreSection: '/plates/out/ptit-pousse-core-module-section.webp',
+    coreLock: '/plates/out/ptit-pousse-core-module-dovetail-lock.webp',
+    coreTop: '/plates/out/ptit-pousse-core-module-top.webp',
+    coreMated: '/plates/out/ptit-pousse-core-screen-modules-mated.webp',
+    tower: '/plates/out/ptit-pousse-tower-module-iso.webp',
+    towerStack: '/plates/out/ptit-pousse-tower-module-stack.webp',
+    towerSection: '/plates/out/ptit-pousse-tower-module-section.webp',
+    towerRim: '/plates/out/ptit-pousse-tower-module-rim.webp',
+    screen: '/plates/out/ptit-pousse-screen-module-iso.webp',
+    screenFront: '/plates/out/ptit-pousse-screen-module-front.webp',
+    screenFace: '/plates/out/ptit-pousse-screen-module-companion-face.webp',
+    screenSection: '/plates/out/ptit-pousse-screen-module-section.webp',
+    screenSide: '/plates/out/ptit-pousse-screen-module-side.webp',
+    screenMated: '/plates/out/ptit-pousse-screen-core-modules-mated.webp',
   } as const,
 
   /**
    * REPLACE: concept photography, not documentation. These are art-directed
    * stand-ins until the real product shoot lands. Their provenance is listed
    * in lib/placeholders.ts — they must never be read as photos of the final
-   * manufactured object.
+   * manufactured object. Filenames describe the scene for crawlers.
    */
   images: {
-    sill: '/images/sill.webp',
-    desk: '/images/desk.webp',
-    kitchen: '/images/kitchen.webp',
-    macro: '/images/macro.webp',
-    bedside: '/images/bedside.webp',
-    room: '/images/room.webp',
-    shelf: '/images/shelf.webp',
+    sill: '/images/ptit-pousse-modular-planter-windowsill.webp',
+    desk: '/images/ptit-pousse-modular-planter-desk.webp',
+    kitchen: '/images/ptit-pousse-modular-planter-kitchen-sill.webp',
+    macro: '/images/ptit-pousse-modular-planter-detail-macro.webp',
+    bedside: '/images/ptit-pousse-modular-planter-bedside.webp',
+    room: '/images/ptit-pousse-modular-planter-living-room.webp',
+    shelf: '/images/ptit-pousse-modular-planter-shelf.webp',
   } as const,
 
   /** REPLACE: character art and voice are still undecided. */
@@ -79,12 +82,12 @@ export const siteConfig = {
   lifestyle: {
     mode: 'photo' as 'photo' | 'photo-final',
     photos: {
-      sill: '/images/sill.webp',
-      desk: '/images/desk.webp',
-      kitchen: '/images/kitchen.webp',
-      bedside: '/images/bedside.webp',
-      shelf: '/images/shelf.webp',
-      room: '/images/room.webp',
+      sill: '/images/ptit-pousse-modular-planter-windowsill.webp',
+      desk: '/images/ptit-pousse-modular-planter-desk.webp',
+      kitchen: '/images/ptit-pousse-modular-planter-kitchen-sill.webp',
+      bedside: '/images/ptit-pousse-modular-planter-bedside.webp',
+      shelf: '/images/ptit-pousse-modular-planter-shelf.webp',
+      room: '/images/ptit-pousse-modular-planter-living-room.webp',
     } as Record<string, string>,
   },
 

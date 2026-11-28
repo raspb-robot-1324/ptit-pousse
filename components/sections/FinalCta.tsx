@@ -30,7 +30,13 @@ export default function FinalCta() {
       >
         <div className="final-bg" aria-hidden="true">
           <div className="final-img" data-speed="9">
-            <Image src={siteConfig.images.room} alt="" width={1536} height={936} sizes="100vw" />
+            <Image
+              src={siteConfig.images.room}
+              alt="P’tit Pousse modular planter with a plant in a bright living room"
+              width={1536}
+              height={936}
+              sizes="100vw"
+            />
           </div>
           <div className="final-scrim" />
         </div>

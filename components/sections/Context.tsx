@@ -67,7 +67,12 @@ export default function Context() {
     <section id="context" ref={ref} className="pin context-pin" data-theme="dark" data-chapter={product.chapters.context}>
       <div className="pin-sticky context-sticky">
         <figure className="context-media">
-          <img src="/images/shelf.webp" alt="" width={1536} height={936} />
+          <img
+            src="/images/ptit-pousse-modular-planter-shelf.webp"
+            alt="P’tit Pousse modular planters stacked on a shelf beside books"
+            width={1536}
+            height={936}
+          />
           <div className="context-scrim" />
         </figure>
 

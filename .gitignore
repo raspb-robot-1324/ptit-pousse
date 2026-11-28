@@ -1,13 +1,26 @@
+# Dependencies & build
 node_modules/
 .next/
 out/
-.vercel/
 *.tsbuildinfo
+
+# Env & local tooling
 .DS_Store
 .env*
 !.env.example
 .vercel
-public/video/ptit-pousse-model-5s.mp4
-renders/
-scripts/render_model_video.py
 
+# Design / review / render scratch — not part of the shipped site
+.backup-before-scrolly/
+.chk/
+.impeccable/
+renders/
+public/video/
+scripts/render_model_video.py
+*.blend
+*.stl
+
+# One-off screenshots / logo exports at repo root
+opening_now.png
+verify_full.png
+ptit-pousse-logo-*.png

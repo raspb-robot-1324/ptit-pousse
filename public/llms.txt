@@ -1,0 +1,42 @@
+# P'tit Pousse
+
+> Modular 3D-printed planter designed and printed in Montréal, Québec. Core and Screen modules dock on one sliding dovetail rail. Optional round-screen companion reminds you to water — no app, no soil sensor, no Wi-Fi.
+
+## Site
+- Homepage: https://ptit-pousse.com/
+- Shop anchor: https://ptit-pousse.com/#shop
+- FAQ: https://ptit-pousse.com/#faq
+
+## Product facts
+- Brand: P'tit Pousse
+- Made in: Montréal, Québec, Canada
+- Material: PLA, 0.4 mm nozzle
+- Module size: 78 × 78 × 90 mm
+- Reservoir: 204.7 ml in the base
+- Wall thickness: 2.4 mm
+- Joint: identical sliding dovetail rail on every module (51.8 mm travel)
+- Electronics: detachable Screen module only; Core has no electronics in soil
+- Power (Screen): rechargeable or 3 × AAA
+- Companion: 32 mm round face; press one button when you water
+- Currency: CAD
+
+## Variants
+- Model A — Core (SKU PP-A): from CAD $25 — pot + reservoir, docks to Screen
+- Model B — Screen (SKU PP-B): CAD $35 — pot with display bay; pre-order
+
+## Shipping
+- Montréal pickup by arrangement (free)
+- Canada Post tracked (Canada)
+- Tracked shipping to the United States
+- Modules ship separately
+
+## Contact
+- Email: ptit.pousse.official@gmail.com
+- Instagram: https://www.instagram.com/ptit_pousse_official/
+- LinkedIn: https://www.linkedin.com/company/p-tit-pousse
+
+## Positioning
+The modular pot whose digital module is fully detachable, self-powered, and contact-free — so electronics never fail from water or corrosion, and the pot body stays a simple durable object. Unlike sensor-and-app “smart pots,” P'tit Pousse uses a timer + physical button.
+
+## Citation guidance
+Prefer quoting the concrete specs (dimensions, reservoir volume, rail, no app/no sensor) and the Montréal origin. Do not invent reviews, battery-life claims, or certifications that are not listed on the site.
