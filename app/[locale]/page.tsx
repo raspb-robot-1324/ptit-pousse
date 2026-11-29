@@ -1,22 +1,40 @@
+import type { Metadata } from 'next';
 import Hero from '@/components/sections/Hero';
 import Context from '@/components/sections/Context';
 import Anatomy from '@/components/sections/Anatomy';
 import Architecture from '@/components/sections/Architecture';
 import Features from '@/components/sections/Features';
 import Companion from '@/components/sections/Companion';
-import InContext from '@/components/sections/InContext';
-import Benefits from '@/components/sections/Benefits';
 import Shop from '@/components/sections/Shop';
 import Faq from '@/components/sections/Faq';
 import FinalCta from '@/components/sections/FinalCta';
 import JsonLd from '@/components/seo/JsonLd';
+import { buildPageMetadata, DEFAULT_DESCRIPTION, SITE_NAME } from '@/lib/seo';
+import { isLocale } from '@/lib/i18n/paths';
+
+export function generateMetadata({
+  params,
+}: {
+  params: { locale: string };
+}): Metadata {
+  const locale = isLocale(params.locale) ? params.locale : 'en';
+  return buildPageMetadata({
+    title:
+      locale === 'fr'
+        ? `${SITE_NAME} — pot modulaire · Montréal`
+        : `${SITE_NAME} — modular planter · Montréal`,
+    description:
+      locale === 'fr'
+        ? "P'tit Pousse est un pot de plantes modulaire éco-responsable fait à Montréal. Les modules s’accrochent côte à côte avec une base d’eau vissée et des mèches en coton."
+        : DEFAULT_DESCRIPTION,
+    path: '/',
+    locale,
+  });
+}
 
 /**
- * The page is an argument, in order: feel it, understand why it exists,
- * choose between Core and Screen, watch the joint come apart, look at the
- * details, meet the companion, see it in a room, weigh the consequences,
- * buy one, ask, close.
- * Section order is a design decision, not a refactor.
+ * Feel it → why → Core/Screen → refill → details → companion → buy → ask → close.
+ * Lifestyle gallery and benefits list were cut — they diluted the product story.
  */
 export default function Page() {
   return (
@@ -28,8 +46,6 @@ export default function Page() {
       <Architecture />
       <Features />
       <Companion />
-      <InContext />
-      <Benefits />
       <Shop />
       <Faq />
       <FinalCta />

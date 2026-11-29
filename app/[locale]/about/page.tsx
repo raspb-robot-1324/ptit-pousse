@@ -6,26 +6,36 @@ import SiteFooter from '@/components/chrome/SiteFooter';
 import PageJsonLd from '@/components/seo/PageJsonLd';
 import { siteConfig } from '@/lib/site-config';
 import { buildPageMetadata, organizationLd, SITE_URL } from '@/lib/seo';
+import { isLocale, localePath } from '@/lib/i18n/paths';
 
 const ABOUT_DESCRIPTION =
-  "P'tit Pousse (P'tit, not Petit) is a modular 3D-printed planter from Montréal — no app, no soil sensor, a quiet companion that asks for water.";
+  "P'tit Pousse (P'tit, not Petit) is an eco-friendly modular planter from Montréal — a quiet companion that asks for water.";
 
-export const metadata: Metadata = buildPageMetadata({
-  title: "About P'tit Pousse",
-  description: ABOUT_DESCRIPTION,
-  path: '/about/',
-  image: {
-    url: siteConfig.images.macro,
-    alt: "Close detail of P'tit Pousse modular planter",
-  },
-});
+export function generateMetadata({
+  params,
+}: {
+  params: { locale: string };
+}): Metadata {
+  const locale = isLocale(params.locale) ? params.locale : 'en';
+  return buildPageMetadata({
+    title: locale === 'fr' ? "À propos de P'tit Pousse" : "About P'tit Pousse",
+    description: ABOUT_DESCRIPTION,
+    path: '/about/',
+    locale,
+    image: {
+      url: siteConfig.images.macro,
+      alt: "Close detail of P'tit Pousse modular planter",
+    },
+  });
+}
 
-export default function AboutPage() {
+export default function AboutPage({ params }: { params: { locale: string } }) {
+  const locale = isLocale(params.locale) ? params.locale : 'en';
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'AboutPage',
     name: "About P'tit Pousse",
-    url: `${SITE_URL}/about/`,
+    url: `${SITE_URL}${localePath(locale, '/about/')}`,
     description: ABOUT_DESCRIPTION,
     mainEntity: organizationLd(),
   };
@@ -37,9 +47,9 @@ export default function AboutPage() {
         <ContentHeader
           eyebrow="About · Montréal"
           title="P'tit Pousse."
-          lede="A modular planter that asks for water — spelled P'tit, not Petit. Designed and printed in Montréal."
+          lede="An eco-friendly modular planter that asks for water — spelled P'tit, not Petit. Designed in Montréal."
           crumbs={[
-            { href: '/', label: 'Home' },
+            { href: localePath(locale, '/'), label: 'Home' },
             { label: 'About' },
           ]}
         />
@@ -48,13 +58,12 @@ export default function AboutPage() {
           <div className="content-body">
             <p>
               <strong>P&apos;tit Pousse</strong> began with a desk plant and a person who forgot it on a Tuesday. Not a
-              data problem — a company problem. Most things made for plants ask you to pay attention harder: open an
-              app, trust a probe, charge a base. We wanted an object that keeps you company instead.
+              data problem — a company problem. We wanted an eco-friendly object that keeps you company instead of
+              asking for more attention.
             </p>
             <p>
-              So there is no account, no cloud, and no electronics in the soil. Core and Screen share one sliding
-              dovetail rail. The Screen’s battery bay stays dry behind the front wall. Press a button when you water;
-              that is the whole conversation.
+              Each pod keeps its own water in a screw-on base; a cotton wick feeds the plant. Pods dock side by side on
+              side connectors. The optional Screen’s USB-C battery stays dry behind the front wall.
             </p>
 
             <h2>The name: P&apos;tit, not Petit</h2>
@@ -64,16 +73,16 @@ export default function AboutPage() {
               more common French and already used by other businesses. Those are not us.
             </p>
             <p>
-              If you are looking for the Montréal modular planter with a detachable companion screen and no app, you
+              If you are looking for the Montréal eco-friendly modular planter with a detachable companion screen, you
               want <strong>P&apos;tit Pousse</strong> / <strong>ptit pousse</strong> at{' '}
               <a href={SITE_URL}>{SITE_URL.replace('https://', '')}</a>.
             </p>
 
             <h2>Made in Montréal</h2>
             <p>
-              Every module is printed to order in PLA on a 0.4 mm nozzle in Montréal, Québec. Dimensions come from real
-              CAD: 78 × 78 × 90 mm, 204.7 ml in the base, 2.4 mm walls. A spare printed next year still docks to a pot
-              made today — the rail is identical on every part.
+              Every module is eco-friendly PLA, made in Montréal, Québec. Prototype B3 carries the screw-on reservoir,
+              wick holes, and horizontal connectors. A spare made next year should still dock beside a pot made today —
+              the connectors are the shared language.
             </p>
 
             <h2>What we will not invent</h2>
@@ -102,7 +111,7 @@ export default function AboutPage() {
               <Link href="/#shop" className="btn btn-primary btn-cta">
                 Buy a module <span className="arrow" aria-hidden="true">↗</span>
               </Link>
-              <Link href="/guide/" className="text-link">
+              <Link href={localePath(locale, "/guide/")} className="text-link">
                 Read the guides →
               </Link>
             </p>
@@ -117,7 +126,7 @@ export default function AboutPage() {
                 height={936}
                 sizes="(min-width: 900px) 32vw, 100vw"
               />
-              <figcaption className="meta">Printed to order · 78 mm modules</figcaption>
+              <figcaption className="meta">Eco-friendly · horizontal pods · prototype B3</figcaption>
             </figure>
             <ul className="content-facts">
               <li>
@@ -129,8 +138,8 @@ export default function AboutPage() {
                 <b>PLA</b>
               </li>
               <li>
-                <span>Footprint</span>
-                <b>78 × 78 mm</b>
+                <span>Layout</span>
+                <b>Horizontal pods</b>
               </li>
               <li>
                 <span>Software</span>

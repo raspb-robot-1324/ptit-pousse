@@ -8,24 +8,39 @@ import PageJsonLd from '@/components/seo/PageJsonLd';
 import { product } from '@/lib/product-data';
 import { siteConfig } from '@/lib/site-config';
 import { buildPageMetadata, productLd } from '@/lib/seo';
+import { isLocale, localePath } from '@/lib/i18n/paths';
 
 const variant = product.variants.find((v) => v.id === 'B')!;
 const price = (variant.priceCents / 100).toFixed(2);
 
-export const metadata: Metadata = buildPageMetadata({
-  title: 'Model B — Screen companion planter',
-  description:
-    'P’tit Pousse Screen: a modular planter with a 32 mm companion face and dry battery bay. Pre-order from Montréal. No app, no soil sensor.',
-  path: '/shop/screen/',
-  image: {
-    url: siteConfig.plates.screen,
-    alt: 'P’tit Pousse Screen module CAD view',
-    width: 1500,
-    height: 1000,
-  },
-});
+export function generateMetadata({
+  params,
+}: {
+  params: { locale: string };
+}): Metadata {
+  const locale = isLocale(params.locale) ? params.locale : 'en';
+  return buildPageMetadata({
+    title:
+      locale === 'fr'
+        ? 'Modèle B — Screen, pot compagnon'
+        : 'Model B — Screen companion planter',
+    description:
+      locale === 'fr'
+        ? 'P’tit Pousse Screen : un pot modulaire éco-responsable avec un visage compagnon de 32 mm et alimentation USB-C. Précommande depuis Montréal.'
+        : 'P’tit Pousse Screen: an eco-friendly modular planter with a 32 mm companion face and USB-C rechargeable power. Pre-order from Montréal.',
+    path: '/shop/screen/',
+    locale,
+    image: {
+      url: siteConfig.plates.screen,
+      alt: 'P’tit Pousse Screen — assembled B3 with companion face',
+      width: 900,
+      height: 900,
+    },
+  });
+}
 
-export default function ScreenProductPage() {
+export default function ScreenProductPage({ params }: { params: { locale: string } }) {
+  const locale = isLocale(params.locale) ? params.locale : 'en';
   const screenModule = product.modules.find((m) => m.id === 'screen')!;
 
   return (
@@ -37,8 +52,8 @@ export default function ScreenProductPage() {
           title="Screen — where the companion lives."
           lede={variant.blurb}
           crumbs={[
-            { href: '/', label: 'Home' },
-            { href: '/#shop', label: 'Shop' },
+            { href: localePath(locale, '/'), label: 'Home' },
+            { href: `${localePath(locale, '/')}#shop`, label: 'Shop' },
             { label: 'Screen' },
           ]}
         />
@@ -47,9 +62,9 @@ export default function ScreenProductPage() {
           <figure className="product-page-media">
             <Image
               src={siteConfig.plates.screen}
-              alt="P’tit Pousse Screen module — companion planter CAD iso view"
-              width={1500}
-              height={1000}
+              alt="P’tit Pousse Screen — assembled B3 modular planter with companion face"
+              width={900}
+              height={900}
               sizes="(min-width: 900px) 48vw, 100vw"
               priority
             />
@@ -62,7 +77,7 @@ export default function ScreenProductPage() {
             </p>
             <AddToCartButton variantId="B" />
             <p className="meta product-page-note">
-              You reserve a Screen at the listed price. We print and ship when the run is ready. It docks to any Core
+              You reserve a Screen at the listed price. We make and ship when the run is ready. It docks to any Core
               on the same rail.
             </p>
             <ul className="product-page-includes">
@@ -71,11 +86,11 @@ export default function ScreenProductPage() {
               ))}
             </ul>
             <p className="content-cta-row">
-              <Link href="/shop/core/" className="text-link">
+              <Link href={localePath(locale, "/shop/core/")} className="text-link">
                 Need Core first? →
               </Link>
-              <Link href="/guide/watering-without-an-app/" className="text-link">
-                Watering without an app →
+              <Link href={localePath(locale, "/guide/watering-without-an-app/")} className="text-link">
+                How watering works →
               </Link>
             </p>
           </div>
@@ -85,11 +100,10 @@ export default function ScreenProductPage() {
           <h2>{screenModule.title}</h2>
           <p>{screenModule.body}</p>
 
-          <h2>How the reminder works</h2>
+          <h2>What the Screen does</h2>
           <p>
-            There is no soil probe and no Wi‑Fi. You water the plant, then press one button. The companion counts the
-            days from there and asks again when it is time. Power is rechargeable or 3 × AAA, kept in a bay behind the
-            front wall — away from wet soil.
+            Watering stays on the Core: screw-on reservoir and cotton wick. The Screen holds a quiet companion face for
+            company — USB-C rechargeable power, kept dry behind the front wall, away from wet soil.
           </p>
 
           <h2>Module details</h2>
@@ -107,7 +121,7 @@ export default function ScreenProductPage() {
               </tr>
               <tr>
                 <th scope="row">Joint</th>
-                <td>Same sliding dovetail as Core · 51.8 mm travel</td>
+                <td>Same horizontal connectors as Core · side by side only</td>
               </tr>
             </tbody>
           </table>
@@ -115,13 +129,13 @@ export default function ScreenProductPage() {
           <h2>Related</h2>
           <ul className="content-related">
             <li>
-              <Link href="/shop/core/">Model A — Core</Link>
+              <Link href={localePath(locale, "/shop/core/")}>Model A — Core</Link>
             </li>
             <li>
-              <Link href="/guide/watering-without-an-app/">Watering without an app</Link>
+              <Link href={localePath(locale, "/guide/watering-without-an-app/")}>How watering works</Link>
             </li>
             <li>
-              <Link href="/guide/modular-planter-vs-smart-pot/">Modular vs smart pot</Link>
+              <Link href={localePath(locale, "/guide/modular-planter-vs-smart-pot/")}>Modular vs smart pot</Link>
             </li>
           </ul>
         </div>

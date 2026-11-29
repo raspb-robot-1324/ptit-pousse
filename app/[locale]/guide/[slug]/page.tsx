@@ -7,24 +7,33 @@ import SiteFooter from '@/components/chrome/SiteFooter';
 import PageJsonLd from '@/components/seo/PageJsonLd';
 import { getGuide, guides } from '@/lib/content/guides';
 import { articleLd, buildPageMetadata } from '@/lib/seo';
+import { isLocale, localePath } from '@/lib/i18n/paths';
 
 export function generateStaticParams() {
-  return guides.map((g) => ({ slug: g.slug }));
+  const locales = ['en', 'fr'] as const;
+  return locales.flatMap((locale) => guides.map((g) => ({ locale, slug: g.slug })));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+export function generateMetadata({
+  params,
+}: {
+  params: { locale: string; slug: string };
+}): Metadata {
   const guide = getGuide(params.slug);
   if (!guide) return {};
+  const locale = isLocale(params.locale) ? params.locale : 'en';
   return buildPageMetadata({
     title: guide.title,
     description: guide.description,
     path: `/guide/${guide.slug}/`,
+    locale,
     type: 'article',
     image: { url: guide.heroImage, alt: guide.heroAlt },
   });
 }
 
-export default function GuidePage({ params }: { params: { slug: string } }) {
+export default function GuidePage({ params }: { params: { locale: string; slug: string } }) {
+  const locale = isLocale(params.locale) ? params.locale : 'en';
   const guide = getGuide(params.slug);
   if (!guide) notFound();
 
@@ -53,8 +62,8 @@ export default function GuidePage({ params }: { params: { slug: string } }) {
           title={guide.title}
           lede={guide.description}
           crumbs={[
-            { href: '/', label: 'Home' },
-            { href: '/guide/', label: 'Guides' },
+            { href: localePath(locale, '/'), label: 'Home' },
+            { href: localePath(locale, '/guide/'), label: 'Guides' },
             { label: guide.title },
           ]}
         />
@@ -114,7 +123,7 @@ export default function GuidePage({ params }: { params: { slug: string } }) {
             <Link href={guide.cta.href} className="btn btn-primary btn-cta">
               {guide.cta.label} <span className="arrow" aria-hidden="true">↗</span>
             </Link>
-            <Link href="/guide/" className="text-link">
+            <Link href={localePath(locale, "/guide/")} className="text-link">
               All guides →
             </Link>
           </p>
@@ -127,10 +136,10 @@ export default function GuidePage({ params }: { params: { slug: string } }) {
               </li>
             ))}
             <li>
-              <Link href="/shop/core/">Shop Core</Link>
+              <Link href={localePath(locale, "/shop/core/")}>Shop Core</Link>
             </li>
             <li>
-              <Link href="/shop/screen/">Shop Screen</Link>
+              <Link href={localePath(locale, "/shop/screen/")}>Shop Screen</Link>
             </li>
           </ul>
         </div>

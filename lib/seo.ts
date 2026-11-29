@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { product, fromPriceCents } from '@/lib/product-data';
 import { siteConfig } from '@/lib/site-config';
+import type { Locale } from '@/lib/i18n/ui';
+import { localePath } from '@/lib/i18n/paths';
 
 /** Canonical production origin — matches the Vercel custom domain. */
 export const SITE_URL = 'https://ptit-pousse.com';
@@ -18,7 +20,7 @@ export const SITE_NAME_ALIASES = [
 ] as const;
 
 export const DEFAULT_DESCRIPTION =
-  "P'tit Pousse (spelled P'tit, not Petit) is a modular 3D-printed planter made in Montréal. Core and Screen dock on one sliding dovetail rail. A quiet companion — no app, no soil sensor.";
+  "P'tit Pousse (spelled P'tit, not Petit) is an eco-friendly modular planter made in Montréal. Pods dock side by side with screw-on water bases and cotton wicks.";
 
 export const OG_IMAGE = {
   url: `${SITE_URL}/images/ptit-pousse-modular-planter-windowsill.webp`,
@@ -33,13 +35,13 @@ export const KEYWORDS = [
   'ptit pousse',
   'ptit-pousse',
   'modular planter Montréal',
-  '3D printed planter',
+  'eco-friendly planter',
   'designer plant pot Montréal',
-  'self watering reminder planter',
+  'wick irrigation planter',
   'desk planter',
-  'sliding dovetail planter',
+  'modular horizontal planter',
+  'screw-on reservoir planter',
   'companion plant pot',
-  'no app smart planter',
 ] as const;
 
 export function absoluteUrl(path = '/'): string {
@@ -53,16 +55,20 @@ export function buildPageMetadata({
   title,
   description,
   path,
+  locale = 'en',
   image,
   type = 'website',
 }: {
   title: string;
   description: string;
+  /** Bare path without locale prefix, e.g. `/about/`. */
   path: string;
+  locale?: Locale;
   image?: { url: string; width?: number; height?: number; alt?: string };
   type?: 'website' | 'article';
 }): Metadata {
-  const url = absoluteUrl(path);
+  const localizedPath = localePath(locale, path);
+  const url = absoluteUrl(localizedPath);
   const ogImage = image
     ? {
         url: image.url.startsWith('http') ? image.url : absoluteUrl(image.url),
@@ -75,14 +81,21 @@ export function buildPageMetadata({
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: {
+      canonical: localizedPath,
+      languages: {
+        'en-CA': localePath('en', path),
+        'fr-CA': localePath('fr', path),
+        'x-default': localePath('en', path),
+      },
+    },
     openGraph: {
       title: `${title} — ${SITE_NAME}`,
       description,
       url,
       type,
       siteName: SITE_NAME,
-      locale: 'en_CA',
+      locale: locale === 'fr' ? 'fr_CA' : 'en_CA',
       images: [ogImage],
     },
     twitter: {

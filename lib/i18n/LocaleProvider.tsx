@@ -1,23 +1,12 @@
 'use client';
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react';
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import { product, type ProductCatalog } from '@/lib/product-data';
 import { productFr } from '@/lib/i18n/product-fr';
 import { ui, type Locale, type UiCopy, LOCALE_HTML } from '@/lib/i18n/ui';
 
-const STORAGE_KEY = 'pp.locale';
-
 interface LocaleState {
   locale: Locale;
-  setLocale: (l: Locale) => void;
   product: ProductCatalog;
   ui: UiCopy;
   formatMoney: (cents: number, digits?: number) => string;
@@ -25,41 +14,18 @@ interface LocaleState {
 
 const LocaleContext = createContext<LocaleState | null>(null);
 
-function readStored(): Locale {
-  if (typeof window === 'undefined') return 'en';
-  try {
-    const v = window.localStorage.getItem(STORAGE_KEY);
-    if (v === 'fr' || v === 'en') return v;
-  } catch {
-    /* private mode */
-  }
-  return 'en';
-}
-
-export function LocaleProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>('en');
-  const [ready, setReady] = useState(false);
-
+export function LocaleProvider({
+  locale,
+  children,
+}: {
+  locale: Locale;
+  children: ReactNode;
+}) {
   useEffect(() => {
-    setLocaleState(readStored());
-    setReady(true);
-  }, []);
-
-  const setLocale = useCallback((l: Locale) => {
-    setLocaleState(l);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, l);
-    } catch {
-      /* private mode */
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!ready) return;
     const root = document.documentElement;
     root.lang = LOCALE_HTML[locale];
     root.dataset.locale = locale;
-  }, [locale, ready]);
+  }, [locale]);
 
   const value = useMemo<LocaleState>(() => {
     const catalog = locale === 'fr' ? productFr : product;
@@ -67,7 +33,6 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     const tag = locale === 'fr' ? 'fr-CA' : 'en-CA';
     return {
       locale,
-      setLocale,
       product: catalog,
       ui: copy,
       formatMoney: (cents: number, digits = 0) =>
@@ -78,7 +43,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
           maximumFractionDigits: digits,
         }).format(cents / 100),
     };
-  }, [locale, setLocale]);
+  }, [locale]);
 
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
 }

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import StatusPage from '@/components/chrome/StatusPage';
 import SiteFooter from '@/components/chrome/SiteFooter';
+import { LocaleProvider } from '@/lib/i18n/LocaleProvider';
 
 export const metadata: Metadata = {
   title: 'Page not found',
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <>
+    <LocaleProvider locale="en">
       <StatusPage
         eyebrow="404"
         code="not found"
@@ -40,6 +41,6 @@ export default function NotFound() {
         }
       />
       <SiteFooter />
-    </>
+    </LocaleProvider>
   );
 }

@@ -1,14 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import '../styles/globals.css';
-import { StoreProvider } from '@/components/store/StoreProvider';
-import { LocaleProvider } from '@/lib/i18n/LocaleProvider';
-import Header from '@/components/chrome/Header';
-import Motion from '@/components/chrome/Motion';
-import BottomBar from '@/components/chrome/BottomBar';
-import BuyDock from '@/components/chrome/BuyDock';
-import CartDrawer from '@/components/store/CartDrawer';
-import Stage from '@/components/three/Stage';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import GoogleAnalytics from '@/components/seo/GoogleAnalytics';
@@ -23,26 +15,6 @@ import {
   SITE_NAME,
   SITE_URL,
 } from '@/lib/seo';
-
-/**
- * DIRECTION CONTRACT — P'tit Pousse, sofi grammar
- *
- * THESIS      A small object, shown at the size of a poster. The page is a
- *             printed page; the pot is the only illustration.
- * OWN-WORLD   One grotesk. Black on white. A single dark room for the rail
- *             and a single dark room for the face. No gradients, no grain,
- *             no washes, no accent colour. Hairlines at full opacity.
- * STORY       Hero → why it exists → two modules → the joint, pinned and
- *             pulled apart → the details → the face → rooms → consequences
- *             → buy → ask → close. Every room is one idea.
- * FIRST VIEW  Split hero: headline left at display scale, the pot alone on
- *             the right, one pill button, a fixed bottom bar carrying the
- *             live scroll position.
- * FORM        Pinned full-viewport stages, scroll-driven camera and explode,
- *             per-word masked headline reveals, one motion idea per room.
- * FINISH      Themed selection, focus, cart, empty state. Reduced motion
- *             stills every scroll-driven scene. No invented specifications.
- */
 
 /** One variable sans for the whole site: display, reading and controls. */
 const sans = localFont({
@@ -67,7 +39,8 @@ export const metadata: Metadata = {
     canonical: '/',
     languages: {
       'en-CA': '/',
-      'fr-CA': '/',
+      'fr-CA': '/fr/',
+      'x-default': '/',
     },
   },
   openGraph: {
@@ -118,19 +91,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <LocaleProvider>
-          <StoreProvider>
-            <Header />
-            <main id="main">{children}</main>
-            <Stage />
-            <BottomBar />
-            <BuyDock />
-            <CartDrawer />
-            <Motion />
-            <Analytics />
-            <SpeedInsights />
-          </StoreProvider>
-        </LocaleProvider>
+        {children}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

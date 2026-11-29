@@ -2,13 +2,17 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import StatusPage from '@/components/chrome/StatusPage';
 import SiteFooter from '@/components/chrome/SiteFooter';
+import { isLocale, localePath } from '@/lib/i18n/paths';
 
 export const metadata: Metadata = {
   title: 'Checkout cancelled',
   robots: { index: false, follow: false },
 };
 
-export default function CheckoutCancelPage() {
+export default function CheckoutCancelPage({ params }: { params: { locale: string } }) {
+  const locale = isLocale(params.locale) ? params.locale : 'en';
+  const home = localePath(locale, '/');
+
   return (
     <>
       <StatusPage
@@ -27,13 +31,13 @@ export default function CheckoutCancelPage() {
         }
         actions={
           <>
-            <Link href="/#shop" className="btn btn-primary btn-cta">
+            <Link href={`${home}#shop`} className="btn btn-primary btn-cta">
               Back to the shop <span className="arrow" aria-hidden="true">↗</span>
             </Link>
-            <Link href="/shop/core/" className="text-link">
+            <Link href={localePath(locale, '/shop/core/')} className="text-link">
               Core →
             </Link>
-            <Link href="/shop/screen/" className="text-link">
+            <Link href={localePath(locale, '/shop/screen/')} className="text-link">
               Screen →
             </Link>
           </>

@@ -1,23 +1,19 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import SplitText from '@/components/ui/SplitText';
 import { useStore } from '@/components/store/StoreProvider';
 import { useProduct, useUi, useLocale } from '@/lib/i18n/LocaleProvider';
-import { siteConfig } from '@/lib/site-config';
+import { localePath } from '@/lib/i18n/paths';
+import type { Locale } from '@/lib/i18n/ui';
 
-const PRODUCT_HREF: Record<string, string> = {
-  A: '/shop/core/',
-  B: '/shop/screen/',
-};
+const ProductThumb = dynamic(() => import('@/components/three/ProductThumb'), { ssr: false });
 
-/** The real modules, priced as confirmed. */
-const PLATES: Record<string, string> = {
-  A: siteConfig.plates.core,
-  B: siteConfig.plates.screen,
-};
+function productHref(locale: Locale, id: string) {
+  return localePath(locale, id === 'A' ? '/shop/core/' : '/shop/screen/');
+}
 
 export default function Shop() {
   const product = useProduct();
@@ -60,7 +56,7 @@ function ProductCard({ variantId, index }: { variantId: string; index: number })
   const { add } = useStore();
   const product = useProduct();
   const ui = useUi();
-  const { formatMoney } = useLocale();
+  const { formatMoney, locale } = useLocale();
   const v = product.variants.find((x) => x.id === variantId)!;
   const [qty, setQty] = useState(1);
   const [sent, setSent] = useState(false);
@@ -86,12 +82,10 @@ function ProductCard({ variantId, index }: { variantId: string; index: number })
   return (
     <li className="product" data-reveal="up" style={{ '--i': index } as React.CSSProperties}>
       <div className="product-frame">
-        <Image
-          src={PLATES[v.id]}
-          alt={`${v.name} — P’tit Pousse 3D-printed modular planter CAD view`}
-          width={1500}
-          height={1000}
-          sizes="(min-width: 900px) 45vw, 100vw"
+        <ProductThumb
+          variant={v.id}
+          className="product-thumb"
+          label={`${v.name} — P’tit Pousse assembled B3 modular planter`}
         />
         <span className="sku">{v.sku}</span>
         {preorder && <span className="preorder-badge">{ui.preorderBadge}</span>}
@@ -100,7 +94,7 @@ function ProductCard({ variantId, index }: { variantId: string; index: number })
       <div className="product-info">
         <div className="product-top">
           <h3 className="product-name">
-            <Link href={PRODUCT_HREF[v.id] ?? '/#shop'}>{v.name.replace(/^Model |^Modèle /, '')}</Link>
+            <Link href={productHref(locale, v.id)}>{v.name.replace(/^Model |^Modèle /, '')}</Link>
           </h3>
           <span className="product-price">{formatMoney(v.priceCents)}</span>
         </div>

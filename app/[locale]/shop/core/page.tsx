@@ -8,24 +8,39 @@ import PageJsonLd from '@/components/seo/PageJsonLd';
 import { product } from '@/lib/product-data';
 import { siteConfig } from '@/lib/site-config';
 import { buildPageMetadata, productLd } from '@/lib/seo';
+import { isLocale, localePath } from '@/lib/i18n/paths';
 
 const variant = product.variants.find((v) => v.id === 'A')!;
 const price = (variant.priceCents / 100).toFixed(2);
 
-export const metadata: Metadata = buildPageMetadata({
-  title: 'Model A — Core modular planter',
-  description:
-    'P’tit Pousse Core: a 78 × 78 × 90 mm 3D-printed planter with a 204.7 ml reservoir and sliding dovetail rail. Printed in Montréal from CAD $25.',
-  path: '/shop/core/',
-  image: {
-    url: siteConfig.plates.core,
-    alt: 'P’tit Pousse Core module CAD view',
-    width: 1500,
-    height: 1000,
-  },
-});
+export function generateMetadata({
+  params,
+}: {
+  params: { locale: string };
+}): Metadata {
+  const locale = isLocale(params.locale) ? params.locale : 'en';
+  return buildPageMetadata({
+    title:
+      locale === 'fr'
+        ? 'Modèle A — Core, pot modulaire'
+        : 'Model A — Core modular planter',
+    description:
+      locale === 'fr'
+        ? 'P’tit Pousse Core : un pot modulaire éco-responsable avec réservoir vissé, mèche en coton et connecteurs latéraux. Fait à Montréal à partir de 25 $ CAD.'
+        : 'P’tit Pousse Core: an eco-friendly modular planter with a screw-on water reservoir, cotton wick, and horizontal side connectors. Made in Montréal from CAD $25.',
+    path: '/shop/core/',
+    locale,
+    image: {
+      url: siteConfig.plates.core,
+      alt: 'P’tit Pousse Core — assembled B3 modular planter',
+      width: 900,
+      height: 900,
+    },
+  });
+}
 
-export default function CoreProductPage() {
+export default function CoreProductPage({ params }: { params: { locale: string } }) {
+  const locale = isLocale(params.locale) ? params.locale : 'en';
   const coreModule = product.modules.find((m) => m.id === 'core')!;
 
   return (
@@ -37,8 +52,8 @@ export default function CoreProductPage() {
           title="Core — the pot that started it."
           lede={variant.blurb}
           crumbs={[
-            { href: '/', label: 'Home' },
-            { href: '/#shop', label: 'Shop' },
+            { href: localePath(locale, '/'), label: 'Home' },
+            { href: `${localePath(locale, '/')}#shop`, label: 'Shop' },
             { label: 'Core' },
           ]}
         />
@@ -47,9 +62,9 @@ export default function CoreProductPage() {
           <figure className="product-page-media">
             <Image
               src={siteConfig.plates.core}
-              alt="P’tit Pousse Core module — 3D-printed modular planter CAD iso view"
-              width={1500}
-              height={1000}
+              alt="P’tit Pousse Core — assembled B3 modular planter with screw-on reservoir"
+              width={900}
+              height={900}
               sizes="(min-width: 900px) 48vw, 100vw"
               priority
             />
@@ -68,10 +83,10 @@ export default function CoreProductPage() {
               ))}
             </ul>
             <p className="content-cta-row">
-              <Link href="/shop/screen/" className="text-link">
+              <Link href={localePath(locale, "/shop/screen/")} className="text-link">
                 Add Screen later →
               </Link>
-              <Link href="/guide/modular-planter-vs-smart-pot/" className="text-link">
+              <Link href={localePath(locale, "/guide/modular-planter-vs-smart-pot/")} className="text-link">
                 vs smart pots →
               </Link>
             </p>
@@ -94,29 +109,29 @@ export default function CoreProductPage() {
                   </tr>
                 ))}
               <tr>
-                <th scope="row">Printed in</th>
-                <td>Montréal, Québec · PLA</td>
+                <th scope="row">Made in</th>
+                <td>Montréal, Québec · eco-friendly PLA</td>
               </tr>
             </tbody>
           </table>
 
           <h2>Who it is for</h2>
           <p>
-            Start here if you want a complete planter without electronics. Core holds soil and water on its own. When
-            you want the companion face, the Screen docks on the same rail — no adapter, no rewiring, no replacing the
-            pot.
+            Start here if you want a complete planter without electronics. Core holds soil and water on its own — screw
+            off the base to refill, cotton wick through the holes. When you want the companion face, the Screen docks
+            beside it on the same connectors — no adapter, no stacking, no replacing the pot.
           </p>
 
           <h2>Related</h2>
           <ul className="content-related">
             <li>
-              <Link href="/shop/screen/">Model B — Screen</Link>
+              <Link href={localePath(locale, "/shop/screen/")}>Model B — Screen</Link>
             </li>
             <li>
-              <Link href="/guide/desk-plants-small-spaces/">Desk plants for small spaces</Link>
+              <Link href={localePath(locale, "/guide/desk-plants-small-spaces/")}>Desk plants for small spaces</Link>
             </li>
             <li>
-              <Link href="/about/">About P’tit Pousse</Link>
+              <Link href={localePath(locale, "/about/")}>About P’tit Pousse</Link>
             </li>
           </ul>
         </div>

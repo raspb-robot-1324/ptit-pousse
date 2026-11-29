@@ -1,16 +1,19 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
-import { useProduct, useUi } from '@/lib/i18n/LocaleProvider';
+import { useUi, useLocale } from '@/lib/i18n/LocaleProvider';
+import { localePath, stripLocale } from '@/lib/i18n/paths';
 import { siteConfig } from '@/lib/site-config';
 import { guides } from '@/lib/content/guides';
+import { usePathname } from 'next/navigation';
 
 /** Shared colophon — home and every indexable content page. */
 export default function SiteFooter() {
-  const product = useProduct();
   const ui = useUi();
-  const pathname = usePathname();
-  const home = pathname === '/' ? '' : '/';
+  const { locale } = useLocale();
+  const pathname = usePathname() || '/';
+  const { path: bare } = stripLocale(pathname);
+  const homeHref = localePath(locale, '/');
+  const hashBase = bare === '/' ? '' : homeHref;
 
   return (
     <footer className="site-footer">
@@ -25,18 +28,18 @@ export default function SiteFooter() {
 
         <div className="footer-col">
           <h4>{ui.footerModules}</h4>
-          <a href="/shop/core/">01 · Core</a>
-          <a href="/shop/screen/">02 · Screen</a>
-          <a href={`${home}#shop`}>{ui.footerShop}</a>
-          <a href={`${home}#faq`}>{ui.nav.faq}</a>
+          <a href={localePath(locale, '/shop/core/')}>01 · Core</a>
+          <a href={localePath(locale, '/shop/screen/')}>02 · Screen</a>
+          <a href={`${hashBase}#shop`}>{ui.footerShop}</a>
+          <a href={`${hashBase}#faq`}>{ui.nav.faq}</a>
         </div>
 
         <div className="footer-col">
           <h4>explore</h4>
-          <a href="/about/">About</a>
-          <a href="/guide/">Guides</a>
+          <a href={localePath(locale, '/about/')}>About</a>
+          <a href={localePath(locale, '/guide/')}>Guides</a>
           {guides.slice(0, 2).map((g) => (
-            <a key={g.slug} href={`/guide/${g.slug}/`}>
+            <a key={g.slug} href={localePath(locale, `/guide/${g.slug}/`)}>
               {g.title.length > 36 ? `${g.title.slice(0, 34)}…` : g.title}
             </a>
           ))}
@@ -51,7 +54,7 @@ export default function SiteFooter() {
           <a href={siteConfig.links.linkedin} target="_blank" rel="noreferrer">
             LinkedIn ↗
           </a>
-          <a href={`${home}#top`}>{ui.footerTop}</a>
+          <a href={`${hashBase}#top`}>{ui.footerTop}</a>
         </div>
       </div>
 

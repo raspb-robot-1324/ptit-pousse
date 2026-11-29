@@ -6,27 +6,37 @@ import SiteFooter from '@/components/chrome/SiteFooter';
 import PageJsonLd from '@/components/seo/PageJsonLd';
 import { guides } from '@/lib/content/guides';
 import { buildPageMetadata, SITE_URL } from '@/lib/seo';
+import { isLocale, localePath } from '@/lib/i18n/paths';
 
 const GUIDE_INDEX_DESCRIPTION =
-  'Practical guides from P’tit Pousse: watering without an app, desk plants for small spaces, and modular planters vs smart pots.';
+  'Practical guides from P’tit Pousse: wick watering, desk plants for small spaces, and modular planters vs smart pots.';
 
-export const metadata: Metadata = buildPageMetadata({
-  title: 'Guides',
-  description: GUIDE_INDEX_DESCRIPTION,
-  path: '/guide/',
-});
+export function generateMetadata({
+  params,
+}: {
+  params: { locale: string };
+}): Metadata {
+  const locale = isLocale(params.locale) ? params.locale : 'en';
+  return buildPageMetadata({
+    title: locale === 'fr' ? 'Guides' : 'Guides',
+    description: GUIDE_INDEX_DESCRIPTION,
+    path: '/guide/',
+    locale,
+  });
+}
 
-export default function GuideIndexPage() {
+export default function GuideIndexPage({ params }: { params: { locale: string } }) {
+  const locale = isLocale(params.locale) ? params.locale : 'en';
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name: 'P’tit Pousse Guides',
-    url: `${SITE_URL}/guide/`,
+    url: `${SITE_URL}${localePath(locale, '/guide/')}`,
     description: GUIDE_INDEX_DESCRIPTION,
     hasPart: guides.map((g) => ({
       '@type': 'Article',
       headline: g.title,
-      url: `${SITE_URL}/guide/${g.slug}/`,
+      url: `${SITE_URL}${localePath(locale, `/guide/${g.slug}/`)}`,
       datePublished: g.datePublished,
     })),
   };
@@ -40,14 +50,14 @@ export default function GuideIndexPage() {
           title="Quiet answers for plant people."
           lede="Short reads on reminders without apps, small desks, and what actually differs from a sensor pot."
           crumbs={[
-            { href: '/', label: 'Home' },
+            { href: localePath(locale, '/'), label: 'Home' },
             { label: 'Guides' },
           ]}
         />
 
         <div className="wrap guide-index">
           {guides.map((g) => (
-            <Link key={g.slug} href={`/guide/${g.slug}/`} className="guide-card">
+            <Link key={g.slug} href={localePath(locale, `/guide/${g.slug}/`)} className="guide-card">
               <div className="guide-card-media">
                 <Image
                   src={g.heroImage}

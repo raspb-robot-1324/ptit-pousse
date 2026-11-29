@@ -4,6 +4,7 @@ import ClearCart from '@/components/store/ClearCart';
 import StatusPage from '@/components/chrome/StatusPage';
 import SiteFooter from '@/components/chrome/SiteFooter';
 import { getStripe } from '@/lib/stripe';
+import { isLocale, localePath } from '@/lib/i18n/paths';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,10 +23,13 @@ async function loadSession(id: string | undefined) {
 }
 
 export default async function CheckoutSuccess({
+  params,
   searchParams,
 }: {
+  params: { locale: string };
   searchParams: { session_id?: string };
 }) {
+  const locale = isLocale(params.locale) ? params.locale : 'en';
   const session = await loadSession(searchParams.session_id);
   const confirmed = session?.status === 'complete';
 
@@ -49,7 +53,7 @@ export default async function CheckoutSuccess({
                     A receipt is on its way to <strong>{session.customer_details.email}</strong>.{' '}
                   </>
                 ) : null}
-                Every module is printed to order in Montréal, so we will write again when yours ships.
+                Every module is made in Montréal, so we will write again when yours ships.
               </p>
               {session.amount_total != null && (
                 <p className="meta" style={{ marginTop: '1rem', opacity: 0.6 }}>
@@ -66,10 +70,10 @@ export default async function CheckoutSuccess({
           }
           actions={
             <>
-              <Link href="/" className="btn btn-primary btn-cta">
+              <Link href={localePath(locale, '/')} className="btn btn-primary btn-cta">
                 Back home <span className="arrow" aria-hidden="true">↗</span>
               </Link>
-              <Link href="/guide/" className="text-link">
+              <Link href={localePath(locale, '/guide/')} className="text-link">
                 Read a guide →
               </Link>
             </>
