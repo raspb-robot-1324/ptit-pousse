@@ -14,7 +14,7 @@ delegated: Next.js 14 (App Router) + React Three Fiber + Three.js + GSAP ScrollT
 - Tertiary: JA Québec program evaluators and retail buyers who need to see commercial viability (pricing, margins, manufacturing clarity) in the same experience.
 
 ## Product Purpose
-P'tit Pousse is a modular 3D-printed plant pot with an optional magnetic screen module ("puck") that hosts a virtual companion character. The screen runs on 3×AA batteries, attaches without electrical contacts, and uses a timer + physical button (press when watered) to remind the user — no soil sensor, no app, no Wi‑Fi. Model A (pot + puck) 25 CAD; Model B (pot only) 14 CAD; puck alone 11 CAD. Purpose: make plant care approachable through quiet companionship, not gamification or data.
+P'tit Pousse is a modular 3D-printed plant pot (prototype PP_draft_B3). Each pod has a screw-on lower water compartment and cotton wick irrigation; pods dock horizontally with side connectors and never share water or stack vertically. An optional Screen module hosts a quiet companion face — no button, no soil sensor; USB-C powered. Model A (Core) 25 CAD; Model B (Screen) pre-order. Purpose: make plant care approachable through honest mechanics and quiet companionship, not gamification or data.
 
 ## Positioning
 The only modular pot whose digital module is fully detachable, self-powered, and contact-free — so the electronics never fail from water, corrosion, or connector wear, and the pot body stays a simple, durable object. Competing "smart pots" integrate sensors, apps, and charging; P'tit Pousse removes all of them.
@@ -27,7 +27,7 @@ The only modular pot whose digital module is fully detachable, self-powered, and
 - Physical product: PLA 3D print (Bambu P1S), magnetic puck (ESP32-C3 SuperMini + GC9A01 240×240 round LCD + 3×AA), magnetic lip + 2×6×3 mm magnets.
 
 ## Capabilities and Constraints
-- Confirmed: Model A/B pricing, magnetic puck architecture, timer+button watering reminder, battery life target ~3 months, 3D-printable pot body, magnetic attachment, no electrical contacts between puck and pot.
+- Confirmed: Model A/B pricing, B3 screw-on reservoir + cotton wick per pod, horizontal connectors only (no stacking, no shared irrigation), optional Screen companion without a button, 3D-printable pot body.
 - Placeholders (must not be presented as final): final pot GLB, component GLBs, virtual character design/animations, innovative feature list, lifestyle photography, final copy, exact shipping specs, variant SKUs beyond Model A/B.
 - Hard constraint: the website must remain visually polished while every product asset is a documented placeholder. No fabricated specs, no fake testimonials, no invented performance claims.
 - Accessibility: WCAG 2.1 AA — keyboard-navigable 3D canvas (fallback static images), reduced-motion respected, color contrast, semantic HTML, focus management.
@@ -47,7 +47,7 @@ The only modular pot whose digital module is fully detachable, self-powered, and
 
 ## Product Principles
 1. **Detachable by design** — electronics never touch water; the puck is a companion, not a permanent fixture.
-2. **Timer, not sensor** — a physical button press is honest, zero-cost, and failure-proof; soil sensors drift, corrode, and lie.
+2. **Wick, not sensor** — cotton rope capillary feed and a screw-on refill base; soil sensors drift, corrode, and lie.
 3. **Modular honesty** — Model B buyers get a complete, beautiful pot; the puck is an equal partner, not an upsell trap.
 4. **Companionship over data** — the character lives on the screen, not in an app; no accounts, no cloud, no notifications.
 5. **Replaceable geometry** — every 3D asset, texture, and character frame swaps via one config; the site structure never assumes final art.

@@ -24,19 +24,19 @@ export interface Guide {
 export const guides: Guide[] = [
   {
     slug: 'watering-without-an-app',
-    title: 'How to remember watering without an app',
+    title: 'How to water with a wick',
     description:
-      'A simple watering reminder that does not need Wi‑Fi, soil sensors, or another notification. Timer, button, and a quiet face on the pot.',
+      'Capillary wick irrigation and a screw-on water base — an eco-friendly way P’tit Pousse keeps each pod independent.',
     eyebrow: 'Guide · Care',
     datePublished: '2026-11-28',
-    dateModified: '2026-11-28',
+    dateModified: '2026-11-29',
     readingMinutes: 6,
-    primaryKeyword: 'plant watering reminder no app',
+    primaryKeyword: 'eco-friendly wick irrigation planter',
     heroImage: '/images/ptit-pousse-modular-planter-windowsill.webp',
     heroAlt: 'P’tit Pousse modular planter with a green plant on a sunlit windowsill',
     intro: [
-      'Most “smart” plant products solve forgetting with more software: an app, a soil probe, a push notification. That works until the sensor drifts, the battery dies mid-week, or you simply mute the alerts.',
-      'There is another approach. Count the days from the last watering you actually did, and ask again when the interval is up. No account. No cloud. Nothing buried in wet soil.',
+      'Most “smart” plant products solve forgetting with more software and more gadgets. That works until the sensor drifts, the battery dies mid-week, or you simply mute the alerts.',
+      'There is another approach. Keep a small eco-friendly reservoir under the plant and let a cotton wick do the slow work. Nothing buried in wet soil to lie to you.',
     ],
     sections: [
       {
@@ -47,53 +47,53 @@ export const guides: Guide[] = [
         ],
       },
       {
-        heading: 'A timer is honest',
+        heading: 'A wick is honest',
         paragraphs: [
-          'You water the plant. You press one button. The companion starts counting from that moment. When the interval returns, the face asks again. The conversation is physical and short.',
-          'Nothing to calibrate. Nothing to update. If you skip a day on purpose, you still own the decision — the pot is not guessing for you.',
+          'Cotton rope through the holes between the screw-on water base and the soil draws moisture up by capillary action. You refill when the base is empty — at the sink — instead of guessing from a graph.',
+          'Nothing to calibrate. Nothing to update. Each pod keeps its own water, so linking pods side by side never means sharing irrigation.',
         ],
       },
       {
         heading: 'What this looks like on P’tit Pousse',
         paragraphs: [
-          'The Screen module holds a 32 mm round face on the front of a full-size pot. Power stays in a dry bay (rechargeable or 3 × AAA). The Core module has no electronics at all — only soil, water, and the same sliding rail.',
-          'Press the button when you water. That is the whole protocol.',
+          'The Core module holds soil in the upper body. The lower compartment screws off for refill. A cotton wick sits in the holes. Pods dock horizontally with side connectors — never stacked, never plumbing into each other.',
+          'The optional Screen holds a quiet companion face. There is no button to press. Watering is mechanical.',
         ],
         list: [
-          'No app or Wi‑Fi required',
-          'No soil probe to corrode',
-          'Electronics never sit in the wet pot body',
-          'Core still works if you leave the Screen off entirely',
+          'Eco-friendly materials',
+          'Screw-on reservoir per pod',
+          'Cotton wick — independent water, even when pods are linked',
+          'Side connectors only — each pod keeps its own water',
         ],
       },
       {
         heading: 'A simple cadence that works for desk plants',
         paragraphs: [
-          'Small desk and sill plants usually want a steady rhythm more than a perfect moisture graph. Start with the interval your plant already likes (often weekly for many indoor tropicals in bright rooms), then adjust after two or three cycles.',
-          'Write nothing down. The face on the pot is the note.',
+          'Small desk and sill plants usually want a steady buffer more than a perfect moisture graph. Fill the base, let the wick work, and refill when it runs low. Adjust after two or three cycles for your light and plant.',
+          'Write nothing down. The empty base is the note.',
         ],
       },
     ],
     faq: [
       {
-        q: 'Do I need both modules to get a watering reminder?',
-        a: 'The companion face lives on the Screen module. The Core holds soil and water on its own; add Screen when you want the reminder.',
+        q: 'Do pods share water when they are connected?',
+        a: 'No. Each pod has its own screw-on reservoir and wick. Connectors are structural only.',
       },
       {
         q: 'Is this the same as a moisture sensor pot?',
-        a: 'No. P’tit Pousse uses a timer reset by a button press, not a probe in the soil.',
+        a: 'No. P’tit Pousse uses capillary wick irrigation and a refillable base — not a probe in the soil, and not a button timer.',
       },
     ],
-    cta: { label: 'See the Screen module', href: '/shop/screen/' },
+    cta: { label: 'See the Core module', href: '/shop/core/' },
   },
   {
     slug: 'desk-plants-small-spaces',
     title: 'Desk plants for small spaces: what actually fits',
     description:
-      'How to choose a desk or windowsill planter when space is tight. Footprint, light, and a 78 × 78 mm modular pot made for real rooms.',
+      'How to choose a desk or windowsill planter when space is tight. Footprint, light, and a modular pot that lines up horizontally.',
     eyebrow: 'Guide · Space',
     datePublished: '2026-11-28',
-    dateModified: '2026-11-28',
+    dateModified: '2026-11-29',
     readingMinutes: 7,
     primaryKeyword: 'desk planter small space',
     heroImage: '/images/ptit-pousse-modular-planter-desk.webp',
@@ -107,26 +107,26 @@ export const guides: Guide[] = [
         heading: 'Measure the surface, not the plant store aisle',
         paragraphs: [
           'Leave room for a laptop, a lamp, or a notebook. A planter that looks modest in a showroom can eat a whole rental desk.',
-          'P’tit Pousse modules are 78 × 78 mm in plan and 90 mm tall — roughly the footprint of a large mug. Two modules docked side by side still read as a small object, not a garden.',
+          'P’tit Pousse pods join side by side. A single Core stays intimate; a short horizontal row still reads as a desk object, not a garden — and never as a tower.',
         ],
       },
       {
         heading: 'Light beats gadgets',
         paragraphs: [
           'East or south sills, or a desk within a metre of a bright window, cover most beginner plants. No sensor can invent photons.',
-          'If the light moves with the seasons, a modular pot you can slide apart and carry is more useful than a heavy “smart” base that wants a cable.',
+          'If the light moves with the seasons, a modular pot you can undock and carry is more useful than a heavy “smart” base that wants a cable.',
         ],
       },
       {
         heading: 'Water without drama in a rented room',
         paragraphs: [
-          'A 204.7 ml reservoir in the base gives a buffer without a tray the size of a dinner plate. Keep electronics out of the wet parts so a spill is a towel problem, not a charger problem.',
+          'Unscrew the lower compartment, refill at the sink, screw it back. The plant stays put. Keep electronics out of the wet parts so a spill is a towel problem, not a charger problem.',
         ],
         list: [
-          '78 × 78 × 90 mm per module',
-          '204.7 ml water kept in the base',
-          '2.4 mm PLA walls, printed in Montréal',
-          'Optional Screen docks on the same rail — leave it off if you want a plain pot',
+          'Horizontal connectors only — no stacking',
+          'Screw-on water base per pod',
+          'Cotton wick irrigation',
+          'Optional Screen docks beside Core — leave it off for a plain pot',
         ],
       },
       {
@@ -138,12 +138,12 @@ export const guides: Guide[] = [
     ],
     faq: [
       {
-        q: 'Is 78 mm big enough for a real plant?',
-        a: 'Yes for small desk plants and cuttings. It is meant for intimate scale — not floor planters or large fiddle-leaf figs.',
+        q: 'Can I stack pods to save desk width?',
+        a: 'No. The connectors are horizontal only. Line pods up side by side, or keep a single Core.',
       },
       {
         q: 'Can I start with one module?',
-        a: 'Yes. Buy Core first; pre-order or add Screen later. They share the same rail.',
+        a: 'Yes. Buy Core first; pre-order or add Screen later. They share the same side connectors.',
       },
     ],
     cta: { label: 'Shop the Core module', href: '/shop/core/' },
@@ -152,17 +152,17 @@ export const guides: Guide[] = [
     slug: 'modular-planter-vs-smart-pot',
     title: 'Modular planter vs smart pot: what changes',
     description:
-      'Compare app-connected sensor pots with a modular planter that uses a detachable screen and a button timer — no Wi‑Fi, no soil probe.',
+      'Compare app-connected sensor pots with a modular planter that uses a screw-on wick reservoir and an optional USB-C companion screen — no soil probe, quiet by design.',
     eyebrow: 'Guide · Compare',
     datePublished: '2026-11-28',
-    dateModified: '2026-11-28',
+    dateModified: '2026-11-29',
     readingMinutes: 8,
-    primaryKeyword: 'smart planter without app',
+    primaryKeyword: 'eco-friendly modular planter',
     heroImage: '/images/ptit-pousse-modular-planter-shelf.webp',
-    heroAlt: 'P’tit Pousse modular planters stacked on a shelf beside books',
+    heroAlt: 'P’tit Pousse modular planters lined on a shelf beside books',
     intro: [
       '“Smart pot” usually means sensors, an app, and a permanent electronic base. That category is real — and so are its failure modes: water near connectors, accounts you forget, and reminders you silence.',
-      'A modular planter with an optional companion asks a different question: can the electronics leave the wet work entirely?',
+      'A modular planter with an optional companion asks a different question: can watering stay mechanical, and can the electronics leave the wet work entirely?',
     ],
     sections: [
       {
@@ -172,34 +172,34 @@ export const guides: Guide[] = [
         ],
         list: [
           'Smart sensor pot: continuous moisture data · app required · electronics often integrated · charging or docks common',
-          'P’tit Pousse: day-count reminder · no app · Screen is optional and detachable · Core is a plain pot forever',
-          'Both can hold a plant; only one keeps the electrical part off the wet body by design',
+          'P’tit Pousse: wick + screw-on reservoir · eco-friendly · Screen is optional · Core is a plain pot forever',
+          'Both can hold a plant; only one keeps water per pod and electronics off the wet body by design',
         ],
       },
       {
         heading: 'Repair and longevity',
         paragraphs: [
-          'When a sealed smart base dies, the whole object is often e-waste. On P’tit Pousse the electrical part is the Screen. If it stops, the Core still holds soil and water. A spare Screen printed later still docks on the same rail.',
+          'When a sealed smart base dies, the whole object is often e-waste. On P’tit Pousse the electrical part is the Screen. If it stops, the Core still holds soil and water. A spare Screen made later still docks beside it on the same connectors.',
         ],
       },
       {
         heading: 'Who should buy which',
         paragraphs: [
           'Choose a sensor-and-app system if you want dashboards, multi-plant graphs, and you accept accounts and charging as part of plant care.',
-          'Choose a modular companion pot if you want a designed object on the desk, a reminder you cannot mute in a notification centre, and zero software between you and the plant.',
+          'Choose a modular companion pot if you want a designed object on the desk, capillary watering you refill at the sink, and zero software between you and the plant.',
         ],
       },
       {
         heading: 'The mechanism, briefly',
         paragraphs: [
-          'Every P’tit Pousse module carries the same sliding dovetail rail: 51.8 mm of travel, identical tongue and pocket. Core and Screen dock without brackets. Printed to order in PLA in Montréal.',
+          'Each P’tit Pousse pod has a screw-on lower water compartment and cotton wick holes. Pods join horizontally with side connectors. Eco-friendly PLA, made in Montréal.',
         ],
       },
     ],
     faq: [
       {
         q: 'Is P’tit Pousse a smart pot?',
-        a: 'It can host a digital companion, but it is not an app-connected sensor pot. There is no Wi‑Fi and no soil probe.',
+        a: 'It can host a digital companion face, but watering stays mechanical: screw-on reservoir and cotton wick. Eco-friendly Core works on its own forever.',
       },
       {
         q: 'Can I use only the pot?',

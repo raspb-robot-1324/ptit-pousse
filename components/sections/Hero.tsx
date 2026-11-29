@@ -58,7 +58,8 @@ export default function Hero() {
       .to('.hero-stage', {
         x: () => centre().x,
         y: () => centre().y,
-        scale: () => (window.innerWidth < 860 && window.innerHeight > 520 ? 1.45 : 1.12),
+        // Keep the pot smaller than the dim callouts so wick/screw stay readable.
+        scale: () => (window.innerWidth < 860 && window.innerHeight > 520 ? 1.12 : 0.96),
         duration: 0.55,
         ease: 'power2.inOut',
       }, 0.06)
@@ -77,6 +78,7 @@ export default function Hero() {
       id="top"
       ref={ref}
       className="pin hero-pin"
+      data-stage-anchor=""
       data-open={open ? 'true' : undefined}
       data-chapter={product.chapters.intro}
     >
@@ -130,7 +132,7 @@ export default function Hero() {
             <span className="dim-k"><span className="wm"><span className="w">height, mm</span></span></span>
           </div>
           <div className="dim dim-b">
-            <span className="dim-k"><span className="wm"><span className="w">204.7 ml reservoir · 2.4 mm wall · one rail</span></span></span>
+            <span className="dim-k"><span className="wm"><span className="w">204.7 ml reservoir · 2.4 mm wall · screw-on base</span></span></span>
           </div>
         </div>
 

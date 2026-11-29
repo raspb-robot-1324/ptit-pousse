@@ -67,22 +67,13 @@ export default function CharacterFace({
       const breathe = reduced ? 0 : Math.sin(t * 1.15) * 1.5;
       const gaze = reduced ? 0 : Math.sin(t * 0.42) * 3.5;
 
-      /* panel — a lit LCD, not a black disc. The face sits on a warm backlight
-         with a visible vignette and a 1 px grid, so it reads as a powered
-         surface even in a still frame. */
-      ctx.fillStyle = '#20301f';
+      /* soft toy panel behind the mascot */
+      ctx.fillStyle = '#1c2420';
       ctx.fillRect(0, 0, S, S);
 
-      ctx.strokeStyle = 'rgba(214, 236, 205, 0.05)';
-      ctx.lineWidth = 1;
-      for (let g = 16; g < S; g += 16) {
-        ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, S); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(S, g); ctx.stroke();
-      }
-
       const glow = ctx.createRadialGradient(120, 104, 10, 120, 124, 158);
-      glow.addColorStop(0, 'rgba(196, 226, 172, 0.42)');
-      glow.addColorStop(0.55, 'rgba(122, 168, 112, 0.20)');
+      glow.addColorStop(0, 'rgba(196, 226, 172, 0.28)');
+      glow.addColorStop(0.55, 'rgba(122, 168, 112, 0.14)');
       glow.addColorStop(1, 'rgba(24, 38, 26, 0.95)');
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, S, S);
@@ -114,14 +105,23 @@ export default function CharacterFace({
       ctx.ellipse(cx + 8, cy - r - 16, 8, 4.2, 0.5, 0, Math.PI * 2);
       ctx.fill();
 
-      /* eyes */
+      /* eyes — sclera, pupil, highlight */
       const eyeX = 33;
       const eyeY = cy - 8 + cur.eyeY;
       const eyeH = Math.max(1, cur.eyeH * (1 - blinkAmount * 0.94));
-      ctx.fillStyle = '#141a15';
       for (const s of [-1, 1]) {
+        const ex = cx + s * eyeX + gaze * 0.45;
+        ctx.fillStyle = '#fffdf8';
         ctx.beginPath();
-        ctx.ellipse(cx + s * eyeX + gaze * 0.45, eyeY, 7.5, eyeH / 2, 0, 0, Math.PI * 2);
+        ctx.ellipse(ex, eyeY, 11, Math.max(2, eyeH / 2 + 2), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#141a15';
+        ctx.beginPath();
+        ctx.ellipse(ex, eyeY, 6.5, Math.max(1, eyeH / 2), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.beginPath();
+        ctx.ellipse(ex - 2.5, eyeY - eyeH * 0.15, 2.2, 2.2, 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -145,8 +145,8 @@ export default function CharacterFace({
       ctx.quadraticCurveTo(cx, my + cur.mouth, cx + 15, my);
       ctx.stroke();
 
-      /* cheeks — a faint warm spot, like a pixel that is just on */
-      ctx.fillStyle = 'rgba(188, 97, 61, 0.09)';
+      /* cheeks */
+      ctx.fillStyle = 'rgba(224, 120, 90, 0.22)';
       for (const s of [-1, 1]) {
         ctx.beginPath();
         ctx.ellipse(cx + s * 46, cy + 22, 14, 10, 0, 0, Math.PI * 2);

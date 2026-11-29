@@ -13,8 +13,8 @@ import { useProduct } from '@/lib/i18n/LocaleProvider';
 import type { ModuleKey } from '@/components/three/pot-geometry';
 
 const DIRS: Partial<Record<ModuleKey, [number, number, number]>> = {
-  core: [0.24, 0.13, 0.41],
-  screen: [0.2, 0.1, 0.42],
+  core: [0.45, 0.3, 0.68],
+  screen: [0.08, 0.2, 0.92],
 };
 
 /**
@@ -34,13 +34,17 @@ export default function Anatomy() {
     () =>
       product.modules.map((m) => ({
         model: m.id as ModuleKey,
-        plant: m.id === 'core',
+        plant: true,
         dir: DIRS[m.id as ModuleKey] ?? [0.2, 0.1, 0.42],
+        // Core: open the screw base + cotton wicks. Screen: stay closed, big face.
+        explode: m.id === 'core' ? 0.95 : 0,
+        showWicks: m.id === 'core',
+        screen: m.id === 'screen',
       })),
     [product.modules],
   );
   const scene = useMemo(
-    () => <CarouselScene slots={slots} source={() => signals.anatomy} fill={0.8} />,
+    () => <CarouselScene slots={slots} source={() => signals.anatomy} fill={0.6} />,
     [slots],
   );
 
@@ -82,7 +86,7 @@ export default function Anatomy() {
   const current = product.modules[active];
 
   return (
-    <section id="anatomy" ref={ref} aria-labelledby="anatomy-title" className="anatomy" data-chapter={product.chapters.anatomy}>
+    <section id="anatomy" ref={ref} aria-labelledby="anatomy-title" className="anatomy" data-stage-anchor="" data-chapter={product.chapters.anatomy}>
       <div className="wrap section-head">
         <p className="eyebrow">{s.eyebrow}</p>
         <h2 id="anatomy-title" className="d2" data-reveal="set">
@@ -106,7 +110,7 @@ export default function Anatomy() {
                 </span>
                 <span>— {current.label}</span>
               </div>
-              <span className="stage-corner" aria-hidden="true">{String(product.modules.length).padStart(2, '0')} modules · one rail</span>
+              <span className="stage-corner" aria-hidden="true">{String(product.modules.length).padStart(2, '0')} modules · horizontal dock</span>
             </div>
 
             <div className="explorer-copy">

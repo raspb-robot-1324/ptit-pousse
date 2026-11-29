@@ -1,0 +1,439 @@
+'use client';
+
+import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useFrame, useLoader } from '@react-three/fiber';
+import * as THREE from 'three';
+import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
+import { signals } from '@/lib/signals';
+
+export const STL_SRC = '/models/PP_draft_B3.stl';
+
+/** Mid-gap in metres after Z-up → Y-up bake (base below, pot above). */
+const SPLIT_Y = -0.108;
+/** Thread engagement when closed — enough to read as one object on screen. */
+const SCREW_OVERLAP = 0.01;
+
+function usePrintMaterial(color = '#f3efe6') {
+  return useMemo(() => {
+    let bump: THREE.CanvasTexture | null = null;
+    if (typeof document !== 'undefined') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 8;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.fillStyle = '#efece4';
+        ctx.fillRect(0, 0, 8, 512);
+        for (let y = 0; y < 512; y += 3) {
+          ctx.fillStyle = y % 9 === 0 ? '#d5d0c4' : '#e4dfd4';
+          ctx.fillRect(0, y, 8, 1);
+        }
+        bump = new THREE.CanvasTexture(canvas);
+        bump.wrapS = THREE.RepeatWrapping;
+        bump.wrapT = THREE.RepeatWrapping;
+        bump.repeat.set(1, 6);
+      }
+    }
+    return new THREE.MeshStandardMaterial({
+      color,
+      roughness: 0.88,
+      metalness: 0.02,
+      bumpMap: bump,
+      bumpScale: 0.00035,
+      side: THREE.DoubleSide,
+    });
+  }, [color]);
+}
+
+function bboxOf(geo: THREE.BufferGeometry) {
+  geo.computeBoundingBox();
+  return geo.boundingBox!;
+}
+
+function splitAssembled(source: THREE.BufferGeometry) {
+  const rotated = source.clone();
+  rotated.rotateX(-Math.PI / 2);
+  rotated.computeVertexNormals();
+
+  const pos = rotated.attributes.position as THREE.BufferAttribute;
+  const baseIdx: number[] = [];
+  const upperIdx: number[] = [];
+  for (let i = 0; i < pos.count; i += 3) {
+    const cy = (pos.getY(i) + pos.getY(i + 1) + pos.getY(i + 2)) / 3;
+    const bucket = cy < SPLIT_Y ? baseIdx : upperIdx;
+    bucket.push(i, i + 1, i + 2);
+  }
+
+  const take = (indices: number[]) => {
+    const g = new THREE.BufferGeometry();
+    const arr = new Float32Array(indices.length * 3);
+    for (let k = 0; k < indices.length; k++) {
+      const i = indices[k];
+      arr[k * 3] = pos.getX(i);
+      arr[k * 3 + 1] = pos.getY(i);
+      arr[k * 3 + 2] = pos.getZ(i);
+    }
+    g.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+    g.computeVertexNormals();
+    g.computeBoundingBox();
+    return g;
+  };
+
+  const base = take(baseIdx);
+  const upper = take(upperIdx);
+  const ub = bboxOf(upper);
+  const bb = bboxOf(base);
+
+  const ucx = (ub.min.x + ub.max.x) / 2;
+  const ucz = (ub.min.z + ub.max.z) / 2;
+  const bcx = (bb.min.x + bb.max.x) / 2;
+  const bcz = (bb.min.z + bb.max.z) / 2;
+
+  const mateDx = ucx - bcx;
+  const mateDz = ucz - bcz;
+  const closedLift = ub.min.y - bb.max.y + SCREW_OVERLAP;
+
+  base.translate(mateDx, closedLift, mateDz);
+
+  const merged = new THREE.Box3().union(bboxOf(base)).union(bboxOf(upper));
+  const cx = (merged.min.x + merged.max.x) / 2;
+  const cz = (merged.min.z + merged.max.z) / 2;
+  base.translate(-cx, -merged.min.y, -cz);
+  upper.translate(-cx, -merged.min.y, -cz);
+
+  base.computeBoundingBox();
+  upper.computeBoundingBox();
+  base.computeBoundingSphere();
+  upper.computeBoundingSphere();
+
+  const assembled = new THREE.Box3().union(base.boundingBox!).union(upper.boundingBox!);
+  const mouth = {
+    x: (upper.boundingBox!.min.x + upper.boundingBox!.max.x) / 2,
+    y: upper.boundingBox!.max.y - 0.012,
+    z: (upper.boundingBox!.min.z + upper.boundingBox!.max.z) / 2,
+  };
+  const floorY = upper.boundingBox!.min.y + 0.028;
+  const frontZ = upper.boundingBox!.max.z;
+  const screen = {
+    x: mouth.x,
+    y: (upper.boundingBox!.min.y + upper.boundingBox!.max.y) * 0.52,
+    z: frontZ + 0.001,
+  };
+
+  return {
+    base,
+    upper,
+    mouth,
+    floorY,
+    screen,
+    baseHeight: base.boundingBox!.max.y - base.boundingBox!.min.y,
+    height: assembled.max.y - assembled.min.y,
+    radius: assembled.getBoundingSphere(new THREE.Sphere()).radius,
+    cy: (assembled.min.y + assembled.max.y) / 2,
+    explodeDrop: closedLift,
+  };
+}
+
+export function usePrototypeParts() {
+  const geom = useLoader(STLLoader, STL_SRC);
+  return useMemo(() => splitAssembled(geom), [geom]);
+}
+
+export function prototypeEnvelope(opts: { open?: boolean } = {}) {
+  const hy = 0.066;
+  const open = opts.open ? 0.04 : 0;
+  return {
+    yMin: -open,
+    yMax: hy * 2,
+    cy: hy - open * 0.35,
+    radius: 0.12 + open * 0.15,
+  };
+}
+
+/** Soft toy bezel for Screen module demos — warm ring, modest vs the pot. */
+export function ScreenCue({
+  position,
+  scale = 1,
+}: {
+  position: { x: number; y: number; z: number };
+  scale?: number;
+}) {
+  return (
+    <group position={[position.x, position.y, position.z]} scale={scale}>
+      <mesh position={[0, 0, -0.001]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.022, 0.022, 0.006, 48]} />
+        <meshStandardMaterial color="#1a1c1e" roughness={0.55} metalness={0.08} />
+      </mesh>
+      <mesh position={[0, 0, 0.0022]} rotation={[Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.015, 0.0195, 48]} />
+        <meshStandardMaterial
+          color="#2a2e28"
+          emissive="#c4a574"
+          emissiveIntensity={0.55}
+          roughness={0.4}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
+      <mesh position={[0, 0, 0.003]} rotation={[Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.015, 48]} />
+        <meshStandardMaterial
+          color="#0e1210"
+          emissive="#7f9f88"
+          emissiveIntensity={0.35}
+          roughness={0.25}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+/**
+ * Cotton rope wicks: sit in the reservoir and climb through the floor holes.
+ * `gap` stretches them when the pot lifts off the base.
+ */
+export function CottonWicks({
+  floorY,
+  visible = 1,
+  gap = 0,
+}: {
+  floorY: number;
+  visible?: number | (() => number);
+  /** Extra length when the upper pot is lifted (metres). */
+  gap?: number | (() => number);
+}) {
+  const group = useRef<THREE.Group>(null);
+  const ropeRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const ropes = useMemo(
+    () =>
+      [
+        [0.012, 0.01],
+        [-0.014, 0.008],
+        [0.004, -0.016],
+        [-0.006, -0.006],
+      ] as [number, number][],
+    [],
+  );
+  const mat = useMemo(
+    () => new THREE.MeshStandardMaterial({ color: '#e4d2b0', roughness: 1, metalness: 0 }),
+    [],
+  );
+  useFrame(() => {
+    const g = group.current;
+    if (!g) return;
+    const v = typeof visible === 'number' ? visible : visible();
+    g.visible = v > 0.02;
+    const lift = typeof gap === 'number' ? gap : gap();
+    const baseLen = Math.max(0.02, floorY * 0.92);
+    const len = baseLen + lift;
+    const bottom = 0.006;
+    const mid = bottom + len / 2;
+    ropeRefs.current.forEach((m) => {
+      if (!m) return;
+      m.scale.set(1, len / baseLen, 1);
+      m.position.y = mid;
+    });
+  });
+  const baseLen = Math.max(0.02, floorY * 0.92);
+  return (
+    <group ref={group} visible={false}>
+      {ropes.map(([x, z], i) => (
+        <group key={i}>
+          <mesh
+            ref={(node) => {
+              ropeRefs.current[i] = node;
+            }}
+            position={[x, 0.006 + baseLen / 2, z]}
+            material={mat}
+          >
+            <cylinderGeometry args={[0.0022, 0.0028, baseLen, 10]} />
+          </mesh>
+          {/* Frayed tip soaking in the reservoir */}
+          <mesh position={[x, 0.007, z]} material={mat}>
+            <sphereGeometry args={[0.0032, 8, 8]} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/** Water volume inside the screw-off base — level driven every frame. */
+export function WaterFill({
+  level,
+  baseHeight,
+}: {
+  level: () => number;
+  baseHeight: number;
+}) {
+  const ref = useRef<THREE.Mesh>(null);
+  const mat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: '#4eb0e0',
+        emissive: '#1a6a90',
+        emissiveIntensity: 0.25,
+        transparent: true,
+        opacity: 0.7,
+        roughness: 0.12,
+        metalness: 0.05,
+        depthWrite: false,
+      }),
+    [],
+  );
+  useFrame(() => {
+    const m = ref.current;
+    if (!m) return;
+    const l = Math.min(1, Math.max(0, level()));
+    m.visible = l > 0.02;
+    const full = Math.max(0.008, baseHeight * 0.85);
+    const h = Math.max(0.001, full * l);
+    m.scale.set(1, h / full, 1);
+    m.position.y = 0.004 + h / 2;
+    mat.opacity = 0.45 + 0.4 * l;
+  });
+  return (
+    <mesh ref={ref} material={mat} visible={false} renderOrder={2}>
+      <cylinderGeometry args={[0.042, 0.044, Math.max(0.008, baseHeight * 0.85), 32]} />
+    </mesh>
+  );
+}
+
+export function PrototypeMesh({
+  explode = 0,
+  screen = false,
+  screenScale = 1.12,
+  showWicks = false,
+  water = 0,
+}: {
+  explode?: number | (() => number);
+  screen?: boolean;
+  screenScale?: number;
+  showWicks?: boolean;
+  /** 0..1 water level in the reservoir. */
+  water?: number | (() => number);
+}) {
+  const parts = usePrototypeParts();
+  const bodyMat = usePrintMaterial('#f3efe6');
+  const baseMat = usePrintMaterial('#ebe6db');
+  const upperRef = useRef<THREE.Group>(null);
+  const holeRings = useRef<THREE.Group>(null);
+  const eased = useRef(0);
+  const waterEased = useRef(0);
+  const LIFT = 0.072;
+
+  useLayoutEffect(() => {
+    return () => {
+      bodyMat.dispose();
+      bodyMat.bumpMap?.dispose();
+      baseMat.dispose();
+      baseMat.bumpMap?.dispose();
+    };
+  }, [bodyMat, baseMat]);
+
+  useFrame((_, delta) => {
+    const u = upperRef.current;
+    if (!u) return;
+    const target = typeof explode === 'number' ? explode : explode();
+    eased.current += (target - eased.current) * (1 - Math.exp(-delta * 6));
+    const wTarget = typeof water === 'number' ? water : water();
+    waterEased.current += (wTarget - waterEased.current) * (1 - Math.exp(-delta * 4));
+    // Lift the pot off the base — base stays on the table so water/wicks stay visible.
+    const lift = eased.current * LIFT;
+    u.position.y = lift;
+    u.rotation.y = -eased.current * 0.65;
+    if (holeRings.current) holeRings.current.position.y = lift;
+  });
+
+  return (
+    <group>
+      {/* Reservoir stays on the table — pot lifts off so water stays in view. */}
+      <mesh geometry={parts.base} material={baseMat} castShadow receiveShadow />
+      <WaterFill level={() => waterEased.current} baseHeight={parts.baseHeight} />
+      {/* Wicks stay in world space so they span the gap when the pot unscrews. */}
+      <CottonWicks
+        floorY={parts.floorY}
+        visible={showWicks ? 1 : 0}
+        gap={() => eased.current * LIFT}
+      />
+      <group ref={holeRings}>
+        {/* Floor hole rings ride with the pot */}
+        {[
+          [0.012, 0.01],
+          [-0.014, 0.008],
+          [0.004, -0.016],
+          [-0.006, -0.006],
+        ].map(([x, z], i) => (
+          <mesh key={i} position={[x, parts.floorY + 0.0008, z]} rotation={[-Math.PI / 2, 0, 0]} visible={showWicks}>
+            <ringGeometry args={[0.003, 0.0046, 16]} />
+            <meshStandardMaterial color="#2a2a28" roughness={1} side={THREE.DoubleSide} />
+          </mesh>
+        ))}
+      </group>
+      <group ref={upperRef}>
+        <mesh geometry={parts.upper} material={bodyMat} castShadow receiveShadow />
+        {screen ? <ScreenCue position={parts.screen} scale={screenScale} /> : null}
+      </group>
+    </group>
+  );
+}
+
+/** Soft ground — keep small so the disc is not a clipped square. */
+export function WarmRoomLights({ dark = false, ground = 0.16 }: { dark?: boolean; ground?: number }) {
+  const key = dark ? 1.15 : 1.45;
+  return (
+    <>
+      <hemisphereLight
+        args={[dark ? '#6a7a72' : '#f7f2e8', dark ? '#1a1c1b' : '#c8c2b4', dark ? 0.35 : 0.55]}
+      />
+      <directionalLight position={[0.9, 1.4, 0.55]} intensity={key} color={dark ? '#dfe8e2' : '#fff6e8'} />
+      <directionalLight position={[-0.7, 0.55, -0.6]} intensity={dark ? 0.35 : 0.48} color="#b8c4d4" />
+      <directionalLight position={[0.1, 0.4, 1.1]} intensity={dark ? 0.25 : 0.32} color="#ffe8d2" />
+      {ground > 0 ? (
+        <>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.001, 0]} receiveShadow>
+            <circleGeometry args={[ground, 64]} />
+            <meshStandardMaterial
+              color={dark ? '#1c1f1e' : '#ebe6db'}
+              roughness={0.95}
+              metalness={0}
+            />
+          </mesh>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.0005, 0]} renderOrder={-1}>
+            <circleGeometry args={[ground * 0.65, 48]} />
+            <meshBasicMaterial color="#000000" transparent opacity={dark ? 0.35 : 0.14} depthWrite={false} />
+          </mesh>
+        </>
+      ) : null}
+    </>
+  );
+}
+
+export function PrototypeSway({
+  children,
+  base = 0.42,
+  extra,
+}: {
+  children: ReactNode;
+  base?: number;
+  extra?: () => number;
+}) {
+  const g = useRef<THREE.Group>(null);
+  useFrame(({ clock }, delta) => {
+    const group = g.current;
+    if (!group) return;
+    const still = signals.reduced;
+    const t = clock.elapsedTime;
+    const p = signals.pointer;
+    const yaw =
+      base +
+      (!still ? Math.sin(t * 0.14) * 0.07 : 0) +
+      (!still ? p.x * 0.14 : 0) +
+      (extra ? extra() : 0);
+    const pitch = !still ? -p.y * 0.06 : 0;
+    const k = 1 - Math.exp(-delta * 3);
+    group.rotation.y += (yaw - group.rotation.y) * k;
+    group.rotation.x += (pitch - group.rotation.x) * k;
+  });
+  return <group ref={g}>{children}</group>;
+}

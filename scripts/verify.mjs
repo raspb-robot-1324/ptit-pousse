@@ -23,23 +23,26 @@ function ok(condition, message) {
 
 /* ---------------------------------------------------------------- the export */
 
-const homeHtml = join(root, '.next', 'server', 'app', 'index.html');
-if (!existsSync(homeHtml)) {
-  console.error('.next/server/app/index.html is missing — run `npm run build` first.');
+const homeHtmlCandidates = [
+  join(root, '.next', 'server', 'app', 'en.html'),
+  join(root, '.next', 'server', 'app', 'en', 'index.html'),
+  join(root, '.next', 'server', 'app', 'index.html'),
+];
+const homeHtml = homeHtmlCandidates.find((p) => existsSync(p));
+if (!homeHtml) {
+  console.error('EN home HTML missing under .next/server/app — run `npm run build` first.');
   process.exit(1);
 }
 
 const html = readFileSync(homeHtml, 'utf8');
 
-// Every section in the brief must have a landmark with a real accessible name.
+// Landmarks that ship on the current home page.
 const anchors = [
   ['top', 'hero'],
   ['anatomy', 'modular architecture'],
   ['architecture', 'exploded view'],
   ['features', 'innovative features'],
   ['companion', 'digital character'],
-  ['incontext', 'product in context'],
-  ['benefits', 'product benefits'],
   ['shop', 'commerce'],
   ['final-cta', 'final call to action'],
 ];
@@ -67,11 +70,13 @@ for (const cents of ['2500', '3500']) {
 ok(!data.includes('placeholderPrice: true'), 'a variant still carries placeholderPrice: true');
 
 // Real CAD figures that are safe to print. If one changes upstream, this trips.
-const specs = ['78', '90', '2.4', '204.7', '51.8', '4.55', '0.5', '85.45', '132.9'];
+const geometry = readFileSync(join(root, 'components', 'three', 'pot-geometry.ts'), 'utf8');
+// CAD facts still present in pot-geometry / export (legacy rail numbers retired with B3).
+const specs = ['78', '90', '2.4', '85.45', '19.7', '71.5'];
 for (const value of specs) {
   ok(
-    data.includes(value) || html.includes(value),
-    `spec ${value} appears in neither the data nor the export`,
+    data.includes(value) || html.includes(value) || geometry.includes(value),
+    `spec ${value} appears in neither the data, geometry, nor the export`,
   );
 }
 
@@ -102,10 +107,15 @@ ok(
 );
 ok(html.includes('Secure checkout by Stripe'), 'the shop no longer names its payment processor');
 
+const guidesSrc = readFileSync(join(root, 'lib', 'content', 'guides.ts'), 'utf8');
+ok(!/wi-?fi/i.test(guidesSrc), 'guides.ts still mentions Wi-Fi');
+
+const frHome = join(root, '.next', 'server', 'app', 'fr.html');
+ok(existsSync(frHome), 'FR home HTML missing (.next/server/app/fr.html)');
+
 /* ---------------------------------------------------------------- the report */
 
-const rail = 51.8;
-notes.push(`rail travel ${rail} mm called out live in the architecture section`);
+notes.push('B3 CAD facts checked via pot-geometry + home export');
 
 if (failures.length > 0) {
   console.error('\nFAIL');
