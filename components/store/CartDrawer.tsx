@@ -1,10 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useStore, formatCad } from '@/components/store/StoreProvider';
 import { useUi, useLocale } from '@/lib/i18n/LocaleProvider';
 import { siteConfig } from '@/lib/site-config';
 import { getLenis } from '@/lib/lenis';
+
+const ProductThumb = dynamic(() => import('@/components/three/ProductThumb'), { ssr: false });
 
 /** Paper-white drawer. Checkout hands off to Stripe's hosted page. */
 export default function CartDrawer() {
@@ -77,7 +80,14 @@ export default function CartDrawer() {
             <ul role="list">
               {lines.map((line) => (
                 <li className="cart-line" key={line.key}>
-                  <div>
+                  <div className="cart-line-media">
+                    <ProductThumb
+                      variant={line.variantId}
+                      className="cart-thumb"
+                      label={line.variantName}
+                    />
+                  </div>
+                  <div className="cart-line-copy">
                     <h3>{line.variantName}</h3>
                     <p className="sub">{line.finishName}</p>
                     <div className="cart-qty" role="group" aria-label={line.variantName}>

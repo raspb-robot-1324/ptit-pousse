@@ -123,7 +123,7 @@ export interface ProductCatalog {
 
 export const product: ProductCatalog = {
   name: "P'tit Pousse",
-  subtitle: 'Modular planter, Ø 78 mm modules',
+  subtitle: 'Modular planter · horizontal pods',
   sku: 'PP-A/B',
 
   hero: {
@@ -131,120 +131,117 @@ export const product: ProductCatalog = {
     lines: ['A plant that', 'asks for'],
     emphasis: 'water.',
     standfirst:
-      'A small, 3D-printed pot that docks to itself, one module at a time. A round screen keeps a quiet companion who notices when you forget.',
+      'An eco-friendly modular planter: pods join side by side, each with its own screw-on water base and cotton wick.',
     ctaPrimary: 'Meet the pot',
     ctaSecondary: 'Buy a module',
-    badge: 'Printed to order in Montréal · 78 mm modules',
+    badge: 'Eco-friendly · made in Montréal · prototype B3',
     note: 'Scroll to look closer',
-    priceNote: 'from $25 · printed in Montréal',
+    priceNote: 'from $25 · eco-friendly · Montréal',
   },
 
   manifesto: {
     quote: 'Most things made for plants ask you to *pay attention.* This one would rather keep you *company.*',
     body: [
       'P’tit Pousse began with a small, ordinary problem: a plant on a desk, and a person who forgot it on a Tuesday. Not a data problem. A company problem.',
-      'So there is no app, no soil probe, no account. There is a pot you can take apart, and a little face that lives on the front of it. When you water the plant, you press a button. That is the whole conversation.',
+      'Each pod holds its own water in a screw-on base; a cotton rope wick feeds the soil. Pods dock side by side on eco-friendly connectors — made to last on a sill, not in a landfill.',
     ],
-    aside: 'Designed and printed in Montréal, Québec',
+    aside: 'Designed in Montréal, Québec · eco-friendly',
   },
 
   chapters: {
     intro: 'intro — the pot',
     context: '00 — why it exists',
     anatomy: '01 — two modules',
-    architecture: '02 — the rail',
+    architecture: '02 — the connectors',
     features: '03 — the details',
     companion: '04 — the screen',
     incontext: '05 — at home',
     benefits: '06 — what it means',
-    shop: '07 — the modules',
-    faq: '08 — questions',
-    final: '09 — one small thing',
+    shop: '05 — the modules',
+    faq: '06 — questions',
+    final: '07 — one small thing',
   },
 
   sections: {
     anatomy: {
       eyebrow: '01 — Two modules',
-      title: 'One shape, *two ways* to use it.',
+      title: 'One family, *two jobs.*',
       intro:
-        'Every module carries the same sliding rail. Core and Screen dock side by side, or each stands alone. Nothing is glued, and nothing is a special case.',
+        'Core holds soil and water on its own. Screen adds the companion face on the same horizontal connectors. Each stands alone; together they sit side by side.',
     },
     architecture: {
-      eyebrow: '02 — The joint',
-      title: 'The rail is *the whole idea.*',
+      eyebrow: '02 — The connectors',
+      title: 'Side by side on the *sill.*',
       intro:
-        'A tongue on one face, a pocket on the other. Two identical parts meet, slide, and stop. No bracket, no adapter, no tool.',
-      foot: 'One rail, printed the same way on every module, since the first prototype.',
+        'Picking up from the open Core: water finishes filling the reservoir, then the pot screws back on. The bars on the pot faces are the horizontal dock — each pod still keeps its own water and cotton wick.',
+      foot: 'Open from 01 → fill → screw back · side bars · cotton wick.',
     },
     features: {
       eyebrow: '03 — In the details',
       title: 'Quiet decisions, *made to last.*',
       intro:
-        'No sensor to drift, no app to update, nothing electric in wet soil. Just two small choices that hold up in a real room.',
+        'Nothing electric in wet soil — just capillary water and an eco-friendly base you refill at the sink. Scroll to unscrew, watch the cotton rope, and fill up.',
     },
     companion: {
       eyebrow: '04 — The screen',
       title: 'Something on the pot knows it is *Tuesday.*',
       intro:
-        'The round screen holds one face, not a dashboard. It reacts to a button you press when you water. It does not know who you are, and it does not need to.',
+        'The round screen holds one face, not a dashboard. It keeps you company — no button, no account, nothing to sync.',
     },
     incontext: {
       eyebrow: '05 — At home',
       title: 'It sits on a sill *the way a cup does.*',
       intro:
-        'Seventy-eight millimetres square. Small enough for a desk, quiet enough for a bedside table, and happy to be moved when the light changes.',
+        'Pods line up along a desk or sill. Small enough to move with the light; open enough that refilling water means unscrewing the base, not flooding the plant.',
     },
     benefits: {
       eyebrow: '06 — What it means',
       title: 'Built to be *taken apart.*',
-      intro: 'Four consequences of one decision: make every part an equal partner.',
+      intro: 'Four consequences of one decision: keep water, soil, and electronics honest about their jobs.',
     },
     shop: {
-      eyebrow: '07 — The modules',
+      eyebrow: '05 — The modules',
       title: 'Start with one. *Add the rest later.*',
       intro:
-        'Modules ship separately because they are separate parts. A Screen you pre-order today will dock to the Core you buy now.',
+        'Modules ship separately because they are separate parts. A Screen you pre-order today will dock beside the Core you buy now.',
     },
     faq: {
-      eyebrow: '08 — Questions',
+      eyebrow: '06 — Questions',
       title: 'Before you *buy.*',
       intro: 'Short answers about modules, watering, shipping, and what is — and is not — in the box.',
     },
     final: {
-      eyebrow: '09 — One small thing',
+      eyebrow: '07 — One small thing',
       title: 'Good things *grow slowly.*',
       intro:
         'Buy one module, put a plant in it, and see how it goes. The rest can wait until you know where the light falls.',
     },
   },
 
-  /** Real CAD dimensions — safe to print. */
+  /** Prototype B3 facts — mark unmeasured numbers as placeholder. */
   specs: [
-    { id: 'footprint', label: 'Footprint', value: '78 × 78 mm' },
-    { id: 'height', label: 'Height', value: '90 mm' },
-    { id: 'wall', label: 'Wall', value: '2.4 mm' },
-    { id: 'reservoir', label: 'Reservoir', value: '204.7 ml' },
-    { id: 'railTravel', label: 'Rail travel', value: '51.8 mm' },
-    { id: 'railEngagement', label: 'Rail engagement', value: '4.55 mm' },
-    { id: 'joinClearance', label: 'Join clearance', value: '0.5 mm' },
-    { id: 'modulePitch', label: 'Module pitch', value: '85.45 mm' },
-    { id: 'massScreen', label: 'Mass, screen module', value: '132.9 g' },
-    { id: 'printedIn', label: 'Printed in', value: 'PLA, 0.4 mm nozzle' },
+    { id: 'layout', label: 'Layout', value: 'Horizontal pods only' },
+    { id: 'join', label: 'Join', value: 'Side connectors' },
+    { id: 'reservoir', label: 'Reservoir', value: 'Screw-on lower compartment' },
+    { id: 'irrigation', label: 'Irrigation', value: 'Cotton wick per pod' },
+    { id: 'sharedWater', label: 'Shared water', value: 'None between pods' },
+    { id: 'stacking', label: 'Stacking', value: 'None — horizontal only' },
+    { id: 'printedIn', label: 'Material', value: 'Eco-friendly PLA' },
+    { id: 'prototype', label: 'Prototype', value: 'PP_draft_B3', placeholder: true },
   ] as Spec[],
 
-  /** The two modules, shown in the interactive explorer. */
   modules: [
     {
       id: 'core',
       index: '01',
       label: 'Core',
       short: 'The pot that started it.',
-      title: 'A pot that is also a connector',
-      body: 'On one face a tongue, on the other a pocket. Two modules join because two identical parts meet — there is no bracket hiding inside and no adapter to lose.',
+      title: 'Soil above, water below',
+      body: 'The upper body holds the plant. The lower compartment screws on for refill — take it to the sink without dumping the soil. A cotton rope wick through the holes feeds water up. Connectors on the sides join the next pod horizontally.',
       detail: [
-        { label: 'Size', value: '78 × 78 × 90 mm' },
-        { label: 'Water', value: '204.7 ml kept in the base' },
-        { label: 'Joins', value: 'Slides on, no tools' },
+        { label: 'Water', value: 'Screw-on reservoir' },
+        { label: 'Feed', value: 'Cotton wick in the holes' },
+        { label: 'Joins', value: 'Horizontal connectors' },
       ],
       placeholder: false,
     },
@@ -254,10 +251,10 @@ export const product: ProductCatalog = {
       label: 'Screen',
       short: 'Where the companion lives.',
       title: 'The screen is a pot too',
-      body: 'The face module is a full-size pot with a bay behind the front wall. It docks on the same rail as the Core, so it can move, or be left out entirely.',
+      body: 'The face module is a full-size pot with a bay for the round display. It docks on the same horizontal connectors as the Core — beside it, never on top — or stays out entirely.',
       detail: [
         { label: 'Face', value: '32 mm round screen' },
-        { label: 'Power', value: 'Rechargeable, or 3 × AAA' },
+        { label: 'Power', value: 'Rechargeable · USB-C' },
         { label: 'Optional', value: 'Leave it out, the Core still works' },
       ],
       placeholder: false,
@@ -266,12 +263,12 @@ export const product: ProductCatalog = {
 
   companion: {
     title: 'Something on the pot knows it is *Tuesday.*',
-    body: 'The round screen holds a companion that lives in the pot. It is intentionally not a dashboard: one face, and a reaction to whether you have watered.',
+    body: 'The round screen holds a companion that lives in the pot. It is intentionally not a dashboard: one quiet face — no button, no notifications, no account.',
     script: [
       { state: 'idle', line: 'Watching the light.' },
       { state: 'curious', line: 'You moved the pot again.' },
-      { state: 'thirsty', line: 'Fourteen days since the last one.' },
-      { state: 'happy', line: 'Good. That is enough water.' },
+      { state: 'thirsty', line: 'The soil feels quiet today.' },
+      { state: 'happy', line: 'Good. The wick is working.' },
     ],
     placeholder: true,
   },
@@ -280,50 +277,50 @@ export const product: ProductCatalog = {
     {
       id: 'feature-1',
       label: 'Watering',
-      title: 'A timer, not a moisture probe',
-      body: 'A probe only knows about the soil touching it. This pot counts the days and asks you: press the button when you water, and it starts again. Nothing to calibrate, and nothing in the soil to corrode.',
-      figure: { value: '1', unit: 'button', note: 'Press it when you water', placeholder: false },
+      title: 'A wick, not a moisture probe',
+      body: 'Each pod keeps its own water in a screw-on base. Cotton rope through the holes draws moisture up by capillary action. Nothing shared between pods, nothing electric in the soil, nothing to calibrate.',
+      figure: { value: '1', unit: 'wick', note: 'Cotton rope per pod', placeholder: false },
       model: 'core',
       focus: [0.428, 0.076, 0.228],
       explode: 0.055,
-      placeholder: true,
+      placeholder: false,
     },
     {
       id: 'feature-2',
-      label: 'Power',
-      title: 'Batteries you change in a minute',
-      body: 'The screen runs on a rechargeable cell or three ordinary AAA batteries. Open the back, drop them in, close it. No cable trailing to the windowsill.',
-      figure: { value: '3 × AAA', unit: '', note: 'Or rechargeable over USB-C', placeholder: false },
-      model: 'screen',
+      label: 'Refill',
+      title: 'Unscrew the base, refill, screw back',
+      body: 'The lower compartment detaches so you can refill at the sink without lifting the plant out. When it is full again, screw it back under the upper body — the same join every time.',
+      figure: { value: '2', unit: 'parts', note: 'Upper pot + screw reservoir', placeholder: false },
+      model: 'core',
       focus: [0.076, 0.09, 0.538],
       explode: 0.05,
-      placeholder: true,
+      placeholder: false,
     },
   ] as FeatureSection[],
 
   benefits: [
     {
       id: 'b1',
-      title: 'One shape, every part',
-      body: 'The rail is identical on Core and Screen. A spare printed today fits a pot made a year ago.',
+      title: 'Independent water',
+      body: 'Every pod has its own reservoir and wick. Linking pods sideways never means sharing irrigation — a thirsty neighbour does not empty the rest.',
       placeholder: false,
     },
     {
       id: 'b2',
       title: 'Repairable by replacement',
-      body: 'The electrical part is the Screen. If it dies, the Core does not — it keeps holding water and soil on its own.',
+      body: 'The electrical part is the Screen. If it dies, the Core does not — it keeps holding soil and water on its own.',
       placeholder: false,
     },
     {
       id: 'b3',
-      title: 'Left or right handed',
-      body: 'Turn a module 180° and it joins the other way. Core and Screen dock side by side with no extra hardware.',
+      title: 'Horizontal only',
+      body: 'Connectors are for side-by-side layouts. There is no vertical stack — the row stays stable on a sill or desk.',
       placeholder: false,
     },
     {
       id: 'b4',
       title: 'Made for a windowsill, not a lab',
-      body: 'Sturdy 2.4 mm walls and no electronics anywhere near the soil. Nothing to corrode, nothing to calibrate.',
+      body: 'Eco-friendly capillary water and a screw-on base you can refill at the sink — made for a windowsill, not a lab.',
       placeholder: false,
     },
   ],
@@ -333,9 +330,9 @@ export const product: ProductCatalog = {
       id: 'A',
       sku: 'PP-A',
       name: 'Model A — Core',
-      blurb: 'One module. Holds soil, holds water, joins to the next one.',
+      blurb: 'One pod. Soil above, screw-on water below, cotton wick, side connectors.',
       priceCents: 2500,
-      includes: ['1 × Core module', '204.7 ml water reservoir'],
+      includes: ['1 × Core module', 'Screw-on water reservoir', 'Cotton wick'],
       placeholderPrice: false,
       model: 'core' as const,
     },
@@ -345,7 +342,7 @@ export const product: ProductCatalog = {
       name: 'Model B — Screen',
       blurb: 'A pot with a bay for the display. This is where the companion lives. Available now as a pre-order.',
       priceCents: 3500,
-      includes: ['1 × Screen module', '32 mm round display window', 'Rechargeable or 3 × AAA'],
+      includes: ['1 × Screen module', '32 mm round display window', 'USB-C rechargeable'],
       placeholderPrice: false,
       model: 'screen' as const,
       preorder: true,
@@ -356,7 +353,7 @@ export const product: ProductCatalog = {
     {
       id: 'what',
       q: 'What is P’tit Pousse?',
-      a: 'P’tit Pousse is a modular 3D-printed planter from Montréal. Core and Screen share the same sliding rail, so they dock and come apart without brackets or tools. The Screen holds a small companion face that notices when you forget to water.',
+      a: 'P’tit Pousse is an eco-friendly modular planter from Montréal. Pods dock side by side on side connectors. Each has a screw-on water compartment and a cotton wick — independent water, horizontal layout only.',
     },
     {
       id: 'spelling',
@@ -366,45 +363,40 @@ export const product: ProductCatalog = {
     {
       id: 'modules',
       q: 'Do I need both modules?',
-      a: 'No. Start with the Core — it holds soil and water on its own. Pre-order the Screen when you want the companion face; it docks on the same rail when it ships.',
+      a: 'No. Start with the Core — it holds soil and water on its own. Pre-order the Screen when you want the companion face; it docks beside the Core on the same connectors when it ships.',
     },
     {
       id: 'water',
       q: 'How does watering work?',
-      a: 'There is no soil probe and no app. You water the plant, then press one button on the Screen. The companion counts the days from there and asks again when it is time.',
+      a: 'Unscrew the lower compartment, refill it with water, screw it back on. A cotton rope wick through the holes draws water up into the soil. Each pod is independent — there is no shared irrigation between pods.',
     },
     {
       id: 'size',
-      q: 'How big is it?',
-      a: 'Each module is 78 × 78 × 90 mm, with a 204.7 ml reservoir in the base and 2.4 mm walls. Small enough for a desk or sill, sturdy enough to move when the light changes.',
+      q: 'How does it assemble?',
+      a: 'Pods join horizontally with side connectors. The water base screws under the upper body for refill. There is no vertical stacking. Exact outer dimensions are still settling with prototype B3.',
     },
     {
       id: 'material',
       q: 'What is it made of?',
-      a: 'Printed to order in PLA on a 0.4 mm nozzle in Montréal. No electronics sit in the soil — the Screen’s battery bay stays dry behind the front wall.',
+      a: 'Eco-friendly PLA, made in Montréal. No electronics sit in the soil — the Screen’s USB-C battery stays dry behind the front wall.',
     },
     {
       id: 'preorder',
       q: 'What does Screen pre-order mean?',
-      a: 'You reserve a Screen module now at the listed price. We print and ship when the run is ready. The Core is in stock and ships on its own schedule.',
+      a: 'You reserve a Screen module now at the listed price. We make and ship when the run is ready. The Core is in stock and ships on its own schedule.',
     },
     {
       id: 'shipping',
       q: 'Where do you ship?',
-      a: 'Printed in Montréal. Pickup in the city is free by arrangement; tracked Canada Post and US shipping are available at checkout. Modules ship separately because they are separate parts.',
-    },
-    {
-      id: 'app',
-      q: 'Is there an app?',
-      a: 'No. No account, no cloud, no sensor in the soil. The whole conversation is a face on the pot and a button you press when you water.',
+      a: 'Made in Montréal. Pickup in the city is free by arrangement; tracked Canada Post and US shipping are available at checkout. Modules ship separately because they are separate parts.',
     },
   ],
 
   shippingCopy:
-    'Printed to order in Montréal. Modules ship separately because they are separate parts — you can add a Screen to a Core you already own without replacing anything.',
+    'Eco-friendly modules, made in Montréal. They ship separately because they are separate parts — you can add a Screen to a Core you already own without replacing anything.',
 
   marquee:
-    'one rail, two modules · 78 × 78 mm · 204.7 ml of water in the base · docks, comes apart · a small face that notices · printed in montréal · sold by the module · ',
+    'horizontal pods · screw-on water base · cotton wick · eco-friendly · a quiet face on the screen · made in montréal · sold by the module · ',
 
   cta: {
     buyNow: 'Buy now',

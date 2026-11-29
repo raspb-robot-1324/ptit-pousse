@@ -6,6 +6,7 @@ export type Vec3 = [number, number, number];
 
 export type ModelSource =
   | { kind: 'procedural' }
+  | { kind: 'stl'; src: string }
   | { kind: 'gltf'; src: string; node?: string };
 
 export interface CameraShot {
@@ -25,10 +26,10 @@ export const siteConfig = {
     city: 'Montréal',
   },
 
-  /** Parametric CAD-accurate geometry today; GLB exports replace it here. */
+  /** PP_draft_B3 is the live prototype; procedural modules remain as fallbacks. */
   models: {
-    hero: { kind: 'procedural' } as ModelSource,
-    core: { kind: 'procedural' } as ModelSource,
+    hero: { kind: 'stl', src: '/models/PP_draft_B3.stl' } as ModelSource,
+    core: { kind: 'stl', src: '/models/PP_draft_B3.stl' } as ModelSource,
     tower: { kind: 'procedural' } as ModelSource,
     screen: { kind: 'procedural' } as ModelSource,
     puck: { kind: 'procedural' } as ModelSource,
@@ -39,7 +40,9 @@ export const siteConfig = {
    * crawlers (not generic plate IDs).
    */
   plates: {
-    core: '/plates/out/ptit-pousse-core-module-iso.webp',
+    /** Assembled B3 product shots (shop + cart). */
+    core: '/images/ptit-pousse-core-b3-assembled.webp',
+    screen: '/images/ptit-pousse-screen-b3-assembled.webp',
     coreSection: '/plates/out/ptit-pousse-core-module-section.webp',
     coreLock: '/plates/out/ptit-pousse-core-module-dovetail-lock.webp',
     coreTop: '/plates/out/ptit-pousse-core-module-top.webp',
@@ -48,8 +51,7 @@ export const siteConfig = {
     towerStack: '/plates/out/ptit-pousse-tower-module-stack.webp',
     towerSection: '/plates/out/ptit-pousse-tower-module-section.webp',
     towerRim: '/plates/out/ptit-pousse-tower-module-rim.webp',
-    screen: '/plates/out/ptit-pousse-screen-module-iso.webp',
-    screenFront: '/plates/out/ptit-pousse-screen-module-front.webp',
+    screenFront: '/images/ptit-pousse-screen-b3-assembled.webp',
     screenFace: '/plates/out/ptit-pousse-screen-module-companion-face.webp',
     screenSection: '/plates/out/ptit-pousse-screen-module-section.webp',
     screenSide: '/plates/out/ptit-pousse-screen-module-side.webp',

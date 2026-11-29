@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import StageView from '@/components/three/StageView';
-import { CarouselScene, type Slot } from '@/components/three/scenes';
+import { FeatureScene } from '@/components/three/scenes';
 import SplitText from '@/components/ui/SplitText';
 import { ScrollTrigger } from '@/lib/gsap';
 import { signals } from '@/lib/signals';
@@ -10,21 +10,12 @@ import { useScene } from '@/lib/use-scene';
 import { useProduct } from '@/lib/i18n/LocaleProvider';
 
 /**
- * Sticky graphic, scrolling argument. The stage stays put while the short
- * cases scroll past it; each one brings its module into frame, swings the
- * camera to the detail it is about, and opens the part while it is read.
+ * One Core model: scroll unscrews the base, shows the cotton rope, and refills.
  */
 export default function Features() {
   const product = useProduct();
   const s = product.sections.features;
-  const slots = useMemo<Slot[]>(
-    () => product.features.map((f) => ({ model: f.model, dir: f.focus, explode: 0.9 })),
-    [product.features],
-  );
-  const scene = useMemo(
-    () => <CarouselScene slots={slots} source={() => signals.features} fill={0.66} />,
-    [slots],
-  );
+  const scene = useMemo(() => <FeatureScene />, []);
 
   const ref = useScene<HTMLElement>((scope) => {
     const steps = Array.from(scope.querySelectorAll<HTMLElement>('.feature-step'));
@@ -44,8 +35,6 @@ export default function Features() {
     steps.forEach((step, i) => {
       ScrollTrigger.create({
         trigger: step,
-        // On a phone the stage covers the top of the screen, so a step is
-        // "being read" once it is in the lower part of the viewport.
         start: () => (window.innerWidth < 860 ? 'top 80%' : 'top 46%'),
         end: () => (window.innerWidth < 860 ? 'bottom 80%' : 'bottom 46%'),
         onToggle: (self) => { if (self.isActive) activate(i); },
@@ -90,7 +79,7 @@ export default function Features() {
 
         <div className="feature-stage-col">
           <div className="feature-stage" data-stage-clip>
-            <StageView className="feature-view" label="The module for the feature being read, opened to show the detail">
+            <StageView className="feature-view" label="Core unscrews and refills as you scroll — cotton rope wick in the base">
               {scene}
             </StageView>
             <div className="stage-tag">

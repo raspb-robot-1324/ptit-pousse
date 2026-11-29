@@ -111,9 +111,9 @@ export default function Companion() {
           </div>
           <dl className="companion-specs">
             <div><dt>face</dt><dd>32 mm round screen</dd></div>
-            <div><dt>listens for</dt><dd>one button, when you water</dd></div>
-            <div><dt>power</dt><dd>rechargeable, or 3 × AAA</dd></div>
-            <div><dt>joins</dt><dd>the same rail as the Core</dd></div>
+            <div><dt>controls</dt><dd>none — no button</dd></div>
+            <div><dt>power</dt><dd>rechargeable · USB-C</dd></div>
+            <div><dt>joins</dt><dd>beside the Core, horizontally</dd></div>
           </dl>
         </div>
 

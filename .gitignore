@@ -19,6 +19,9 @@ public/video/
 scripts/render_model_video.py
 *.blend
 *.stl
+# Shipped product mesh for the live site (override the *.stl rule above)
+!public/models/
+!public/models/*.stl
 
 # One-off screenshots / logo exports at repo root
 opening_now.png

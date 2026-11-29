@@ -14,7 +14,7 @@
 |------|--------|
 | Product | Modular PLA planter: Core + optional Screen companion |
 | Audience | Urban renters/owners 22–35; gift buyers; design-conscious plant beginners |
-| Differentiator | Detachable, contact-free screen; timer + button (no app, no soil sensor) |
+| Differentiator | Screw-on wick reservoir per pod; horizontal dock only; optional screen (no app, no soil sensor, no button) |
 | Current site | Single scroll-story homepage with shop + FAQ |
 | Analytics | Google Analytics 4 via `NEXT_PUBLIC_GA_MEASUREMENT_ID` |
 | Goals | Organic discovery, AI citations, branded search, conversion from `#shop` |
@@ -79,6 +79,6 @@
 ## 5. Success criteria
 
 - Homepage ranks for brand + 2–3 long-tail product queries within 6 months.
-- FAQ snippets / AI answers quote real specs (78 mm, 204.7 ml, no app).
+- FAQ snippets / AI answers quote real mechanics (screw-on wick reservoir, horizontal dock, no app / no button).
 - GA4 reports organic source/medium with shop engagement events (Phase 2).
 - No orphaned heavy assets in the deploy artifact.

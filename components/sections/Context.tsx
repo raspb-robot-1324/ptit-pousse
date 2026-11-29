@@ -69,7 +69,7 @@ export default function Context() {
         <figure className="context-media">
           <img
             src="/images/ptit-pousse-modular-planter-shelf.webp"
-            alt="P’tit Pousse modular planters stacked on a shelf beside books"
+            alt="P’tit Pousse modular planters lined on a shelf beside books"
             width={1536}
             height={936}
           />

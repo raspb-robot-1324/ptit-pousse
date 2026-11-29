@@ -235,8 +235,10 @@ html[data-locale="fr"] .faq-q { font-size: clamp(0.975rem, 1.5vw, 1.2rem); }
   border: 1px solid currentColor; border-radius: 3.4rem; overflow: hidden;
 }
 .lang-btn {
-  min-height: 2.15rem; padding: 0.4rem 0.7rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 2.15rem; min-width: 2.4rem; padding: 0.4rem 0.7rem;
   background: transparent; border: 0; cursor: pointer;
+  color: inherit; text-decoration: none; line-height: 1;
   font-size: 0.6875rem; letter-spacing: 0.06em; opacity: 0.55;
   transition: background 0.3s var(--ease), color 0.3s var(--ease), opacity 0.3s var(--ease);
 }
@@ -377,8 +379,8 @@ html[data-locale="fr"] .faq-q { font-size: clamp(0.975rem, 1.5vw, 1.2rem); }
 /* The pot's own numbers, drawn around it once it reaches the centre. */
 .hero-dims { position: absolute; inset: 0; z-index: 3; pointer-events: none; visibility: hidden; }
 .dim { position: absolute; top: 50%; display: flex; flex-direction: column; gap: 0.7rem; }
-.dim-l { right: calc(50% + clamp(11rem, 19vw, 19rem)); align-items: flex-end; text-align: right; transform: translateY(-60%); }
-.dim-r { left: calc(50% + clamp(11rem, 19vw, 19rem)); align-items: flex-start; transform: translateY(-60%); }
+.dim-l { right: calc(50% + clamp(14rem, 24vw, 24rem)); align-items: flex-end; text-align: right; transform: translateY(-60%); }
+.dim-r { left: calc(50% + clamp(14rem, 24vw, 24rem)); align-items: flex-start; transform: translateY(-60%); }
 .dim-b { top: auto; bottom: calc(var(--bar-h) + 2.4rem); left: 0; right: 0; align-items: center; }
 .dim .wm { overflow: hidden; padding: 0 0.08em 0.1em; margin: 0 -0.08em -0.1em; }
 .dim-v { font-size: clamp(2.6rem, 6.4vw, 7.4rem); line-height: 0.9; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
@@ -471,6 +473,7 @@ html[data-locale="fr"] .faq-q { font-size: clamp(0.975rem, 1.5vw, 1.2rem); }
 .arch-grid { position: absolute; inset: 0; pointer-events: none; }
 .callout { position: absolute; display: flex; flex-direction: column; gap: 0.3rem; visibility: hidden; }
 .callout .value { font-size: clamp(1.6rem, 3vw, 2.8rem); letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.callout .value .arch-fact { display: block; max-width: 14ch; font-size: clamp(0.95rem, 1.6vw, 1.35rem); letter-spacing: -0.02em; line-height: 1.15; font-variant-numeric: normal; }
 .callout .unit { font-size: 0.5em; opacity: 0.55; margin-left: 0.2em; letter-spacing: 0; }
 .callout .label { font-size: 0.75rem; opacity: 0.6; }
 .callout .lead { position: absolute; top: 0.9rem; width: clamp(3rem, 9vw, 9rem); height: 1px; background: rgba(255,255,255,0.4); }
@@ -637,10 +640,11 @@ html[data-locale="fr"] .faq-q { font-size: clamp(0.975rem, 1.5vw, 1.2rem); }
 .shop-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.2rem, 2.6vw, 2.4rem); margin-top: clamp(2.5rem, 6vh, 4.5rem); }
 .shop-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 56rem; }
 .product { display: flex; flex-direction: column; }
-.product-frame { position: relative; overflow: hidden; background: var(--light-2); aspect-ratio: 3 / 2; }
-.product-frame img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); transition: transform 1.4s var(--ease-out-expo); }
-.product.is-in .product-frame img, .is-reduced .product-frame img { transform: scale(1); }
-.product:hover .product-frame img { transform: scale(1.05); }
+.product-frame { position: relative; overflow: hidden; background: #f2eee4; aspect-ratio: 1 / 1; }
+.product-thumb { position: absolute; inset: 0; }
+.product-thumb canvas { width: 100% !important; height: 100% !important; }
+.cart-thumb { width: 100%; height: 100%; }
+.cart-thumb canvas { width: 100% !important; height: 100% !important; }
 .product-frame .sku {
   position: absolute; left: 0.85rem; top: 0.85rem; padding: 0.33rem 0.7rem;
   background: var(--light); border-radius: 3.4rem; font-size: 0.6875rem; letter-spacing: 0.02em;
@@ -774,10 +778,13 @@ html[data-locale="fr"] .faq-q { font-size: clamp(0.975rem, 1.5vw, 1.2rem); }
 .cart-close { font-size: 0.75rem; opacity: 0.6; background: none; border: 0; cursor: pointer; }
 .cart-close:hover { opacity: 1; }
 .cart-body { flex: 1; overflow-y: auto; padding: 1rem 1.5rem; }
-.cart-line { display: flex; gap: 1rem; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid rgba(0,0,0,0.14); }
+.cart-line { display: flex; gap: 0.85rem; align-items: flex-start; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid rgba(0,0,0,0.14); }
+.cart-line-media { flex: 0 0 4.25rem; width: 4.25rem; height: 4.25rem; border-radius: 0.35rem; overflow: hidden; background: #efece4; }
+.cart-line-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cart-line-copy { flex: 1; min-width: 0; }
 .cart-line h3 { font-size: 1.05rem; letter-spacing: -0.02em; margin: 0; }
 .cart-line .sub { font-size: 0.75rem; opacity: 0.55; margin: 0.2rem 0 0; }
-.cart-line .price { font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.cart-line .price { font-size: 0.8125rem; font-variant-numeric: tabular-nums; padding-top: 0.2rem; }
 .cart-qty { display: inline-flex; align-items: center; gap: 0.55rem; margin-top: 0.55rem; }
 .cart-qty button { width: 1.6rem; height: 1.6rem; border: 1px solid var(--ink); border-radius: 50%; display: grid; place-items: center; font-size: 0.8rem; background: none; cursor: pointer; }
 .cart-qty button:hover { background: var(--ink); color: var(--light); }

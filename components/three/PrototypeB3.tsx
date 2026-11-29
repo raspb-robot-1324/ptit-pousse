@@ -150,7 +150,7 @@ export function prototypeEnvelope(opts: { open?: boolean } = {}) {
   };
 }
 
-/** Soft toy bezel for Screen module demos — warm ring, modest vs the pot. */
+/** Soft toy bezel for Screen module demos — face-parallel discs (XY → +Z). */
 export function ScreenCue({
   position,
   scale = 1,
@@ -160,12 +160,18 @@ export function ScreenCue({
 }) {
   return (
     <group position={[position.x, position.y, position.z]} scale={scale}>
-      <mesh position={[0, 0, -0.001]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.022, 0.022, 0.006, 48]} />
-        <meshStandardMaterial color="#1a1c1e" roughness={0.55} metalness={0.08} />
+      {/* dark rim — slight thickness via stacked discs, all facing +Z like the bay */}
+      <mesh position={[0, 0, -0.001]}>
+        <circleGeometry args={[0.022, 48]} />
+        <meshStandardMaterial color="#1a1c1e" roughness={0.55} metalness={0.08} side={THREE.DoubleSide} />
       </mesh>
-      <mesh position={[0, 0, 0.0022]} rotation={[Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.015, 0.0195, 48]} />
+      <mesh position={[0, 0, 0.0005]}>
+        <circleGeometry args={[0.02, 48]} />
+        <meshStandardMaterial color="#16181a" roughness={0.45} metalness={0.1} side={THREE.DoubleSide} />
+      </mesh>
+      {/* warm emissive ring */}
+      <mesh position={[0, 0, 0.0018]}>
+        <ringGeometry args={[0.0152, 0.0192, 48]} />
         <meshStandardMaterial
           color="#2a2e28"
           emissive="#c4a574"
@@ -174,7 +180,8 @@ export function ScreenCue({
           side={THREE.DoubleSide}
         />
       </mesh>
-      <mesh position={[0, 0, 0.003]} rotation={[Math.PI / 2, 0, 0]}>
+      {/* glass / face */}
+      <mesh position={[0, 0, 0.0024]}>
         <circleGeometry args={[0.015, 48]} />
         <meshStandardMaterial
           color="#0e1210"

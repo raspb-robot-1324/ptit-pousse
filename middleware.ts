@@ -17,12 +17,12 @@ export function middleware(request: NextRequest) {
   const segments = pathname.split('/').filter(Boolean);
   const first = segments[0];
 
-  // Prefer unprefixed EN: /en/... → redirect to /...
+  // Prefer unprefixed EN: /en and /en/... → permanent redirect to /...
   if (first === 'en') {
     const rest = segments.slice(1).join('/');
     const url = request.nextUrl.clone();
-    url.pathname = rest ? `/${rest}/` : '/';
-    return NextResponse.redirect(url);
+    url.pathname = rest ? `/${rest}${rest.endsWith('/') ? '' : '/'}` : '/';
+    return NextResponse.redirect(url, 308);
   }
 
   // French stays as /fr/...

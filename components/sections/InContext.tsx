@@ -30,7 +30,7 @@ const SCENES = {
     {
       src: siteConfig.images.shelf,
       label: 'Shelf line',
-      alt: 'P’tit Pousse modular planters stacked on a shelf beside books',
+      alt: 'P’tit Pousse modular planters lined on a shelf beside books',
       speed: 14,
     },
   ],

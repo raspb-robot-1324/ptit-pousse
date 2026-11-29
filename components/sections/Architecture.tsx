@@ -8,58 +8,29 @@ import { gsap } from '@/lib/gsap';
 import { signals } from '@/lib/signals';
 import { useScene } from '@/lib/use-scene';
 import { useProduct } from '@/lib/i18n/LocaleProvider';
-import type { ProductCatalog } from '@/lib/product-data';
 
 const CALLOUTS = [
-  { id: 'railTravel', pos: 'tl' },
-  { id: 'railEngagement', pos: 'tr' },
-  { id: 'modulePitch', pos: 'bl' },
-  { id: 'joinClearance', pos: 'br' },
+  { id: 'join', pos: 'tl' },
+  { id: 'reservoir', pos: 'tr' },
+  { id: 'irrigation', pos: 'bl' },
+  { id: 'stacking', pos: 'br' },
 ] as const;
 
-const ease = (a: number, b: number, x: number) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return 1 - Math.pow(1 - t, 3);
-};
-
-function useSpecHelpers(catalog: ProductCatalog) {
-  const text = (id: string) => catalog.specs.find((s) => s.id === id)?.value ?? '';
-  const number = (id: string) => Number.parseFloat(text(id).replace(',', '.')) || 0;
-  const decimals = (id: string) => {
-    const frac = /\.(\d+)/.exec(text(id).replace(',', '.'));
-    return frac ? frac[1].length : 0;
-  };
-  const unit = (id: string) => text(id).replace(/[\d.,\s]/g, '');
-  const label = (id: string) => catalog.specs.find((s) => s.id === id)?.label ?? id;
-  return { number, decimals, unit, label };
-}
-
 /**
- * The dark room. The Screen lifts off the Core as you scroll, the camera
- * swings round to the open joint, and the four real dimensions of the rail
- * are drawn in at the corners and counted up to what the CAD says.
+ * Dark room: unscrew → refill → screw back, with a side camera so the baked-in
+ * connector bars stay visible. Corner callouts are product facts.
  */
 export default function Architecture() {
   const product = useProduct();
   const s = product.sections.architecture;
-  const specs = useSpecHelpers(product);
+  const label = (id: string) => product.specs.find((x) => x.id === id)?.label ?? id;
+  const value = (id: string) => product.specs.find((x) => x.id === id)?.value ?? '';
 
   const ref = useScene<HTMLElement>((scope, reduced) => {
-    const values = Array.from(scope.querySelectorAll<HTMLElement>('.callout .num-v'));
     const fill = scope.querySelector<HTMLElement>('.arch-progress-fill');
     const pctEl = scope.querySelector<HTMLElement>('.arch-pct');
 
     const write = (p: number) => {
-      values.forEach((el, i) => {
-        const c = CALLOUTS[i];
-        const k = reduced ? 1 : ease(0.22 + i * 0.1, 0.5 + i * 0.1, p);
-        const id = c.id;
-        const raw = el.dataset.value ?? '0';
-        const max = Number.parseFloat(raw) || 0;
-        const dec = Number.parseInt(el.dataset.decimals ?? '0', 10) || 0;
-        const txt = (max * k).toFixed(dec);
-        if (el.textContent !== txt) el.textContent = txt;
-      });
       const open = reduced ? 1 : Math.min(1, Math.max(0, (p - 0.14) / 0.52));
       if (fill) fill.style.transform = `scaleX(${open.toFixed(4)})`;
       if (pctEl) {
@@ -113,7 +84,11 @@ export default function Architecture() {
           </div>
 
           <div className="arch-stage-wrap" data-stage-clip>
-            <StageView className="arch-view" label="Core and Screen modules separating along the shared sliding dovetail rail" fov={28}>
+            <StageView
+              className="arch-view"
+              label="Prototype B3 with baked-in side connector bars"
+              fov={28}
+            >
               <ArchScene />
             </StageView>
 
@@ -121,16 +96,9 @@ export default function Architecture() {
               {CALLOUTS.map((c) => (
                 <div className={`callout ${c.pos}`} key={c.id}>
                   <span className="value">
-                    <span
-                      className="num-v"
-                      data-value={String(specs.number(c.id))}
-                      data-decimals={String(specs.decimals(c.id))}
-                    >
-                      0
-                    </span>
-                    <span className="unit">{specs.unit(c.id)}</span>
+                    <span className="num-v arch-fact">{value(c.id)}</span>
                   </span>
-                  <span className="label">{specs.label(c.id)}</span>
+                  <span className="label">{label(c.id)}</span>
                   <span className="lead" />
                 </div>
               ))}
@@ -140,7 +108,7 @@ export default function Architecture() {
           <div className="arch-foot wrap">
             <span>{s.foot}</span>
             <span className="arch-meter">
-              <span>joint open <b className="arch-pct">000</b>%</span>
+              <span>refill <b className="arch-pct">000</b>%</span>
               <span className="arch-progress"><span className="arch-progress-fill" /></span>
             </span>
           </div>

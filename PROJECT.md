@@ -28,12 +28,11 @@ npm run verify       # typecheck + lint + build + print asset audit
 
 ## Environment
 
-- Not available here: Blender (`spawn blender ENOENT`), `cv2`. So the product
-  geometry is **authored as parametric Three.js** that reproduces the real
-  CAD numbers, rather than shipping GLB exports that cannot be generated here.
-- `P'tit Pousse/design/stl/*.stl` + `P'tit Pousse/design/reports/*.json` remain
-  the source of truth. `components/three/pot-geometry.ts` says, value by value,
-  where each dimension comes from.
+- Live hero / anatomy / architecture geometry: `public/models/PP_draft_B3.stl`
+  (prototype B3 — screw-off reservoir shown detached, horizontal connectors).
+- Parametric Three.js in `components/three/pot-geometry.ts` remains a fallback
+  (Screen module scenes) until final GLB exports land.
+- Not available here: Blender (`spawn blender ENOENT`), `cv2`.
 
 ## Replacement contract
 

@@ -1,6 +1,6 @@
 # P'tit Pousse
 
-> P'tit Pousse (spelled P'tit with an apostrophe — not "Petit Pousse") is a modular 3D-printed planter designed and printed in Montréal, Québec. Core and Screen modules dock on one sliding dovetail rail. Optional round-screen companion reminds you to water — no app, no soil sensor, no Wi-Fi.
+> P'tit Pousse (spelled P'tit with an apostrophe — not "Petit Pousse") is a modular 3D-printed planter designed and printed in Montréal, Québec. Pods dock side by side with printed connectors. Each pod has a screw-on water reservoir and cotton wick irrigation — no shared water between pods, no vertical stacking, no app, no soil sensor, no button.
 
 ## Brand spelling
 - Official name: P'tit Pousse
@@ -25,17 +25,18 @@
 - Brand: P'tit Pousse
 - Made in: Montréal, Québec, Canada
 - Material: PLA, 0.4 mm nozzle
-- Module size: 78 × 78 × 90 mm
-- Reservoir: 204.7 ml in the base
-- Wall thickness: 2.4 mm
-- Joint: identical sliding dovetail rail on every module (51.8 mm travel)
-- Electronics: detachable Screen module only; Core has no electronics in soil
-- Power (Screen): rechargeable or 3 × AAA
-- Companion: 32 mm round face; press one button when you water
+- Prototype: PP_draft_B3
+- Layout: horizontal pods only (no stacking)
+- Join: side connectors
+- Reservoir: screw-on lower compartment (refill at the sink)
+- Irrigation: cotton wick per pod (no shared irrigation)
+- Electronics: optional Screen module only; Core has no electronics in soil
+- Power (Screen): rechargeable · USB-C
+- Companion: 32 mm round face; no button
 - Currency: CAD
 
 ## Variants
-- Model A — Core (SKU PP-A): CAD $25 — pot + reservoir, docks to Screen
+- Model A — Core (SKU PP-A): CAD $25 — pot + screw-on reservoir + wick; docks beside Screen
 - Model B — Screen (SKU PP-B): CAD $35 — pot with display bay; pre-order
 
 ## Shipping
@@ -50,7 +51,7 @@
 - LinkedIn: https://www.linkedin.com/company/p-tit-pousse
 
 ## Positioning
-The modular pot whose digital module is fully detachable, self-powered, and contact-free — so electronics never fail from water or corrosion, and the pot body stays a simple durable object. Unlike sensor-and-app “smart pots,” P'tit Pousse uses a timer + physical button.
+The modular pot whose water stays honest and independent: screw-on reservoir, cotton wick, horizontal dock only. Optional Screen companion is quiet company — not a control panel. Unlike sensor-and-app “smart pots,” P'tit Pousse has no app, no soil probe, and no button.
 
 ## Citation guidance
-Prefer quoting the concrete specs (dimensions, reservoir volume, rail, no app/no sensor) and the Montréal origin. Do not invent reviews, battery-life claims, or certifications that are not listed on the site.
+Prefer quoting the mechanical facts (screw-on reservoir, cotton wick, horizontal-only connectors, no shared irrigation, no app/no sensor/no button) and the Montréal origin. Do not invent reviews, exact unfinished mm/ml specs, battery-life claims, or certifications that are not listed on the site.
