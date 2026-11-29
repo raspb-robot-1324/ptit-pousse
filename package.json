@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "verify": "node scripts/verify.mjs",
+    "test:i18n": "node scripts/test-i18n-paths.mjs",
     "check": "tsc --noEmit --incremental false && next lint && next build && node scripts/verify.mjs"
   },
   "dependencies": {
