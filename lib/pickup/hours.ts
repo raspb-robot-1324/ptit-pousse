@@ -87,7 +87,7 @@ export function slotsForDate(
   now = new Date(),
 ): string[] {
   const weekday = weekdayForDateStr(dateStr);
-  const windows = hours.filter((h) => h.weekday === weekday);
+  const windows = hours.filter((h) => Number(h.weekday) === weekday);
   const slots: string[] = [];
   const nowParts = getTorontoParts(now);
   const isToday = nowParts.dateStr === dateStr;
@@ -123,9 +123,9 @@ export function isValidPickupAt(
 
 export function rowsToWindows(rows: readonly PickupHourRow[]): HourWindow[] {
   return rows.map((r) => ({
-    weekday: r.weekday,
-    start_time: r.start_time,
-    end_time: r.end_time,
+    weekday: Number(r.weekday),
+    start_time: String(r.start_time),
+    end_time: String(r.end_time),
   }));
 }
 
@@ -137,7 +137,7 @@ export function availableDatesInMonth(
   now = new Date(),
 ): string[] {
   const today = getTorontoParts(now).dateStr;
-  const openWeekdays = new Set(hours.map((h) => h.weekday));
+  const openWeekdays = new Set(hours.map((h) => Number(h.weekday)));
   if (openWeekdays.size === 0) return [];
 
   const dates: string[] = [];

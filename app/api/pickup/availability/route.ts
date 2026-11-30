@@ -26,11 +26,13 @@ export async function GET(req: NextRequest) {
       }
       const [y, m] = month.split('-').map(Number);
       const available = availableDatesInMonth(y, m, windows);
-      return NextResponse.json({
+      const res = NextResponse.json({
         month,
         available,
-        weekdays: [...new Set(windows.map((w) => w.weekday))].sort(),
+        weekdays: [...new Set(windows.map((w) => Number(w.weekday)))].sort((a, b) => a - b),
       });
+      res.headers.set('Cache-Control', 'no-store');
+      return res;
     }
 
     if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
@@ -45,7 +47,7 @@ export async function GET(req: NextRequest) {
     const weekday = weekdayForDateStr(date);
     const forDay = windows.filter((w) => w.weekday === weekday);
     const slots = slotsForDate(date, windows);
-    return NextResponse.json({
+    const res = NextResponse.json({
       date,
       windows: forDay.map((w) => ({
         start: normalizeTime(w.start_time),
@@ -53,6 +55,8 @@ export async function GET(req: NextRequest) {
       })),
       slots,
     });
+    res.headers.set('Cache-Control', 'no-store');
+    return res;
   } catch (err) {
     console.error('[pickup/availability]', err);
     return NextResponse.json({ error: 'Availability unavailable.' }, { status: 502 });

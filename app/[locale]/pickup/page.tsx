@@ -98,7 +98,7 @@ export default function PickupPage() {
     let cancelled = false;
     setLoadingSlots(true);
     setSlot(null);
-    fetch(`/api/pickup/availability/?date=${encodeURIComponent(date)}`)
+    fetch(`/api/pickup/availability/?date=${encodeURIComponent(date)}`, { cache: 'no-store' })
       .then(async (res) => {
         const data = (await res.json()) as { slots?: string[]; error?: string };
         if (!res.ok) throw new Error(data.error ?? 'Could not load slots.');

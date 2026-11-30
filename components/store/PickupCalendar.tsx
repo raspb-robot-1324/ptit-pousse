@@ -16,12 +16,13 @@ function daysInMonth(year: number, month: number) {
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
 
-/** Sunday-first grid offset for the 1st of the month (Toronto calendar date). */
+/** Sunday-first grid offset for the 1st of the month. */
 function leadingBlanks(year: number, month: number) {
-  // Use noon UTC on the 1st — weekdayForDateStr via Toronto noon is safer;
-  // for grid layout JS UTC day of YYYY-MM-01 is fine for calendar math.
   return new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
 }
+
+const WEEKDAY_NAMES_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAY_NAMES_FR = ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'];
 
 export default function PickupCalendar({
   locale,
@@ -39,7 +40,10 @@ export default function PickupCalendar({
   const [viewYear, setViewYear] = useState(() => Number(initial.slice(0, 4)));
   const [viewMonth, setViewMonth] = useState(() => Number(initial.slice(5, 7)));
   const [available, setAvailable] = useState<Set<string>>(new Set());
+  const [openWeekdays, setOpenWeekdays] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [didAutoAdvance, setDidAutoAdvance] = useState(false);
 
   const monthLabel = useMemo(() => {
     const tag = locale === 'fr' ? 'fr-CA' : 'en-CA';
@@ -54,17 +58,44 @@ export default function PickupCalendar({
     ? ['D', 'L', 'M', 'M', 'J', 'V', 'S']
     : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
+  const openLabel = useMemo(() => {
+    if (openWeekdays.length === 0) return null;
+    const names = locale === 'fr' ? WEEKDAY_NAMES_FR : WEEKDAY_NAMES_EN;
+    return openWeekdays.map((d) => names[d]).join(', ');
+  }, [openWeekdays, locale]);
+
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    fetch(`/api/pickup/availability/?month=${encodeURIComponent(monthKey(viewYear, viewMonth))}`)
+    setError(null);
+    fetch(`/api/pickup/availability/?month=${encodeURIComponent(monthKey(viewYear, viewMonth))}`, {
+      cache: 'no-store',
+    })
       .then(async (res) => {
-        const data = (await res.json()) as { available?: string[]; error?: string };
+        const data = (await res.json()) as {
+          available?: string[];
+          weekdays?: number[];
+          error?: string;
+        };
         if (!res.ok) throw new Error(data.error ?? 'Could not load calendar.');
-        if (!cancelled) setAvailable(new Set(data.available ?? []));
+        if (cancelled) return;
+        const dates = data.available ?? [];
+        setAvailable(new Set(dates));
+        setOpenWeekdays((data.weekdays ?? []).map(Number));
+
+        // If this month has no upcoming open days, jump forward once (e.g. late Sunday → December).
+        if (dates.length === 0 && !didAutoAdvance) {
+          const next = shiftMonth(viewYear, viewMonth, 1);
+          setDidAutoAdvance(true);
+          setViewYear(next.year);
+          setViewMonth(next.month);
+        }
       })
-      .catch(() => {
-        if (!cancelled) setAvailable(new Set());
+      .catch((err) => {
+        if (!cancelled) {
+          setAvailable(new Set());
+          setError(err instanceof Error ? err.message : 'Could not load calendar.');
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -72,9 +103,8 @@ export default function PickupCalendar({
     return () => {
       cancelled = true;
     };
-  }, [viewYear, viewMonth]);
+  }, [viewYear, viewMonth, didAutoAdvance]);
 
-  // If current selection has no slots, jump to the first available day in view (or next months via parent).
   useEffect(() => {
     if (loading) return;
     if (available.has(value)) return;
@@ -99,7 +129,6 @@ export default function PickupCalendar({
 
   const go = (delta: number) => {
     const next = shiftMonth(viewYear, viewMonth, delta);
-    // Don't go before the current Toronto month
     const t = getTorontoParts(new Date());
     if (next.year < t.year || (next.year === t.year && next.month < t.month)) return;
     setViewYear(next.year);
@@ -122,6 +151,13 @@ export default function PickupCalendar({
           ›
         </button>
       </div>
+
+      {openLabel && (
+        <p className="meta pp-cal-open">
+          {locale === 'fr' ? 'Ouvert : ' : 'Open: '}
+          {openLabel}
+        </p>
+      )}
 
       <div className="pp-cal-weekdays" aria-hidden="true">
         {weekdayLabels.map((w, i) => (
@@ -163,10 +199,14 @@ export default function PickupCalendar({
         })}
       </div>
 
-      <p className="meta pp-cal-legend">
-        <span className="pp-cal-dot" aria-hidden="true" />
-        {locale === 'fr' ? 'Jours avec créneaux' : 'Days with available times'}
-      </p>
+      {error ? (
+        <p className="cart-alert" role="alert">{error}</p>
+      ) : (
+        <p className="meta pp-cal-legend">
+          <span className="pp-cal-dot" aria-hidden="true" />
+          {locale === 'fr' ? 'Jours avec créneaux à venir' : 'Upcoming days with times'}
+        </p>
+      )}
     </div>
   );
 }
