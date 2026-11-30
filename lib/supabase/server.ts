@@ -1,14 +1,11 @@
 import 'server-only';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-let client: SupabaseClient | null = null;
+type Cached = { url: string; key: string; client: SupabaseClient };
 
-/**
- * Privileged server client (bypasses RLS).
- * Uses the modern secret key (`sb_secret_...`), not the legacy service_role JWT.
- */
-export function getSupabase(): SupabaseClient {
-  if (client) return client;
+let cached: Cached | null = null;
+
+function readConfig() {
   const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY;
   if (!url || !key) {
@@ -19,9 +16,30 @@ export function getSupabase(): SupabaseClient {
       'SUPABASE_SECRET_KEY looks like a legacy JWT. Use the sb_secret_… key from Settings → API Keys.',
     );
   }
-  client = createClient(url, key, {
+  return { url, key };
+}
+
+/** Which Supabase host this server is talking to (safe to expose in API meta). */
+export function getSupabaseHost(): string {
+  try {
+    return new URL(readConfig().url).host;
+  } catch {
+    return 'invalid-url';
+  }
+}
+
+/**
+ * Privileged server client (bypasses RLS).
+ * Uses the modern secret key (`sb_secret_...`), not the legacy service_role JWT.
+ * Re-creates the client if env URL/key change (Vercel env updates on warm lambdas).
+ */
+export function getSupabase(): SupabaseClient {
+  const { url, key } = readConfig();
+  if (cached && cached.url === url && cached.key === key) return cached.client;
+  const client = createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  cached = { url, key, client };
   return client;
 }
 

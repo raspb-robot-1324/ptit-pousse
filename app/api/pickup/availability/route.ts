@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { getSupabase } from '@/lib/supabase/server';
+import { getSupabase, getSupabaseHost } from '@/lib/supabase/server';
 import {
   availableDatesInMonth,
   getTorontoParts,
@@ -26,12 +26,24 @@ export async function GET(req: NextRequest) {
       }
       const [y, m] = month.split('-').map(Number);
       const available = availableDatesInMonth(y, m, windows);
+      const weekdays = [...new Set(windows.map((w) => Number(w.weekday)))].sort((a, b) => a - b);
+      const latest = (data ?? []).reduce<string | null>((acc, row) => {
+        const t = row.updated_at ?? null;
+        if (!t) return acc;
+        return !acc || t > acc ? t : acc;
+      }, null);
       const res = NextResponse.json({
         month,
         available,
-        weekdays: [...new Set(windows.map((w) => Number(w.weekday)))].sort((a, b) => a - b),
+        weekdays,
+        meta: {
+          host: getSupabaseHost(),
+          windows: windows.length,
+          weekdays,
+          updated_at: latest,
+        },
       });
-      res.headers.set('Cache-Control', 'no-store');
+      res.headers.set('Cache-Control', 'no-store, max-age=0');
       return res;
     }
 
