@@ -98,7 +98,10 @@ export default function CartDrawer() {
   }, [setOpen]);
 
   useEffect(() => {
-    const onShow = () => setPending(false);
+    const onShow = () => {
+      setPending(false);
+      getLenis()?.start();
+    };
     window.addEventListener('pageshow', onShow);
     return () => window.removeEventListener('pageshow', onShow);
   }, []);

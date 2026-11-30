@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import StatusPage from '@/components/chrome/StatusPage';
 import SiteFooter from '@/components/chrome/SiteFooter';
+import ReopenCart from '@/components/store/ReopenCart';
 import { isLocale, localePath } from '@/lib/i18n/paths';
 
 export const metadata: Metadata = {
@@ -15,6 +16,7 @@ export default function CheckoutCancelPage({ params }: { params: { locale: strin
 
   return (
     <>
+      <ReopenCart />
       <StatusPage
         eyebrow="Checkout"
         code="cancelled"
@@ -25,8 +27,8 @@ export default function CheckoutCancelPage({ params }: { params: { locale: strin
         }
         body={
           <p>
-            You left Stripe before paying. Nothing was taken. Open the cart again when you are ready — modules and
-            shipping choice are kept in this browser.
+            You left Stripe before paying. Nothing was taken. Your modules and shipping choice are kept in this
+            browser — the cart is open so you can try again.
           </p>
         }
         actions={

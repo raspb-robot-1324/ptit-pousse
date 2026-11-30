@@ -60,13 +60,13 @@ export default async function CheckoutSuccess({
               <p>
                 {session.customer_details?.email ? (
                   <>
-                    A receipt is on its way to <strong>{session.customer_details.email}</strong>.{' '}
+                    Confirmation for <strong>{session.customer_details.email}</strong>.{' '}
                   </>
                 ) : null}
                 {isPickup ? (
                   <>
                     Montréal pickup reserved for <strong>{formatPickup(meta.pickupAt!)}</strong>.
-                    We will confirm by email.
+                    We will write to confirm.
                   </>
                 ) : (
                   <>Every module is made in Montréal, so we will write again when yours ships.</>

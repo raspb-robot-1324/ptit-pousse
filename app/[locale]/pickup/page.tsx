@@ -1,21 +1,22 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLocale, useUi } from '@/lib/i18n/LocaleProvider';
 import { localePath } from '@/lib/i18n/paths';
 import { useStore } from '@/components/store/StoreProvider';
 import WaitlistFields, { emptyWaitlistForm } from '@/components/store/WaitlistFields';
+import PickupCalendar from '@/components/store/PickupCalendar';
 import { isPayableVariantId, isWaitlistVariantId } from '@/lib/commerce/variants';
 import { getTorontoParts, torontoLocalToUtc } from '@/lib/pickup/hours';
+import { getLenis } from '@/lib/lenis';
 import SiteFooter from '@/components/chrome/SiteFooter';
 
 export default function PickupPage() {
   const router = useRouter();
   const { locale } = useLocale();
   const ui = useUi();
-  const { lines, shippingId, setOpen } = useStore();
+  const { lines, shippingId, setOpen, hydrated } = useStore();
   const payable = useMemo(() => lines.filter((l) => isPayableVariantId(l.variantId)), [lines]);
   const hasWaitlist = useMemo(() => lines.some((l) => isWaitlistVariantId(l.variantId)), [lines]);
 
@@ -27,6 +28,11 @@ export default function PickupPage() {
   const [waitlist, setWaitlist] = useState(emptyWaitlistForm);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const onDateChange = useCallback((next: string) => {
+    setDate(next);
+    setError(null);
+  }, []);
 
   const copy =
     locale === 'fr'
@@ -67,13 +73,26 @@ export default function PickupPage() {
 
   useEffect(() => {
     setOpen(false);
+    getLenis()?.start();
+    setPending(false);
   }, [setOpen]);
 
+  // Browser back from Stripe restores a frozen "Opening…" state — clear it.
   useEffect(() => {
+    const onShow = () => {
+      setPending(false);
+      getLenis()?.start();
+    };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
     if (payable.length === 0 || shippingId !== 'mtl') {
       router.replace(localePath(locale, '/'));
     }
-  }, [payable.length, shippingId, router, locale]);
+  }, [hydrated, payable.length, shippingId, router, locale]);
 
   useEffect(() => {
     let cancelled = false;
@@ -128,6 +147,16 @@ export default function PickupPage() {
     }
   };
 
+  if (!hydrated) {
+    return (
+      <section className="flow-page">
+        <div className="wrap flow-inner">
+          <p className="meta">…</p>
+        </div>
+      </section>
+    );
+  }
+
   if (payable.length === 0 || shippingId !== 'mtl') return null;
 
   return (
@@ -139,15 +168,15 @@ export default function PickupPage() {
           <p className="lede">{copy.lede}</p>
 
           <div className="flow-form">
-            <label className="pp-field">
+            <div className="pp-field">
               <span className="meta">{copy.date}</span>
-              <input
-                type="date"
-                min={today}
+              <PickupCalendar
+                locale={locale}
                 value={date}
-                onChange={(e) => setDate(e.target.value)}
+                onChange={onDateChange}
+                label={copy.date}
               />
-            </label>
+            </div>
 
             <fieldset className="pp-slots">
               <legend className="meta">{copy.time}</legend>

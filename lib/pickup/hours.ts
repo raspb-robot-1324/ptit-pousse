@@ -128,3 +128,32 @@ export function rowsToWindows(rows: readonly PickupHourRow[]): HourWindow[] {
     end_time: r.end_time,
   }));
 }
+
+/** All YYYY-MM-DD dates in a month that still have at least one bookable slot. */
+export function availableDatesInMonth(
+  year: number,
+  month: number, // 1–12
+  hours: readonly HourWindow[],
+  now = new Date(),
+): string[] {
+  const today = getTorontoParts(now).dateStr;
+  const openWeekdays = new Set(hours.map((h) => h.weekday));
+  if (openWeekdays.size === 0) return [];
+
+  const dates: string[] = [];
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateStr = `${year}-${pad(month)}-${pad(day)}`;
+    if (dateStr < today) continue;
+    const weekday = weekdayForDateStr(dateStr);
+    if (!openWeekdays.has(weekday)) continue;
+    if (slotsForDate(dateStr, hours, now).length === 0) continue;
+    dates.push(dateStr);
+  }
+  return dates;
+}
+
+export function shiftMonth(year: number, month: number, delta: number): { year: number; month: number } {
+  const d = new Date(Date.UTC(year, month - 1 + delta, 1));
+  return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1 };
+}

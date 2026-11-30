@@ -33,6 +33,8 @@ export interface StoreState {
   totalCents: number;
   /** Last article added — used to focus the drawer. */
   lastAdded: string | null;
+  /** False until localStorage cart has been read (avoid empty-cart redirects). */
+  hydrated: boolean;
 }
 
 const CartContext = createContext<StoreState | null>(null);
@@ -121,8 +123,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       shippingCents,
       totalCents: subtotalCents + shippingCents,
       lastAdded,
+      hydrated,
     };
-  }, [open, lines, add, remove, setQty, clear, shippingId, lastAdded]);
+  }, [open, lines, add, remove, setQty, clear, shippingId, lastAdded, hydrated]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

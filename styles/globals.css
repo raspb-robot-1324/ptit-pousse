@@ -1339,6 +1339,113 @@ html[data-locale="fr"] .faq-q { font-size: clamp(0.975rem, 1.5vw, 1.2rem); }
   outline-offset: 1px;
 }
 
+.pp-cal {
+  margin-top: 0.35rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  padding: 0.85rem 0.9rem 0.75rem;
+  background: var(--light-2);
+}
+.pp-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.pp-cal-month {
+  margin: 0;
+  font-family: var(--font-display), 'League Spartan', sans-serif;
+  font-size: 0.95rem;
+  letter-spacing: -0.02em;
+  text-transform: capitalize;
+}
+.pp-cal-nav {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  background: transparent;
+  cursor: pointer;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.pp-cal-nav:disabled { opacity: 0.3; cursor: default; }
+.pp-cal-nav:not(:disabled):hover { background: var(--ink); color: var(--light); }
+.pp-cal-weekdays,
+.pp-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.25rem;
+}
+.pp-cal-weekdays {
+  margin-bottom: 0.35rem;
+}
+.pp-cal-weekdays span {
+  text-align: center;
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+  opacity: 0.45;
+  text-transform: uppercase;
+}
+.pp-cal-cell {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  background: transparent;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: inherit;
+  cursor: default;
+  position: relative;
+}
+button.pp-cal-cell { cursor: pointer; }
+.pp-cal-cell.is-blank { visibility: hidden; }
+.pp-cal-cell.is-past,
+.pp-cal-cell:disabled:not(.is-available) {
+  opacity: 0.28;
+}
+.pp-cal-cell.is-available {
+  opacity: 1;
+  border-color: color-mix(in srgb, var(--ink) 22%, transparent);
+  font-weight: 500;
+}
+.pp-cal-cell.is-available::after {
+  content: '';
+  position: absolute;
+  bottom: 0.22rem;
+  left: 50%;
+  width: 0.28rem;
+  height: 0.28rem;
+  border-radius: 50%;
+  background: var(--ink);
+  transform: translateX(-50%);
+}
+.pp-cal-cell.is-available:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.pp-cal-cell.is-selected {
+  background: var(--ink);
+  color: var(--light);
+  border-color: var(--ink);
+}
+.pp-cal-cell.is-selected::after { background: var(--light); }
+.pp-cal-cell.is-loading { opacity: 0.45; }
+.pp-cal-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.7rem 0 0;
+  opacity: 0.55;
+}
+.pp-cal-dot {
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 50%;
+  background: var(--ink);
+  flex-shrink: 0;
+}
+
 .pp-slots { border: 0; padding: 0; margin: 0; }
 .pp-slot-grid {
   display: grid;

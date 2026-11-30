@@ -150,8 +150,8 @@ export async function POST(req: NextRequest) {
         ...(pickupAtIso ? { pickupAt: pickupAtIso } : {}),
         ...waitlistMeta,
       },
-      success_url: `${origin}/checkout/success/?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/checkout/cancel/`,
+      success_url: `${origin}${locale === 'fr' ? '/fr' : ''}/checkout/success/?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}${locale === 'fr' ? '/fr' : ''}/checkout/cancel/`,
     });
 
     if (!session.url) throw new Error('Stripe returned no checkout URL');
