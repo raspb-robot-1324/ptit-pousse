@@ -29,6 +29,14 @@ export function getSupabaseHost(): string {
 }
 
 /**
+ * Next.js App Router caches `fetch` by default. supabase-js uses fetch under
+ * the hood, so without `cache: 'no-store'` the first pickup_hours response
+ * can stick forever on Vercel while the DB moves on.
+ */
+const noStoreFetch: typeof fetch = (input, init) =>
+  fetch(input, { ...init, cache: 'no-store', next: { revalidate: 0 } });
+
+/**
  * Privileged server client (bypasses RLS).
  * Uses the modern secret key (`sb_secret_...`), not the legacy service_role JWT.
  * Re-creates the client if env URL/key change (Vercel env updates on warm lambdas).
@@ -38,6 +46,7 @@ export function getSupabase(): SupabaseClient {
   if (cached && cached.url === url && cached.key === key) return cached.client;
   const client = createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: noStoreFetch },
   });
   cached = { url, key, client };
   return client;

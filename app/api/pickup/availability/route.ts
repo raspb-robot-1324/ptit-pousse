@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { unstable_noStore as noStore } from 'next/cache';
 import { getSupabase, getSupabaseHost } from '@/lib/supabase/server';
 import {
   availableDatesInMonth,
@@ -10,8 +11,10 @@ import {
 } from '@/lib/pickup/hours';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 export async function GET(req: NextRequest) {
+  noStore();
   const date = req.nextUrl.searchParams.get('date');
   const month = req.nextUrl.searchParams.get('month'); // YYYY-MM
 
