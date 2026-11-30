@@ -94,7 +94,7 @@ export default function AboutPage({ params }: { params: { locale: string } }) {
 
             <h2>Talk to us</h2>
             <p>
-              Questions about modules, pre-orders, or Montréal pickup:{' '}
+              Questions about modules, the Screen waitlist, or Montréal pickup:{' '}
               <a href={`mailto:${siteConfig.links.email}`}>{siteConfig.links.email}</a>
               . Follow the build on{' '}
               <a href={siteConfig.links.instagram} target="_blank" rel="noreferrer">

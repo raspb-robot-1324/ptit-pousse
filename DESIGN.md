@@ -9,7 +9,7 @@ motion engine, and where every swappable asset lives.
 
 ## 1. The world
 
-One grotesk. Black on white. Two dark rooms. No third colour.
+League Spartan for display, Source Sans 3 for body. Black on white. Two dark rooms. No third colour.
 
 | token | value | used for |
 | --- | --- | --- |
@@ -29,23 +29,22 @@ copy, and assets here are the project's own.
 
 ## 2. Type
 
-One variable font, `Archivo` (`--font-sans`, weight axis 300–700), plus a
-monospace (`--font-mono`) that appears only where a number is being read as a
-measurement. No second display face exists anywhere in the build — the scale
-carries the hierarchy, not a font change.
+Two faces: `League Spartan` (`--font-display`) for headlines and brand,
+`Source Sans 3` (`--font-sans`, with italic) for reading and UI. A monospace
+(`--font-mono`) appears only where a number is being read as a measurement.
 
 | class | size | role |
 | --- | --- | --- |
-| `.d1` | `clamp(3.1rem, 9.6vw, 12.4rem)` / lh `.94` / ls `-0.038em` | hero, close |
-| `.d2` | `clamp(2.3rem, 5.4vw, 4.6rem)` / lh `.98` | every section title |
-| `.d3` | `clamp(1.6rem, 3vw, 2.5rem)` | module titles, feature titles |
-| `.lede` | `clamp(1.0625rem, 0.55vw + 0.95rem, 1.3125rem)` / 42ch | section intro |
-| `.body-copy` | `1rem` / 62ch / lh 1.6 | running text |
-| `.eyebrow` | `0.6875rem` | section label, sentence case |
+| `.d1` | `clamp(3.1rem, 9.6vw, 12.4rem)` / lh `.92` / ls `-0.035em` | hero, close |
+| `.d2` | `clamp(2.3rem, 5.4vw, 4.8rem)` / lh `.96` | every section title |
+| `.d3` | `clamp(1.6rem, 3vw, 2.6rem)` | module titles, feature titles |
+| `.lede` | `clamp(1.0625rem, 1.1vw, 1.1875rem)` / 46ch | section intro |
+| `.body-copy` | `1.0625rem` / 52ch / lh 1.5 | running text |
+| `.eyebrow` | `0.75rem` | section label, sentence case |
 
-Weight is pinned at `font-variation-settings: 'wght' 460` on display sizes so
-the face reads as a display cut without loading a second file. Emphasis inside
-copy is `<span class="em">` (italic), never a colour.
+Display weight is pinned at `font-variation-settings: 'wght' 500` so League
+Spartan reads as a solid cut at large sizes. Emphasis inside copy is
+`<span class="em">` (italic Source Sans 3), never a colour.
 
 ## 3. Rooms, in order
 

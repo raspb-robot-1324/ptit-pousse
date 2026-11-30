@@ -17,7 +17,7 @@
 - Screen never charged on Stripe
 - Admin UI English-only; public pages EN+FR
 - Do not commit unrelated dirty working-tree files
-- RLS on all new tables; no browser service-role key
+- RLS on all new tables; use modern `sb_secret_…` / `sb_publishable_…` keys (not legacy JWTs)
 
 ## File map
 

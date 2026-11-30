@@ -11,7 +11,7 @@ export default function AddToCartButton({ variantId }: { variantId: 'A' | 'B' })
   const ui = useUi();
   const v = product.variants.find((x) => x.id === variantId)!;
   const [sent, setSent] = useState(false);
-  const preorder = Boolean(v.preorder);
+  const waitlist = Boolean(v.waitlist || v.preorder);
 
   const onAdd = () => {
     add({
@@ -19,7 +19,7 @@ export default function AddToCartButton({ variantId }: { variantId: 'A' | 'B' })
       variantName: v.name,
       sku: v.sku,
       finishId: 'pla',
-      finishName: preorder ? `${ui.preorderBadge} · PLA` : 'PLA',
+      finishName: waitlist ? `${ui.waitlistBadge} · PLA` : 'PLA',
       unitCents: v.priceCents,
       qty: 1,
       model: v.model,
@@ -30,7 +30,7 @@ export default function AddToCartButton({ variantId }: { variantId: 'A' | 'B' })
 
   return (
     <button type="button" className="btn btn-primary btn-cta" onClick={onAdd} data-magnetic>
-      {sent ? product.cta.added : preorder ? product.cta.preorder : product.cta.addToCart}
+      {sent ? product.cta.added : waitlist ? product.cta.preorder : product.cta.addToCart}
       <span className="arrow" aria-hidden="true">
         ↗
       </span>

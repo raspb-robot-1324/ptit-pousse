@@ -43,6 +43,10 @@ export interface UiCopy {
   language: string;
   addCoreAria: string;
   preorderBadge: string;
+  waitlistBadge: string;
+  waitlistCartNote: string;
+  continuePickup: string;
+  joinWaitlist: string;
 }
 
 export const ui: Record<Locale, UiCopy> = {
@@ -77,7 +81,11 @@ export const ui: Record<Locale, UiCopy> = {
     skip: 'Skip to content',
     language: 'Language',
     addCoreAria: 'Add Core module to cart',
-    preorderBadge: 'Pre-order',
+    preorderBadge: 'Waitlist',
+    waitlistBadge: 'Waitlist',
+    waitlistCartNote: 'Screen joins the waitlist and is not charged at checkout.',
+    continuePickup: 'Pick a time',
+    joinWaitlist: 'Join waitlist',
   },
   fr: {
     nav: { pot: 'le pot', rail: 'le rail', screen: 'l’écran', buy: 'acheter', faq: 'faq' },
@@ -110,6 +118,10 @@ export const ui: Record<Locale, UiCopy> = {
     skip: 'Aller au contenu',
     language: 'Langue',
     addCoreAria: 'Ajouter le module Core au panier',
-    preorderBadge: 'Précommande',
+    preorderBadge: 'Liste d’attente',
+    waitlistBadge: 'Liste d’attente',
+    waitlistCartNote: 'Le Screen rejoint la liste d’attente et n’est pas facturé au paiement.',
+    continuePickup: 'Choisir un créneau',
+    joinWaitlist: 'Liste d’attente',
   },
 };

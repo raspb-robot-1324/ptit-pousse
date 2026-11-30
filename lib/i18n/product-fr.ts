@@ -16,7 +16,7 @@ export const productFr: ProductCatalog = {
     ctaSecondary: 'Acheter un module',
     badge: 'Éco-responsable · fait à Montréal · prototype B3',
     note: 'Faites défiler pour regarder de plus près',
-    priceNote: 'à partir de 25 $ · éco-responsable · Montréal',
+    priceNote: 'à partir de 20 $ · éco-responsable · Montréal',
   },
 
   manifesto: {
@@ -210,7 +210,7 @@ export const productFr: ProductCatalog = {
       sku: 'PP-A',
       name: 'Modèle A — Core',
       blurb: 'Un pod. Terre en haut, eau à visser en bas, mèche en coton, connecteurs latéraux.',
-      priceCents: 2500,
+      priceCents: 2000,
       includes: ['1 × module Core', 'Réservoir d’eau à visser', 'Mèche en coton'],
       placeholderPrice: false,
       model: 'core',
@@ -219,12 +219,12 @@ export const productFr: ProductCatalog = {
       id: 'B',
       sku: 'PP-B',
       name: 'Modèle B — Screen',
-      blurb: 'Un pot avec une baie pour l’écran. C’est là que vit le compagnon. Disponible en précommande.',
+      blurb: 'Un pot avec une baie pour l’écran. C’est là que vit le compagnon. Inscrivez-vous à la liste d’attente pour le lancement.',
       priceCents: 3500,
       includes: ['1 × module Screen', 'Fenêtre d’affichage ronde 32 mm', 'Rechargeable USB-C'],
       placeholderPrice: false,
       model: 'screen',
-      preorder: true,
+      waitlist: true,
     },
   ],
 
@@ -242,7 +242,7 @@ export const productFr: ProductCatalog = {
     {
       id: 'modules',
       q: 'Ai-je besoin des deux modules ?',
-      a: 'Non. Commencez par le Core — il tient terre et eau tout seul. Précommandez le Screen quand vous voulez le visage compagnon ; il s’accouplera à côté du Core sur les mêmes connecteurs à la livraison.',
+      a: 'Non. Commencez par le Core — il tient terre et eau tout seul. Inscrivez-vous à la liste d’attente du Screen pour le visage compagnon ; il s’accouplera à côté du Core sur les mêmes connecteurs à la livraison.',
     },
     {
       id: 'water',
@@ -261,13 +261,13 @@ export const productFr: ProductCatalog = {
     },
     {
       id: 'preorder',
-      q: 'Que veut dire la précommande du Screen ?',
-      a: 'Vous réservez un module Screen maintenant au prix affiché. Nous fabriquons et expédions quand la série est prête. Le Core est disponible et part selon son propre délai.',
+      q: 'Comment obtenir un Screen ?',
+      a: 'Le Screen est sur une liste d’attente pour le lancement — laissez vos coordonnées et nous écrirons quand il sera prêt. Le Core est disponible et peut être livré ou ramassé à Montréal séparément.',
     },
     {
       id: 'shipping',
       q: 'Où livrez-vous ?',
-      a: 'Fait à Montréal. Le ramassage en ville est gratuit sur arrangement ; Postes Canada et la livraison suivie aux É.-U. sont disponibles au paiement. Les modules partent séparément parce que ce sont des pièces séparées.',
+      a: 'Fait à Montréal. Le ramassage en ville est gratuit — choisissez un créneau au paiement. Postes Canada et la livraison suivie aux É.-U. sont aussi disponibles. Les modules partent séparément parce que ce sont des pièces séparées.',
     },
   ],
 
@@ -281,9 +281,9 @@ export const productFr: ProductCatalog = {
     buyNow: 'Acheter',
     addToCart: 'Ajouter au panier',
     added: 'Ajouté',
-    preorder: 'Précommander',
+    preorder: 'Liste d’attente',
     buyModule: 'Acheter un module',
-    stickyPrice: 'à partir de 25 $',
+    stickyPrice: 'à partir de 20 $',
     sectionLead: 'Quand vous êtes prêt.',
     fromLabel: 'à partir de',
   },

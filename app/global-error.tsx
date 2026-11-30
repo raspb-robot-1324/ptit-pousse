@@ -20,7 +20,7 @@ export default function GlobalError({
 
   return (
     <html lang="en-CA">
-      <body style={{ margin: 0, background: '#f7f7f7', color: '#000', fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif' }}>
+      <body style={{ margin: 0, background: '#f7f7f7', color: '#000', fontFamily: 'Source Sans 3, Helvetica Neue, Helvetica, Arial, sans-serif' }}>
         <main
           style={{
             minHeight: '100svh',

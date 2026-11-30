@@ -19,8 +19,8 @@ const config: Config = {
         cream: '#F7F4ED',
       },
       fontFamily: {
-        display: ['var(--font-display)', 'Georgia', 'serif'],
-        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        display: ['var(--font-display)', 'League Spartan', 'Helvetica Neue', 'sans-serif'],
+        sans: ['var(--font-sans)', 'Source Sans 3', 'system-ui', 'sans-serif'],
         mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
       },
       transitionTimingFunction: {

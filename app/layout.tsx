@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import localFont from 'next/font/local';
+import { League_Spartan, Source_Sans_3 } from 'next/font/google';
 import '../styles/globals.css';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
@@ -16,9 +16,17 @@ import {
   SITE_URL,
 } from '@/lib/seo';
 
-/** One variable sans for the whole site: display, reading and controls. */
-const sans = localFont({
-  src: [{ path: './fonts/archivo-var-latin.woff2', weight: '300 700', style: 'normal' }],
+/** Geometric display cut for headlines and brand. */
+const display = League_Spartan({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-display',
+});
+
+/** Quiet humanist grotesk for reading — not Inter / system UI. */
+const sans = Source_Sans_3({
+  subsets: ['latin'],
+  style: ['normal', 'italic'],
   display: 'swap',
   variable: '--font-sans',
 });
@@ -80,7 +88,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-CA" className={sans.variable}>
+    <html lang="en-CA" className={`${display.variable} ${sans.variable}`}>
       <body>
         <GoogleTagManagerNoscript />
         <GoogleTagManager />

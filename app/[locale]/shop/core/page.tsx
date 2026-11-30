@@ -26,8 +26,8 @@ export function generateMetadata({
         : 'Model A — Core modular planter',
     description:
       locale === 'fr'
-        ? 'P’tit Pousse Core : un pot modulaire éco-responsable avec réservoir vissé, mèche en coton et connecteurs latéraux. Fait à Montréal à partir de 25 $ CAD.'
-        : 'P’tit Pousse Core: an eco-friendly modular planter with a screw-on water reservoir, cotton wick, and horizontal side connectors. Made in Montréal from CAD $25.',
+        ? 'P’tit Pousse Core : un pot modulaire éco-responsable avec réservoir vissé, mèche en coton et connecteurs latéraux. Fait à Montréal à partir de 20 $ CAD.'
+        : 'P’tit Pousse Core: an eco-friendly modular planter with a screw-on water reservoir, cotton wick, and horizontal side connectors. Made in Montréal from CAD $20.',
     path: '/shop/core/',
     locale,
     image: {

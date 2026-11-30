@@ -14,7 +14,7 @@ delegated: Next.js 14 (App Router) + React Three Fiber + Three.js + GSAP ScrollT
 - Tertiary: JA Québec program evaluators and retail buyers who need to see commercial viability (pricing, margins, manufacturing clarity) in the same experience.
 
 ## Product Purpose
-P'tit Pousse is a modular 3D-printed plant pot (prototype PP_draft_B3). Each pod has a screw-on lower water compartment and cotton wick irrigation; pods dock horizontally with side connectors and never share water or stack vertically. An optional Screen module hosts a quiet companion face — no button, no soil sensor; USB-C powered. Model A (Core) 25 CAD; Model B (Screen) pre-order. Purpose: make plant care approachable through honest mechanics and quiet companionship, not gamification or data.
+P'tit Pousse is a modular 3D-printed plant pot (prototype PP_draft_B3). Each pod has a screw-on lower water compartment and cotton wick irrigation; pods dock horizontally with side connectors and never share water or stack vertically. An optional Screen module hosts a quiet companion face — no button, no soil sensor; USB-C powered. Model A (Core) 20 CAD; Model B (Screen) pre-order. Purpose: make plant care approachable through honest mechanics and quiet companionship, not gamification or data.
 
 ## Positioning
 The only modular pot whose digital module is fully detachable, self-powered, and contact-free — so the electronics never fail from water, corrosion, or connector wear, and the pot body stays a simple, durable object. Competing "smart pots" integrate sensors, apps, and charging; P'tit Pousse removes all of them.
@@ -42,7 +42,7 @@ The only modular pot whose digital module is fully detachable, self-powered, and
 ## Evidence on Hand
 - Product renders (placeholder GLBs): PP_A_core (pot body), PP_B_tower (reservoir/module), PP_C_screen (puck). Paths: `P'tit Pousse/design/blend/*.blend`, `P'tit Pousse/design/stl/*.stl`, `P'tit Pousse/design/renders/*.png`.
 - Business docs: feasibility study, action logs, financials in `P'tit Pousse/`.
-- Cost breakdown: electronics 4.37 CAD, AA 1.42 CAD, PLA 2.10 CAD, packaging 1.00 CAD ≈ 8.89 CAD unit cost at 25 CAD retail.
+- Cost breakdown: electronics 4.37 CAD, AA 1.42 CAD, PLA 2.10 CAD, packaging 1.00 CAD ≈ 8.89 CAD unit cost at 20 CAD retail.
 - No final photography, character art, feature specifications, or customer testimonials.
 
 ## Product Principles

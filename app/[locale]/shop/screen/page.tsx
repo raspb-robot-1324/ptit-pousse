@@ -26,8 +26,8 @@ export function generateMetadata({
         : 'Model B — Screen companion planter',
     description:
       locale === 'fr'
-        ? 'P’tit Pousse Screen : un pot modulaire éco-responsable avec un visage compagnon de 32 mm et alimentation USB-C. Précommande depuis Montréal.'
-        : 'P’tit Pousse Screen: an eco-friendly modular planter with a 32 mm companion face and USB-C rechargeable power. Pre-order from Montréal.',
+        ? 'P’tit Pousse Screen : un pot modulaire éco-responsable avec un visage compagnon de 32 mm et alimentation USB-C. Liste d’attente depuis Montréal.'
+        : 'P’tit Pousse Screen: an eco-friendly modular planter with a 32 mm companion face and USB-C rechargeable power. Join the waitlist from Montréal.',
     path: '/shop/screen/',
     locale,
     image: {
@@ -48,7 +48,7 @@ export default function ScreenProductPage({ params }: { params: { locale: string
       <PageJsonLd data={productLd('B')} />
       <article className="content-page">
         <ContentHeader
-          eyebrow="Shop · Model B · PP-B · Pre-order"
+          eyebrow="Shop · Model B · PP-B · Waitlist"
           title="Screen — where the companion lives."
           lede={variant.blurb}
           crumbs={[
@@ -73,12 +73,12 @@ export default function ScreenProductPage({ params }: { params: { locale: string
           <div className="product-page-buy">
             <p className="product-page-price">
               <b>CAD ${price}</b>
-              <span className="meta"> · Pre-order · {siteConfig.commerce.taxNote}</span>
+              <span className="meta"> · Waitlist · {siteConfig.commerce.taxNote}</span>
             </p>
             <AddToCartButton variantId="B" />
             <p className="meta product-page-note">
-              You reserve a Screen at the listed price. We make and ship when the run is ready. It docks to any Core
-              on the same rail.
+              Screen is not charged yet — join the waitlist and we will write at launch. It docks to any Core on the
+              same connectors.
             </p>
             <ul className="product-page-includes">
               {variant.includes.map((line) => (

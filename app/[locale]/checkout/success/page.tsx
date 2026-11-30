@@ -5,6 +5,7 @@ import StatusPage from '@/components/chrome/StatusPage';
 import SiteFooter from '@/components/chrome/SiteFooter';
 import { getStripe } from '@/lib/stripe';
 import { isLocale, localePath } from '@/lib/i18n/paths';
+import { getTorontoParts } from '@/lib/pickup/hours';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +23,12 @@ async function loadSession(id: string | undefined) {
   }
 }
 
+function formatPickup(iso: string) {
+  const d = new Date(iso);
+  const p = getTorontoParts(d);
+  return `${p.dateStr} · ${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')} (Montréal)`;
+}
+
 export default async function CheckoutSuccess({
   params,
   searchParams,
@@ -32,6 +39,9 @@ export default async function CheckoutSuccess({
   const locale = isLocale(params.locale) ? params.locale : 'en';
   const session = await loadSession(searchParams.session_id);
   const confirmed = session?.status === 'complete';
+  const meta = session?.metadata ?? {};
+  const isPickup = meta.shipping === 'mtl' && Boolean(meta.pickupAt);
+  const hasWaitlist = meta.wl === '1';
 
   return (
     <>
@@ -53,8 +63,20 @@ export default async function CheckoutSuccess({
                     A receipt is on its way to <strong>{session.customer_details.email}</strong>.{' '}
                   </>
                 ) : null}
-                Every module is made in Montréal, so we will write again when yours ships.
+                {isPickup ? (
+                  <>
+                    Montréal pickup reserved for <strong>{formatPickup(meta.pickupAt!)}</strong>.
+                    We will confirm by email.
+                  </>
+                ) : (
+                  <>Every module is made in Montréal, so we will write again when yours ships.</>
+                )}
               </p>
+              {hasWaitlist && (
+                <p>
+                  Your Screen is on the <strong>waitlist</strong> — we will write at launch (not charged today).
+                </p>
+              )}
               {session.amount_total != null && (
                 <p className="meta" style={{ marginTop: '1rem', opacity: 0.6 }}>
                   Total paid ·{' '}

@@ -36,7 +36,7 @@
 - Currency: CAD
 
 ## Variants
-- Model A — Core (SKU PP-A): CAD $25 — pot + screw-on reservoir + wick; docks beside Screen
+- Model A — Core (SKU PP-A): CAD $20 — pot + screw-on reservoir + wick; docks beside Screen
 - Model B — Screen (SKU PP-B): CAD $35 — pot with display bay; pre-order
 
 ## Shipping

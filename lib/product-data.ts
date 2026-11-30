@@ -38,8 +38,10 @@ export interface ProductVariant {
   includes: readonly string[];
   placeholderPrice: boolean;
   model: 'core' | 'tower' | 'screen';
-  /** Available to reserve now; ships when the run is ready. */
+  /** @deprecated use waitlist — kept for older copy paths */
   preorder?: boolean;
+  /** Not sold via Stripe; joins the launch waitlist instead. */
+  waitlist?: boolean;
 }
 
 export interface ProductCatalog {
@@ -136,7 +138,7 @@ export const product: ProductCatalog = {
     ctaSecondary: 'Buy a module',
     badge: 'Eco-friendly · made in Montréal · prototype B3',
     note: 'Scroll to look closer',
-    priceNote: 'from $25 · eco-friendly · Montréal',
+    priceNote: 'from $20 · eco-friendly · Montréal',
   },
 
   manifesto: {
@@ -331,7 +333,7 @@ export const product: ProductCatalog = {
       sku: 'PP-A',
       name: 'Model A — Core',
       blurb: 'One pod. Soil above, screw-on water below, cotton wick, side connectors.',
-      priceCents: 2500,
+      priceCents: 2000,
       includes: ['1 × Core module', 'Screw-on water reservoir', 'Cotton wick'],
       placeholderPrice: false,
       model: 'core' as const,
@@ -340,12 +342,12 @@ export const product: ProductCatalog = {
       id: 'B',
       sku: 'PP-B',
       name: 'Model B — Screen',
-      blurb: 'A pot with a bay for the display. This is where the companion lives. Available now as a pre-order.',
+      blurb: 'A pot with a bay for the display. This is where the companion lives. Join the waitlist for launch.',
       priceCents: 3500,
       includes: ['1 × Screen module', '32 mm round display window', 'USB-C rechargeable'],
       placeholderPrice: false,
       model: 'screen' as const,
-      preorder: true,
+      waitlist: true,
     },
   ],
 
@@ -382,13 +384,13 @@ export const product: ProductCatalog = {
     },
     {
       id: 'preorder',
-      q: 'What does Screen pre-order mean?',
-      a: 'You reserve a Screen module now at the listed price. We make and ship when the run is ready. The Core is in stock and ships on its own schedule.',
+      q: 'How do I get a Screen?',
+      a: 'The Screen is on a waitlist for launch — leave your name and we will write when it is ready. The Core is in stock and can ship or be picked up in Montréal on its own.',
     },
     {
       id: 'shipping',
       q: 'Where do you ship?',
-      a: 'Made in Montréal. Pickup in the city is free by arrangement; tracked Canada Post and US shipping are available at checkout. Modules ship separately because they are separate parts.',
+      a: 'Made in Montréal. City pickup is free — pick a time at checkout. Tracked Canada Post and US shipping are also available. Modules ship separately because they are separate parts.',
     },
   ],
 
@@ -402,9 +404,9 @@ export const product: ProductCatalog = {
     buyNow: 'Buy now',
     addToCart: 'Add to cart',
     added: 'Added',
-    preorder: 'Pre-order',
+    preorder: 'Join waitlist',
     buyModule: 'Buy a module',
-    stickyPrice: 'from $25',
+    stickyPrice: 'from $20',
     sectionLead: 'Ready when you are.',
     fromLabel: 'from',
   },

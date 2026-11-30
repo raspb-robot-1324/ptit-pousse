@@ -49,22 +49,36 @@ export default function Motion() {
       gsap.ticker.add(lenisTick, false, true);
       setLenis(lenis);
 
-      /* ------------------------------------------------ snap lock: 07 shop
+      /* ------------------------------------------------ snap lock: 05 shop
          Wheel/touch into the section is intercepted: scroll locks and lands
-         on #shop. You cannot scroll past until that landing finishes. */
+         so Add to cart / Pre-order sit fully above the buy dock. You cannot
+         scroll past until that landing finishes. */
 
       const shop = document.querySelector<HTMLElement>('#shop');
       if (shop && lenis) {
         const engine = lenis;
-        // Land far enough down that the secure-checkout line (and below) is on screen.
         const shopTop = () => shop.getBoundingClientRect().top + engine.scroll;
+        /** Bottom chrome clearance: top of buy-dock → viewport bottom, plus air. */
+        const chromePad = () => {
+          const dock = document.querySelector<HTMLElement>('.buy-dock');
+          if (dock && getComputedStyle(dock).display !== 'none') {
+            const top = dock.getBoundingClientRect().top;
+            // Room above the dock so CTA buttons aren't kissing its edge.
+            return Math.ceil(window.innerHeight - top + 32);
+          }
+          const bar = parseFloat(getComputedStyle(root).getPropertyValue('--bar-h')) || 54;
+          return Math.ceil(bar + 56);
+        };
+        /** Land so the product CTA row bottoms clear the floating dock. */
         const landY = () => {
-          const note = shop.querySelector<HTMLElement>('.shop-note');
-          const anchor = note ?? shop;
-          const bottom = anchor.getBoundingClientRect().bottom + engine.scroll;
-          // Keep a clear band above the buy dock / home indicator.
-          const pad = Math.round(88 + Math.min(48, window.innerHeight * 0.04));
-          return Math.max(0, bottom - window.innerHeight + pad);
+          const actions = shop.querySelectorAll<HTMLElement>('.product-actions');
+          let bottom = shop.getBoundingClientRect().bottom + engine.scroll;
+          if (actions.length) {
+            bottom = Math.max(
+              ...Array.from(actions, (el) => el.getBoundingClientRect().bottom + engine.scroll),
+            );
+          }
+          return Math.max(0, bottom - window.innerHeight + chromePad());
         };
 
         const catchShop = () => {

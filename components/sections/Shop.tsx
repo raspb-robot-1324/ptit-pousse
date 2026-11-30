@@ -60,7 +60,7 @@ function ProductCard({ variantId, index }: { variantId: string; index: number })
   const v = product.variants.find((x) => x.id === variantId)!;
   const [qty, setQty] = useState(1);
   const [sent, setSent] = useState(false);
-  const preorder = Boolean(v.preorder);
+  const waitlist = Boolean(v.waitlist || v.preorder);
 
   const onAdd = () => {
     add({
@@ -68,7 +68,7 @@ function ProductCard({ variantId, index }: { variantId: string; index: number })
       variantName: v.name,
       sku: v.sku,
       finishId: 'pla',
-      finishName: preorder ? `${ui.preorderBadge} · PLA` : 'PLA',
+      finishName: waitlist ? `${ui.waitlistBadge} · PLA` : 'PLA',
       unitCents: v.priceCents,
       qty,
       model: v.model,
@@ -77,7 +77,7 @@ function ProductCard({ variantId, index }: { variantId: string; index: number })
     window.setTimeout(() => setSent(false), 1400);
   };
 
-  const label = preorder ? product.cta.preorder : product.cta.addToCart;
+  const label = waitlist ? product.cta.preorder : product.cta.addToCart;
 
   return (
     <li className="product" data-reveal="up" style={{ '--i': index } as React.CSSProperties}>
@@ -88,7 +88,7 @@ function ProductCard({ variantId, index }: { variantId: string; index: number })
           label={`${v.name} — P’tit Pousse assembled B3 modular planter`}
         />
         <span className="sku">{v.sku}</span>
-        {preorder && <span className="preorder-badge">{ui.preorderBadge}</span>}
+        {waitlist && <span className="preorder-badge">{ui.waitlistBadge}</span>}
       </div>
 
       <div className="product-info">

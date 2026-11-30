@@ -166,12 +166,13 @@ No unique constraint on email (duplicate submits allowed).
 
 ```
 NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=   # optional; prefer server-only
-SUPABASE_SERVICE_ROLE_KEY=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=   # sb_publishable_… (browser-safe if needed)
+SUPABASE_URL=
+SUPABASE_SECRET_KEY=                   # sb_secret_… (server only; not legacy service_role)
 ADMIN_PICKUP_PASSWORD=
 ADMIN_SESSION_SECRET=
-STRIPE_SECRET_KEY=               # existing
-STRIPE_WEBHOOK_SECRET=           # new for webhook
+STRIPE_SECRET_KEY=                     # existing
+STRIPE_WEBHOOK_SECRET=                 # new for webhook
 ```
 
 ## Out of scope (v1)

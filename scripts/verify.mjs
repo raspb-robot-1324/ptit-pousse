@@ -64,7 +64,7 @@ const data = readFileSync(join(root, 'lib', 'product-data.ts'), 'utf8');
 const config = readFileSync(join(root, 'lib', 'site-config.ts'), 'utf8');
 
 // Prices are the one claim a shopper can hold us to.
-for (const cents of ['2500', '3500']) {
+for (const cents of ['2000', '3500']) {
   ok(data.includes(`priceCents: ${cents}`), `variant price ${cents} (cents) missing from product-data.ts`);
 }
 ok(!data.includes('placeholderPrice: true'), 'a variant still carries placeholderPrice: true');

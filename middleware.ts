@@ -7,6 +7,7 @@ export function middleware(request: NextRequest) {
 
   if (
     pathname.startsWith('/api') ||
+    pathname.startsWith('/admin') ||
     pathname.startsWith('/_next') ||
     pathname.startsWith('/favicon') ||
     PUBLIC_FILE.test(pathname)
