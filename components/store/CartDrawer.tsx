@@ -2,12 +2,12 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useStore, formatCad } from '@/components/store/StoreProvider';
 import { useUi, useLocale } from '@/lib/i18n/LocaleProvider';
 import { siteConfig } from '@/lib/site-config';
 import { getLenis } from '@/lib/lenis';
-import { localePath } from '@/lib/i18n/paths';
+import { localePath, stripLocale } from '@/lib/i18n/paths';
 import { isPayableVariantId, isWaitlistVariantId } from '@/lib/commerce/variants';
 import WaitlistFields, { emptyWaitlistForm, type WaitlistFormState } from '@/components/store/WaitlistFields';
 
@@ -21,6 +21,7 @@ export default function CartDrawer() {
   const ui = useUi();
   const { locale, formatMoney } = useLocale();
   const router = useRouter();
+  const pathname = usePathname();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [waitlist, setWaitlist] = useState<WaitlistFormState>(emptyWaitlistForm);
@@ -106,11 +107,20 @@ export default function CartDrawer() {
     return () => window.removeEventListener('pageshow', onShow);
   }, []);
 
+  // Close on route change so a leftover open drawer can't leave Lenis stopped
+  // after pickup / waitlist / checkout. Cancel reopens via <ReopenCart>.
+  useEffect(() => {
+    const { path } = stripLocale(pathname);
+    if (path === '/checkout/cancel/') return;
+    setOpen(false);
+  }, [pathname, setOpen]);
+
+  // Re-sync whenever Motion rebuilds Lenis on a route change.
   useEffect(() => {
     const lenis = getLenis();
     if (open) lenis?.stop();
     else lenis?.start();
-  }, [open]);
+  }, [open, pathname]);
 
   if (!open) return null;
 

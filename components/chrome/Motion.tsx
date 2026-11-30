@@ -16,9 +16,14 @@
  *   data-theme="dark"                   inverts the header while under it
  *   data-chapter="02 — the rail"        names the chapter in the bottom bar
  *   data-magnetic                       leans toward a fine pointer
+ *
+ * Re-binds whenever the route changes. Ordering pages (pickup / waitlist /
+ * checkout) unmount the homepage; without a rebuild, new `[data-reveal]` nodes
+ * stay at opacity 0 and section ScrollTriggers point at detached DOM.
  */
 
 import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import Lenis from 'lenis';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
 import { setLenis } from '@/lib/lenis';
@@ -27,12 +32,20 @@ import { prefersReducedMotion } from '@/lib/scroll';
 
 type ShopGate = 'above' | 'catching' | 'settled' | 'below';
 
+function revealInView(el: HTMLElement) {
+  const top = el.getBoundingClientRect().top;
+  if (top < window.innerHeight * 0.92) el.classList.add('is-in');
+}
+
 export default function Motion() {
+  const pathname = usePathname();
+
   useEffect(() => {
     const root = document.documentElement;
     const reduced = prefersReducedMotion();
     signals.reduced = reduced;
     root.classList.add(reduced ? 'is-reduced' : 'is-motion');
+    root.classList.remove(reduced ? 'is-motion' : 'is-reduced');
 
     /* ------------------------------------------------------- smooth scroll */
 
@@ -45,31 +58,23 @@ export default function Motion() {
       lenis = new Lenis({ lerp: 0.09, smoothWheel: true, wheelMultiplier: 0.95, anchors: true, autoRaf: false });
       lenis.on('scroll', ScrollTrigger.update);
       lenisTick = (time: number) => lenis?.raf(time * 1000);
-      // First in the tick, so timelines and the canvas see this frame's scroll.
       gsap.ticker.add(lenisTick, false, true);
       setLenis(lenis);
-
-      /* ------------------------------------------------ snap lock: 05 shop
-         Wheel/touch into the section is intercepted: scroll locks and lands
-         so Add to cart / Pre-order sit fully above the buy dock. You cannot
-         scroll past until that landing finishes. */
+      lenis.start();
 
       const shop = document.querySelector<HTMLElement>('#shop');
       if (shop && lenis) {
         const engine = lenis;
         const shopTop = () => shop.getBoundingClientRect().top + engine.scroll;
-        /** Bottom chrome clearance: top of buy-dock → viewport bottom, plus air. */
         const chromePad = () => {
           const dock = document.querySelector<HTMLElement>('.buy-dock');
           if (dock && getComputedStyle(dock).display !== 'none') {
             const top = dock.getBoundingClientRect().top;
-            // Room above the dock so CTA buttons aren't kissing its edge.
             return Math.ceil(window.innerHeight - top + 32);
           }
           const bar = parseFloat(getComputedStyle(root).getPropertyValue('--bar-h')) || 54;
           return Math.ceil(bar + 56);
         };
-        /** Land so the product CTA row bottoms clear the floating dock. */
         const landY = () => {
           const actions = shop.querySelectorAll<HTMLElement>('.product-actions');
           let bottom = shop.getBoundingClientRect().bottom + engine.scroll;
@@ -101,11 +106,9 @@ export default function Motion() {
             return;
           }
 
-          const target = landY();
           const view = window.innerHeight;
           const scroll = engine.scroll;
 
-          // Catch once the shop header is approaching — then land on the checkout line.
           if (shopGate === 'above' && deltaY > 0 && scroll >= shopTop() - view * 0.58) {
             event.lenisStopPropagation = true;
             event.preventDefault();
@@ -124,7 +127,6 @@ export default function Motion() {
             else if (shopGate === 'below' && scroll <= target + 12) shopGate = 'settled';
           }
 
-          // Safety: overshot past the landing without settling — pull back.
           if (shopGate === 'above' && scroll > target + 2) catchShop();
         };
 
@@ -138,8 +140,6 @@ export default function Motion() {
     }
 
     const ctx = gsap.context(() => {
-      /* ------------------------------------------------------------ reveals */
-
       gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
         if (reduced) {
           el.classList.add('is-in');
@@ -152,9 +152,9 @@ export default function Motion() {
           once: true,
           onEnter: () => el.classList.add('is-in'),
         });
+        // Already on screen after a client nav back — don't wait for a re-scroll.
+        revealInView(el);
       });
-
-      /* ----------------------------------------------------------- parallax */
 
       if (!reduced) {
         gsap.utils.toArray<HTMLElement>('[data-speed]').forEach((el) => {
@@ -171,8 +171,6 @@ export default function Motion() {
         });
       }
 
-      /* ------------------------------------------------- header over rooms */
-
       const dark = new Set<Element>();
       gsap.utils.toArray<HTMLElement>('[data-theme="dark"]').forEach((room) => {
         ScrollTrigger.create({
@@ -187,12 +185,9 @@ export default function Motion() {
         });
       });
 
-      /* ------------------------------------------------------------ chapter */
-
       const label = document.querySelector<HTMLElement>('.bar-chapter');
       gsap.utils.toArray<HTMLElement>('[data-chapter]').forEach((sec) => {
         const show = () => {
-          // Read live so language toggles update the chapter name.
           const name = sec.dataset.chapter ?? '';
           if (!label || label.dataset.name === name) return;
           label.dataset.name = name;
@@ -210,10 +205,7 @@ export default function Motion() {
           onEnterBack: show,
         });
       });
-
     });
-
-    /* ------------------------------------------------ progress + header hide */
 
     const line = document.querySelector<HTMLElement>('.scroll-indicator .line');
     const pct = document.querySelector<HTMLElement>('.bottom-bar .pct');
@@ -238,8 +230,6 @@ export default function Motion() {
     else window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
-    /* -------------------------------------------------------------- pointer */
-
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     const magnets = fine
       ? gsap.utils.toArray<HTMLElement>('[data-magnetic]').map((el) => ({
@@ -263,18 +253,28 @@ export default function Motion() {
     };
     if (fine) window.addEventListener('pointermove', onPointer, { passive: true });
 
-    /* -------------------------------------------------------------- refresh */
-
-    // Fonts and images change heights after hydration; every trigger above is
-    // measured against the settled page, once.
-    const refresh = () => ScrollTrigger.refresh();
+    const refresh = () => {
+      ScrollTrigger.refresh();
+      gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach(revealInView);
+    };
     document.fonts?.ready.then(refresh).catch(() => undefined);
     window.addEventListener('load', refresh, { once: true });
-    const late = window.setTimeout(refresh, 900);
+    const late = window.setTimeout(refresh, 120);
+    const later = window.setTimeout(refresh, 900);
+
+    // bfcache / Stripe back: Lenis may be stopped and triggers stale.
+    const onPageShow = (e: PageTransitionEvent) => {
+      lenis?.start();
+      if (e.persisted) refresh();
+      else window.requestAnimationFrame(refresh);
+    };
+    window.addEventListener('pageshow', onPageShow);
 
     return () => {
       window.clearTimeout(late);
+      window.clearTimeout(later);
       window.removeEventListener('load', refresh);
+      window.removeEventListener('pageshow', onPageShow);
       window.removeEventListener('scroll', onScroll);
       if (fine) window.removeEventListener('pointermove', onPointer);
       offShopGate?.();
@@ -283,7 +283,7 @@ export default function Motion() {
       lenis?.destroy();
       setLenis(null);
     };
-  }, []);
+  }, [pathname]);
 
   return null;
 }
