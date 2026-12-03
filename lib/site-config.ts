@@ -42,7 +42,7 @@ export const siteConfig = {
   plates: {
     /** Assembled B3 product shots (shop + cart). */
     core: '/images/ptit-pousse-photoshoot-hero.webp',
-    screen: '/images/ptit-pousse-screen-b3-assembled.webp',
+    screen: '/images/ptit-pousse-photoshoot-screen.webp',
     coreSection: '/plates/out/ptit-pousse-core-module-section.webp',
     coreLock: '/plates/out/ptit-pousse-core-module-dovetail-lock.webp',
     coreTop: '/plates/out/ptit-pousse-core-module-top.webp',
@@ -51,7 +51,7 @@ export const siteConfig = {
     towerStack: '/plates/out/ptit-pousse-tower-module-stack.webp',
     towerSection: '/plates/out/ptit-pousse-tower-module-section.webp',
     towerRim: '/plates/out/ptit-pousse-tower-module-rim.webp',
-    screenFront: '/images/ptit-pousse-screen-b3-assembled.webp',
+    screenFront: '/images/ptit-pousse-photoshoot-screen.webp',
     screenFace: '/plates/out/ptit-pousse-screen-module-companion-face.webp',
     screenSection: '/plates/out/ptit-pousse-screen-module-section.webp',
     screenSide: '/plates/out/ptit-pousse-screen-module-side.webp',
@@ -64,13 +64,13 @@ export const siteConfig = {
    * Transparent cutouts and a download pack live under `downloads`.
    */
   images: {
-    sill: '/images/ptit-pousse-photoshoot-hero.webp',
-    desk: '/images/ptit-pousse-photoshoot-three-quarter.webp',
-    kitchen: '/images/ptit-pousse-photoshoot-hero.webp',
+    sill: '/images/ptit-pousse-b3-lifestyle-windowsill.webp',
+    desk: '/images/ptit-pousse-b3-lifestyle-desk.webp',
+    kitchen: '/images/ptit-pousse-b3-lifestyle-kitchen.webp',
     macro: '/images/ptit-pousse-photoshoot-detail.webp',
-    bedside: '/images/ptit-pousse-photoshoot-three-quarter.webp',
-    room: '/images/ptit-pousse-photoshoot-hero.webp',
-    shelf: '/images/ptit-pousse-photoshoot-three-quarter.webp',
+    bedside: '/images/ptit-pousse-b3-lifestyle-bedside.webp',
+    room: '/images/ptit-pousse-b3-lifestyle-living-room.webp',
+    shelf: '/images/ptit-pousse-b3-lifestyle-shelf.webp',
     photoshootHero: '/images/ptit-pousse-photoshoot-hero.webp',
     photoshootThreeQuarter: '/images/ptit-pousse-photoshoot-three-quarter.webp',
     photoshootDetail: '/images/ptit-pousse-photoshoot-detail.webp',
@@ -101,12 +101,12 @@ export const siteConfig = {
   lifestyle: {
     mode: 'photo-final' as 'photo' | 'photo-final',
     photos: {
-      sill: '/images/ptit-pousse-photoshoot-hero.webp',
-      desk: '/images/ptit-pousse-photoshoot-three-quarter.webp',
-      kitchen: '/images/ptit-pousse-photoshoot-hero.webp',
-      bedside: '/images/ptit-pousse-photoshoot-three-quarter.webp',
-      shelf: '/images/ptit-pousse-photoshoot-three-quarter.webp',
-      room: '/images/ptit-pousse-photoshoot-hero.webp',
+      sill: '/images/ptit-pousse-b3-lifestyle-windowsill.webp',
+      desk: '/images/ptit-pousse-b3-lifestyle-desk.webp',
+      kitchen: '/images/ptit-pousse-b3-lifestyle-kitchen.webp',
+      bedside: '/images/ptit-pousse-b3-lifestyle-bedside.webp',
+      shelf: '/images/ptit-pousse-b3-lifestyle-shelf.webp',
+      room: '/images/ptit-pousse-b3-lifestyle-living-room.webp',
     } as Record<string, string>,
   },
 
