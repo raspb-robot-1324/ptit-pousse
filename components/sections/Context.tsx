@@ -68,10 +68,10 @@ export default function Context() {
       <div className="pin-sticky context-sticky">
         <figure className="context-media">
           <img
-            src="/images/ptit-pousse-photoshoot-three-quarter.webp"
-            alt="P’tit Pousse Core with a living plant — studio three-quarter view"
-            width={1152}
-            height={864}
+            src="/images/ptit-pousse-b3-lifestyle-shelf.webp"
+            alt="P’tit Pousse Core with a living plant on a shelf"
+            width={1536}
+            height={936}
           />
           <div className="context-scrim" />
         </figure>

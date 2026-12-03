@@ -9,48 +9,47 @@ import { useProduct, useLocale } from '@/lib/i18n/LocaleProvider';
 import { siteConfig } from '@/lib/site-config';
 
 /**
- * A small editorial gallery: one wide frame that opens from a window to the
- * full width as it arrives, then three off-axis crops drifting at different
- * depths. Concept photographs, registered as placeholders.
+ * Editorial gallery: wide sill hero, then desk / kitchen / shelf crops.
+ * Uses B3 lifestyle plates from siteConfig.
  */
 const SCENES = {
   en: [
     {
-      src: siteConfig.images.photoshootThreeQuarter,
-      label: 'Three-quarter',
-      alt: 'P’tit Pousse Core with a living plant, three-quarter studio view',
+      src: siteConfig.images.desk,
+      label: 'On a desk',
+      alt: 'P’tit Pousse Core with a living plant on a pale desk',
       speed: 10,
     },
     {
-      src: siteConfig.images.photoshootDetail,
-      label: 'Close crop',
-      alt: 'Close-up of P’tit Pousse rim, soil, and leaves',
+      src: siteConfig.images.kitchen,
+      label: 'Kitchen sill',
+      alt: 'P’tit Pousse Core on a kitchen windowsill',
       speed: -6,
     },
     {
-      src: siteConfig.images.photoshootHero,
-      label: 'Hero still',
-      alt: 'P’tit Pousse Core with a living plant on a warm studio table',
+      src: siteConfig.images.shelf,
+      label: 'Shelf line',
+      alt: 'P’tit Pousse Core on a shelf beside books',
       speed: 14,
     },
   ],
   fr: [
     {
-      src: siteConfig.images.photoshootThreeQuarter,
-      label: 'Trois-quarts',
-      alt: 'P’tit Pousse Core avec une plante vivante, vue trois-quarts studio',
+      src: siteConfig.images.desk,
+      label: 'Sur un bureau',
+      alt: 'P’tit Pousse Core avec une plante vivante sur un bureau pâle',
       speed: 10,
     },
     {
-      src: siteConfig.images.photoshootDetail,
-      label: 'Détail',
-      alt: 'Gros plan du rebord, de la terre et des feuilles P’tit Pousse',
+      src: siteConfig.images.kitchen,
+      label: 'Rebord de cuisine',
+      alt: 'P’tit Pousse Core sur un rebord de cuisine',
       speed: -6,
     },
     {
-      src: siteConfig.images.photoshootHero,
-      label: 'Vue hero',
-      alt: 'P’tit Pousse Core avec une plante vivante sur une table studio chaude',
+      src: siteConfig.images.shelf,
+      label: 'Sur une étagère',
+      alt: 'P’tit Pousse Core sur une étagère près de livres',
       speed: 14,
     },
   ],
@@ -95,15 +94,15 @@ export default function InContext() {
       <div className="wrap">
         <figure className="gallery-hero" data-reveal="fade">
           <Image
-            src={siteConfig.images.photoshootHero}
-            alt="P’tit Pousse Core with a living plant — studio hero still"
-            width={1152}
-            height={864}
+            src={siteConfig.images.sill}
+            alt="P’tit Pousse Core with a living plant on a sunlit windowsill"
+            width={1536}
+            height={936}
             sizes="100vw"
           />
           <figcaption>
-            <div className="t">Assembled B3, with a plant.</div>
-            <div className="m">Fig. 01 — Core, screw base, living foliage</div>
+            <div className="t">Morning, on the sill.</div>
+            <div className="m">Fig. 01 — assembled B3, in a room</div>
           </figcaption>
         </figure>
 
