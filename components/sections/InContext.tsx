@@ -16,41 +16,41 @@ import { siteConfig } from '@/lib/site-config';
 const SCENES = {
   en: [
     {
-      src: siteConfig.images.desk,
-      label: 'On a desk',
-      alt: 'P’tit Pousse modular planters docked on a pale desk in late afternoon light',
+      src: siteConfig.images.photoshootThreeQuarter,
+      label: 'Three-quarter',
+      alt: 'P’tit Pousse Core with a living plant, three-quarter studio view',
       speed: 10,
     },
     {
-      src: siteConfig.images.kitchen,
-      label: 'Kitchen sill',
-      alt: 'P’tit Pousse modular planter on a stone kitchen windowsill',
+      src: siteConfig.images.photoshootDetail,
+      label: 'Close crop',
+      alt: 'Close-up of P’tit Pousse rim, soil, and leaves',
       speed: -6,
     },
     {
-      src: siteConfig.images.shelf,
-      label: 'Shelf line',
-      alt: 'P’tit Pousse modular planters lined on a shelf beside books',
+      src: siteConfig.images.photoshootHero,
+      label: 'Hero still',
+      alt: 'P’tit Pousse Core with a living plant on a warm studio table',
       speed: 14,
     },
   ],
   fr: [
     {
-      src: siteConfig.images.desk,
-      label: 'Sur un bureau',
-      alt: 'Pots modulaires P’tit Pousse accouplés sur un bureau pâle en fin d’après-midi',
+      src: siteConfig.images.photoshootThreeQuarter,
+      label: 'Trois-quarts',
+      alt: 'P’tit Pousse Core avec une plante vivante, vue trois-quarts studio',
       speed: 10,
     },
     {
-      src: siteConfig.images.kitchen,
-      label: 'Rebord de cuisine',
-      alt: 'Pot modulaire P’tit Pousse sur un rebord de cuisine en pierre',
+      src: siteConfig.images.photoshootDetail,
+      label: 'Détail',
+      alt: 'Gros plan du rebord, de la terre et des feuilles P’tit Pousse',
       speed: -6,
     },
     {
-      src: siteConfig.images.shelf,
-      label: 'Sur une étagère',
-      alt: 'Pots modulaires P’tit Pousse empilés sur une étagère près de livres',
+      src: siteConfig.images.photoshootHero,
+      label: 'Vue hero',
+      alt: 'P’tit Pousse Core avec une plante vivante sur une table studio chaude',
       speed: 14,
     },
   ],
@@ -95,15 +95,15 @@ export default function InContext() {
       <div className="wrap">
         <figure className="gallery-hero" data-reveal="fade">
           <Image
-            src={siteConfig.images.sill}
-            alt="P’tit Pousse modular planter with a green plant on a sunlit windowsill"
-            width={1536}
-            height={936}
+            src={siteConfig.images.photoshootHero}
+            alt="P’tit Pousse Core with a living plant — studio hero still"
+            width={1152}
+            height={864}
             sizes="100vw"
           />
           <figcaption>
-            <div className="t">Morning, on the sill.</div>
-            <div className="m">Fig. 01 — a 78 mm footprint, in a room</div>
+            <div className="t">Assembled B3, with a plant.</div>
+            <div className="m">Fig. 01 — Core, screw base, living foliage</div>
           </figcaption>
         </figure>
 

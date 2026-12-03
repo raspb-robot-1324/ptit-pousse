@@ -41,7 +41,7 @@ export const siteConfig = {
    */
   plates: {
     /** Assembled B3 product shots (shop + cart). */
-    core: '/images/ptit-pousse-core-b3-assembled.webp',
+    core: '/images/ptit-pousse-photoshoot-hero.webp',
     screen: '/images/ptit-pousse-screen-b3-assembled.webp',
     coreSection: '/plates/out/ptit-pousse-core-module-section.webp',
     coreLock: '/plates/out/ptit-pousse-core-module-dovetail-lock.webp',
@@ -59,19 +59,35 @@ export const siteConfig = {
   } as const,
 
   /**
-   * REPLACE: concept photography, not documentation. These are art-directed
-   * stand-ins until the real product shoot lands. Their provenance is listed
-   * in lib/placeholders.ts — they must never be read as photos of the final
-   * manufactured object. Filenames describe the scene for crawlers.
+   * Product + lifestyle photography of assembled PP_draft_B3 with a living plant.
+   * Studio plates live under photoshoot*; room scenes under the scene keys.
+   * Transparent cutouts and a download pack live under `downloads`.
    */
   images: {
-    sill: '/images/ptit-pousse-modular-planter-windowsill.webp',
-    desk: '/images/ptit-pousse-modular-planter-desk.webp',
-    kitchen: '/images/ptit-pousse-modular-planter-kitchen-sill.webp',
-    macro: '/images/ptit-pousse-modular-planter-detail-macro.webp',
-    bedside: '/images/ptit-pousse-modular-planter-bedside.webp',
-    room: '/images/ptit-pousse-modular-planter-living-room.webp',
-    shelf: '/images/ptit-pousse-modular-planter-shelf.webp',
+    sill: '/images/ptit-pousse-photoshoot-hero.webp',
+    desk: '/images/ptit-pousse-photoshoot-three-quarter.webp',
+    kitchen: '/images/ptit-pousse-photoshoot-hero.webp',
+    macro: '/images/ptit-pousse-photoshoot-detail.webp',
+    bedside: '/images/ptit-pousse-photoshoot-three-quarter.webp',
+    room: '/images/ptit-pousse-photoshoot-hero.webp',
+    shelf: '/images/ptit-pousse-photoshoot-three-quarter.webp',
+    photoshootHero: '/images/ptit-pousse-photoshoot-hero.webp',
+    photoshootThreeQuarter: '/images/ptit-pousse-photoshoot-three-quarter.webp',
+    photoshootDetail: '/images/ptit-pousse-photoshoot-detail.webp',
+  } as const,
+
+  /** Downloadable stills — PNG cutouts (no BG) + lifestyle scenes. Filled by photoshoot pack. */
+  downloads: {
+    packZip: '/downloads/ptit-pousse-b3-photoshoot.zip',
+    cutoutHero: '/downloads/ptit-pousse-b3-cutout-hero.png',
+    cutoutThreeQuarter: '/downloads/ptit-pousse-b3-cutout-three-quarter.png',
+    cutoutDetail: '/downloads/ptit-pousse-b3-cutout-detail.png',
+    lifestyleSill: '/downloads/ptit-pousse-b3-lifestyle-windowsill.webp',
+    lifestyleDesk: '/downloads/ptit-pousse-b3-lifestyle-desk.webp',
+    lifestyleKitchen: '/downloads/ptit-pousse-b3-lifestyle-kitchen.webp',
+    lifestyleShelf: '/downloads/ptit-pousse-b3-lifestyle-shelf.webp',
+    lifestyleBedside: '/downloads/ptit-pousse-b3-lifestyle-bedside.webp',
+    lifestyleRoom: '/downloads/ptit-pousse-b3-lifestyle-living-room.webp',
   } as const,
 
   /** REPLACE: character art and voice are still undecided. */
@@ -82,16 +98,15 @@ export const siteConfig = {
     states: ['idle', 'curious', 'thirsty', 'happy'] as const,
   },
 
-  /** REPLACE: final lifestyle photography, one per scene id. */
   lifestyle: {
-    mode: 'photo' as 'photo' | 'photo-final',
+    mode: 'photo-final' as 'photo' | 'photo-final',
     photos: {
-      sill: '/images/ptit-pousse-modular-planter-windowsill.webp',
-      desk: '/images/ptit-pousse-modular-planter-desk.webp',
-      kitchen: '/images/ptit-pousse-modular-planter-kitchen-sill.webp',
-      bedside: '/images/ptit-pousse-modular-planter-bedside.webp',
-      shelf: '/images/ptit-pousse-modular-planter-shelf.webp',
-      room: '/images/ptit-pousse-modular-planter-living-room.webp',
+      sill: '/images/ptit-pousse-photoshoot-hero.webp',
+      desk: '/images/ptit-pousse-photoshoot-three-quarter.webp',
+      kitchen: '/images/ptit-pousse-photoshoot-hero.webp',
+      bedside: '/images/ptit-pousse-photoshoot-three-quarter.webp',
+      shelf: '/images/ptit-pousse-photoshoot-three-quarter.webp',
+      room: '/images/ptit-pousse-photoshoot-hero.webp',
     } as Record<string, string>,
   },
 

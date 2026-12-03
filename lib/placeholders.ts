@@ -59,8 +59,8 @@ export const placeholders: PlaceholderEntry[] = [
   {
     id: 'lifestyle-photos',
     kind: 'photography',
-    shows: 'Seven art-directed concept frames in public/images/ptit-pousse-modular-planter-*.webp (35mm film look). These are NOT photographs of the manufactured object.',
-    replaceIn: 'lib/site-config.ts → images / lifestyle.photos + mode: "photo-final"',
+    shows: 'Studio B3 photoshoot wired; room-specific lifestyle plates + transparent cutouts still landing in public/downloads/.',
+    replaceIn: 'lib/site-config.ts → images / lifestyle.photos / downloads',
   },
   {
     id: 'shipping-table',

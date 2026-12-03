@@ -37,6 +37,7 @@ export default function SiteFooter() {
         <div className="footer-col">
           <h4>explore</h4>
           <a href={localePath(locale, '/about/')}>About</a>
+          <a href={localePath(locale, '/press/')}>Press / photos</a>
           <a href={localePath(locale, '/guide/')}>Guides</a>
           {guides.slice(0, 2).map((g) => (
             <a key={g.slug} href={localePath(locale, `/guide/${g.slug}/`)}>

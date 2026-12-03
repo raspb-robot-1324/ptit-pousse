@@ -12,6 +12,11 @@ export const STL_SRC = '/models/PP_draft_B3.stl';
 const SPLIT_Y = -0.108;
 /** Thread engagement when closed — enough to read as one object on screen. */
 const SCREW_OVERLAP = 0.01;
+/** Floor wick holes (XZ) — B3 has two holes; keep rings and ropes in sync. */
+const WICK_HOLES: [number, number][] = [
+  [0.012, 0.01],
+  [-0.014, 0.008],
+];
 
 function usePrintMaterial(color = '#f3efe6') {
   return useMemo(() => {
@@ -211,16 +216,7 @@ export function CottonWicks({
 }) {
   const group = useRef<THREE.Group>(null);
   const ropeRefs = useRef<(THREE.Mesh | null)[]>([]);
-  const ropes = useMemo(
-    () =>
-      [
-        [0.012, 0.01],
-        [-0.014, 0.008],
-        [0.004, -0.016],
-        [-0.006, -0.006],
-      ] as [number, number][],
-    [],
-  );
+  const ropes = WICK_HOLES;
   const mat = useMemo(
     () => new THREE.MeshStandardMaterial({ color: '#e4d2b0', roughness: 1, metalness: 0 }),
     [],
@@ -364,13 +360,8 @@ export function PrototypeMesh({
         gap={() => eased.current * LIFT}
       />
       <group ref={holeRings}>
-        {/* Floor hole rings ride with the pot */}
-        {[
-          [0.012, 0.01],
-          [-0.014, 0.008],
-          [0.004, -0.016],
-          [-0.006, -0.006],
-        ].map(([x, z], i) => (
+        {/* Floor hole rings ride with the pot — one ring per real wick hole */}
+        {WICK_HOLES.map(([x, z], i) => (
           <mesh key={i} position={[x, parts.floorY + 0.0008, z]} rotation={[-Math.PI / 2, 0, 0]} visible={showWicks}>
             <ringGeometry args={[0.003, 0.0046, 16]} />
             <meshStandardMaterial color="#2a2a28" roughness={1} side={THREE.DoubleSide} />
