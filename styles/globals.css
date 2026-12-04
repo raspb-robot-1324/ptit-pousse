@@ -694,8 +694,10 @@ html[data-locale="fr"] .faq-q { font-size: clamp(0.975rem, 1.5vw, 1.2rem); }
   position: absolute; left: 0.85rem; top: 0.85rem; padding: 0.33rem 0.7rem;
   background: var(--light); border-radius: 3.4rem; font-size: 0.6875rem; letter-spacing: 0.02em;
 }
+/* Pinned to the photo, not the frame: the 4:3 still is contained in a 1:0.92
+   frame, so its top edge sits (1 − 0.75/0.92)/2 of the frame height down. */
 .preorder-badge {
-  position: absolute; right: 0.85rem; top: 0.85rem; padding: 0.33rem 0.75rem;
+  position: absolute; right: 0.9rem; top: calc(50% - 0.75 / 0.92 * 50% + 0.9rem); padding: 0.33rem 0.75rem;
   background: var(--ink); color: var(--light); border-radius: 3.4rem;
   font-size: 0.6875rem; letter-spacing: 0.04em; font-variation-settings: 'wght' 560;
 }
