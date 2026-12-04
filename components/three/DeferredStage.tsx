@@ -76,6 +76,9 @@ export default function DeferredStage() {
   }, [ready, onHome, pathname]);
 
   if (!ready) return null;
-  // Fresh WebGL root per route avoids stale scissor draws after ordering flows.
-  return <Stage key={pathname} />;
+  // Keep one WebGL root across EN/FR home (`/` vs `/fr/`) so the STL/canvas
+  // does not reload on language switch. Remount only when leaving/entering
+  // home vs other routes (pickup / waitlist / checkout / etc.).
+  const stageKey = onHome ? 'home' : path;
+  return <Stage key={stageKey} />;
 }
