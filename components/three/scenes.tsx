@@ -17,8 +17,10 @@ import { signals } from '@/lib/signals';
 
 function PlantInMouth() {
   const parts = usePrototypeParts();
+  // Sit soil below the rim lip (mouth.y is already ~12mm under max Y; extra
+  // 6mm keeps the plug fully inside the cavity, never flush with the lip).
   return (
-    <group position={[parts.mouth.x, parts.mouth.y - 0.012, parts.mouth.z]} scale={1}>
+    <group position={[parts.mouth.x, parts.mouth.y - 0.018, parts.mouth.z]} scale={1}>
       <Sprout />
     </group>
   );

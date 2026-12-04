@@ -16,7 +16,7 @@ import { prefersReducedMotion, useMediaQuery } from '@/lib/scroll';
 function PlantInMouth() {
   const parts = usePrototypeParts();
   return (
-    <group position={[parts.mouth.x, parts.mouth.y - 0.012, parts.mouth.z]} scale={0.95}>
+    <group position={[parts.mouth.x, parts.mouth.y - 0.018, parts.mouth.z]} scale={0.95}>
       <Sprout />
     </group>
   );

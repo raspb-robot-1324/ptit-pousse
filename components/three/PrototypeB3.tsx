@@ -175,6 +175,20 @@ function splitAssembled(source: THREE.BufferGeometry) {
     y: upper.boundingBox!.max.y - 0.012,
     z: (upper.boundingBox!.min.z + upper.boundingBox!.max.z) / 2,
   };
+  // Inner mouth opening from rim vertices (NOT outer wall — soil must stay inside).
+  const upPos = upper.attributes.position as THREE.BufferAttribute;
+  const yLip = upper.boundingBox!.max.y;
+  const rimRs: number[] = [];
+  for (let i = 0; i < upPos.count; i++) {
+    if (upPos.getY(i) < yLip - 0.003) continue;
+    const dx = upPos.getX(i) - mouth.x;
+    const dz = upPos.getZ(i) - mouth.z;
+    rimRs.push(Math.sqrt(dx * dx + dz * dz));
+  }
+  rimRs.sort((a, b) => a - b);
+  const mouthInnerRadius = rimRs.length
+    ? rimRs[Math.floor(rimRs.length * 0.05)]
+    : 0.055;
   const floorY = upper.boundingBox!.min.y + 0.028;
   const frontZ = upper.boundingBox!.max.z;
   const screen = {
@@ -187,6 +201,8 @@ function splitAssembled(source: THREE.BufferGeometry) {
     base,
     upper,
     mouth,
+    /** Clear aperture inside the rim lip — use for soil containment. */
+    mouthInnerRadius,
     floorY,
     screen,
     baseHeight: base.boundingBox!.max.y - base.boundingBox!.min.y,

@@ -8,35 +8,39 @@ import { TEX, prepMap } from '@/components/three/studio-textures';
 /**
  * Photoreal plant + soil for the pot mouth.
  *
- * Plant: one opaque camera-facing billboard of the studio cutout (no crossed
- * cards — those double-expose and read as glass). Soil: solid closed cylinder
- * plug + noisy full-disc lid filling the mouth (not a donut ring).
+ * Soil is sized from the measured STL inner mouth radius and inset so it never
+ * clips through walls. Plant is an opaque camera-facing cutout with stems
+ * buried into the soil surface (no float gap).
  */
 
-const SOIL_TOP = 0.006;
 /**
- * Mouth outer radius ≈ 0.075 after STL bake; fill edge-to-edge inside the rim
- * (was 0.049 — left a visible air ring). Slightly under outer so it seats in
- * the opening without clipping the wall.
+ * Measured rim inner ≈ 0.059 after bake; inset 4mm so soil stays inside cavity.
+ * (Previous 0.071 was near the OUTER wall and punched through the pot.)
  */
-const SOIL_RADIUS = 0.071;
-const SOIL_DEPTH = 0.03;
-/** Larger foliage presence — closer to the studio photo crown. */
-const PLANT_H = 0.118;
-const PLANT_W = 0.118;
+export const SOIL_RADIUS = 0.055;
+/** Local Y of the soil surface — PlantInMouth sits at mouth.y - 0.018. */
+export const SOIL_TOP = 0.004;
+const SOIL_DEPTH = 0.026;
+/** Fuller foliage; card pivot at bottom so stems plant into soil. */
+const PLANT_H = 0.122;
+const PLANT_W = 0.122;
+/**
+ * How far the card bottom sinks below the soil surface (metres, local).
+ * Positive = buried into dirt.
+ */
+const PLANT_BURY = 0.014;
 
 function makeSoilGeometry() {
   const plug = new THREE.CylinderGeometry(
     SOIL_RADIUS,
     SOIL_RADIUS * 0.998,
     SOIL_DEPTH,
-    72,
+    64,
     1,
     false,
   );
   plug.translate(0, SOIL_TOP - SOIL_DEPTH / 2, 0);
 
-  // Dense top disc — high segment count + strong crumple displacement.
   const top = new THREE.CircleGeometry(SOIL_RADIUS * 0.999, 96);
   const pos = top.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < pos.count; i++) {
@@ -44,14 +48,14 @@ function makeSoilGeometry() {
     const y = pos.getY(i);
     const r = Math.sqrt(x * x + y * y);
     const n =
-      Math.sin(x * 110 + y * 85) * 0.0022 +
-      Math.sin(x * 210 - y * 160) * 0.0015 +
-      Math.sin(r * 280 + x * 55) * 0.0011 +
-      Math.sin(x * 340 + y * 290) * 0.0007;
-    // Keep height at the rim so soil meets the wall (no dish gap).
-    const mound = Math.pow(1 - Math.min(1, r / SOIL_RADIUS), 1.05) * 0.0045;
-    const rimHold = Math.min(1, r / (SOIL_RADIUS * 0.92));
-    pos.setZ(i, Math.max(0.0003, n * (0.55 + 0.45 * rimHold) + mound));
+      Math.sin(x * 110 + y * 85) * 0.0018 +
+      Math.sin(x * 210 - y * 160) * 0.0012 +
+      Math.sin(r * 280 + x * 55) * 0.0009 +
+      Math.sin(x * 340 + y * 290) * 0.00055;
+    // Soft center mound; keep rim almost flat so it doesn't climb the wall.
+    const mound = Math.pow(1 - Math.min(1, r / SOIL_RADIUS), 1.2) * 0.0032;
+    const edgeTaper = 1 - Math.pow(Math.min(1, r / SOIL_RADIUS), 8) * 0.35;
+    pos.setZ(i, Math.max(0.0002, (n + mound) * edgeTaper));
   }
   pos.needsUpdate = true;
   top.computeVertexNormals();
@@ -65,18 +69,17 @@ function useSoilMaterial() {
     TEX.soilRough,
   ]);
   return useMemo(() => {
-    prepMap(albedo, { repeat: [3.5, 3.5], colorSpace: THREE.SRGBColorSpace, anisotropy: 8 });
-    prepMap(bump, { repeat: [3.5, 3.5], anisotropy: 4 });
-    prepMap(rough, { repeat: [3.5, 3.5], anisotropy: 4 });
+    prepMap(albedo, { repeat: [3.2, 3.2], colorSpace: THREE.SRGBColorSpace, anisotropy: 8 });
+    prepMap(bump, { repeat: [3.2, 3.2], anisotropy: 4 });
+    prepMap(rough, { repeat: [3.2, 3.2], anisotropy: 4 });
     const mat = new THREE.MeshStandardMaterial({
       map: albedo,
       bumpMap: bump,
-      // Strong crumple read under soft studio light
-      bumpScale: 0.0095,
+      bumpScale: 0.0085,
       roughnessMap: rough,
       roughness: 1,
       metalness: 0,
-      color: '#e2d8ce',
+      color: '#e0d6cc',
     });
     return { mat, dispose: () => mat.dispose() };
   }, [albedo, bump, rough]);
@@ -94,14 +97,14 @@ function usePlantMaterial() {
       map,
       transparent: false,
       opacity: 1,
-      alphaTest: 0.7,
+      alphaTest: 0.72,
       depthWrite: true,
       side: THREE.DoubleSide,
-      roughness: 0.75,
+      roughness: 0.68,
       metalness: 0,
       color: '#ffffff',
-      emissive: new THREE.Color('#152010'),
-      emissiveIntensity: 0.06,
+      emissive: new THREE.Color('#142010'),
+      emissiveIntensity: 0.05,
     });
     return { mat, dispose: () => mat.dispose() };
   }, [map]);
@@ -115,21 +118,22 @@ function SoilDebris() {
       s: [number, number, number];
       c: string;
     }[] = [];
-    for (let i = 0; i < 52; i++) {
+    for (let i = 0; i < 48; i++) {
       const a = (i * 2.513) % (Math.PI * 2);
-      const r = 0.012 + ((i * 17) % 18) * 0.003;
-      if (r > SOIL_RADIUS * 0.94) continue;
+      const r = 0.01 + ((i * 17) % 16) * 0.0026;
+      // Keep chips inset from the wall
+      if (r > SOIL_RADIUS * 0.88) continue;
       out.push({
         pos: [
           Math.cos(a) * r,
-          SOIL_TOP + 0.0028 + ((i * 7) % 5) * 0.00035,
+          SOIL_TOP + 0.002 + ((i * 7) % 5) * 0.0003,
           Math.sin(a) * r,
         ],
         rot: [((i * 13) % 10) * 0.25, a, ((i * 9) % 8) * 0.3],
         s: [
-          0.003 + ((i * 3) % 5) * 0.0008,
-          0.0009 + ((i * 5) % 3) * 0.0003,
-          0.0018 + ((i * 7) % 4) * 0.0005,
+          0.0026 + ((i * 3) % 5) * 0.0007,
+          0.0008 + ((i * 5) % 3) * 0.00028,
+          0.0016 + ((i * 7) % 4) * 0.00045,
         ],
         c: i % 3 === 0 ? '#4a3220' : i % 2 === 0 ? '#1c120a' : '#322018',
       });
@@ -158,6 +162,7 @@ export default function Sprout({ scale = 1 }: { scale?: number }) {
   const soilGeo = useMemo(() => makeSoilGeometry(), []);
   const cardGeo = useMemo(() => {
     const geo = new THREE.PlaneGeometry(PLANT_W, PLANT_H, 1, 1);
+    // Pivot at bottom center — stems sit on the soil when Y ≈ SOIL_TOP - bury.
     geo.translate(0, PLANT_H / 2, 0);
     return geo;
   }, []);
@@ -180,7 +185,6 @@ export default function Sprout({ scale = 1 }: { scale?: number }) {
     if (!g || !b) return;
     g.rotation.z = Math.sin(t * 0.45) * 0.01 + Math.sin(t * 0.17) * 0.006;
     g.rotation.x = Math.sin(t * 0.33 + 1.0) * 0.008;
-    // Single opaque card faces the view — no crossed-card glass double-expose.
     b.quaternion.copy(camera.quaternion);
     euler.setFromQuaternion(b.quaternion, 'YXZ');
     euler.z = 0;
@@ -190,22 +194,24 @@ export default function Sprout({ scale = 1 }: { scale?: number }) {
 
   return (
     <group ref={root} scale={scale}>
+      {/* Contained soil plug — radius inset from measured inner mouth */}
       <mesh geometry={soilGeo.plug} material={soilMat.mat} castShadow receiveShadow />
       <mesh
         geometry={soilGeo.top}
         material={soilMat.mat}
         rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, SOIL_TOP + 0.0004, 0]}
+        position={[0, SOIL_TOP + 0.0003, 0]}
         castShadow
         receiveShadow
       />
       <SoilDebris />
 
+      {/* Stems buried into soil — no air gap */}
       <mesh
         ref={billboard}
         geometry={cardGeo}
         material={plant.mat}
-        position={[0, SOIL_TOP + 0.0015, 0]}
+        position={[0, SOIL_TOP - PLANT_BURY, 0]}
         castShadow
       />
     </group>
