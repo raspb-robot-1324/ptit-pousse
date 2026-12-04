@@ -103,9 +103,10 @@ export default function StageCanvas() {
       <Canvas
         frameloop="never"
         style={{ pointerEvents: 'none' }}
-        dpr={mobile ? 1 : [1, 1.75]}
+        // Cap DPR on phones (not 1) so retina stays sharp without max GPU cost.
+        dpr={mobile ? [1, 1.5] : [1, 1.75]}
         gl={{
-          antialias: !mobile,
+          antialias: true,
           alpha: true,
           powerPreference: mobile ? 'low-power' : 'high-performance',
           stencil: false,

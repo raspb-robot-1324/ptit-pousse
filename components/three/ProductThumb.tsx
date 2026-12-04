@@ -15,7 +15,7 @@ import { prefersReducedMotion, useMediaQuery } from '@/lib/scroll';
 function PlantInMouth() {
   const parts = usePrototypeParts();
   return (
-    <group position={[parts.mouth.x, parts.mouth.y + 0.002, parts.mouth.z]} scale={0.9}>
+    <group position={[parts.mouth.x, parts.mouth.y - 0.012, parts.mouth.z]} scale={0.88}>
       <Sprout />
     </group>
   );
@@ -25,10 +25,9 @@ function FrameCamera({ screen }: { screen: boolean }) {
   const { camera } = useThree();
   useLayoutEffect(() => {
     const env = prototypeEnvelope();
-    // Pulled back so the whole pot + ground read in the thumb.
-    // Cart thumbs stay more zoomed out than page stages.
-    camera.position.set(screen ? 0.28 : 0.32, env.cy + 0.1, screen ? 0.46 : 0.44);
-    camera.lookAt(0, env.cy * 0.8, 0);
+    // Pull back + look slightly low so foliage doesn't clip the top of cart tiles.
+    camera.position.set(screen ? 0.34 : 0.38, env.cy + 0.06, screen ? 0.56 : 0.54);
+    camera.lookAt(0, env.cy * 0.55, 0);
     camera.updateProjectionMatrix();
   }, [camera, screen]);
   return null;
@@ -85,9 +84,9 @@ export default function ProductThumb({
       <Canvas
         // Pause offscreen; on-screen loop stays light (sway already respects reduced motion).
         frameloop={onScreen ? 'always' : 'never'}
-        dpr={mobile ? 1 : [1, 1.25]}
-        gl={{ antialias: !mobile, alpha: false, powerPreference: mobile ? 'low-power' : 'high-performance' }}
-        camera={{ fov: 28, near: 0.01, far: 4 }}
+        dpr={mobile ? [1, 1.5] : [1, 1.5]}
+        gl={{ antialias: true, alpha: false, powerPreference: mobile ? 'low-power' : 'high-performance' }}
+        camera={{ fov: 32, near: 0.01, far: 4 }}
         style={{ width: '100%', height: '100%', display: 'block' }}
       >
         <ThumbScene screen={screen} lite={mobile || reduced} />

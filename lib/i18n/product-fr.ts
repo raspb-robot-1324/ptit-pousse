@@ -4,7 +4,7 @@ import type { ProductCatalog } from '@/lib/product-data';
 export const productFr: ProductCatalog = {
   name: "P'tit Pousse",
   subtitle: 'Pot modulaire · pods horizontaux',
-  sku: 'PP-A/B',
+  sku: 'CORE/SCREEN',
 
   hero: {
     eyebrow: 'P’tit Pousse · Montréal, Québec',
@@ -207,8 +207,8 @@ export const productFr: ProductCatalog = {
   variants: [
     {
       id: 'A',
-      sku: 'PP-A',
-      name: 'Modèle A — Core',
+      sku: 'CORE',
+      name: 'Core',
       blurb: 'Un pod. Terre en haut, eau à visser en bas, mèche en coton, connecteurs latéraux.',
       priceCents: 2000,
       includes: ['1 × module Core', 'Réservoir d’eau à visser', 'Mèche en coton'],
@@ -217,8 +217,8 @@ export const productFr: ProductCatalog = {
     },
     {
       id: 'B',
-      sku: 'PP-B',
-      name: 'Modèle B — Screen',
+      sku: 'SCREEN',
+      name: 'Screen',
       blurb: 'Un pot avec une baie pour l’écran. C’est là que vit le compagnon. Inscrivez-vous à la liste d’attente pour le lancement.',
       priceCents: 3500,
       includes: ['1 × module Screen', 'Fenêtre d’affichage ronde 32 mm', 'Rechargeable USB-C'],

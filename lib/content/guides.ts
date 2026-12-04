@@ -203,7 +203,7 @@ export const guides: Guide[] = [
       },
       {
         q: 'Can I use only the pot?',
-        a: 'Yes. Model A — Core is a complete planter. Screen is optional.',
+        a: 'Yes. Core is a complete planter. Screen is optional.',
       },
     ],
     cta: { label: 'Meet the modules', href: '/#shop' },

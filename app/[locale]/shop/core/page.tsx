@@ -22,8 +22,8 @@ export function generateMetadata({
   return buildPageMetadata({
     title:
       locale === 'fr'
-        ? 'Modèle A — Core, pot modulaire'
-        : 'Model A — Core modular planter',
+        ? 'Core — pot modulaire'
+        : 'Core — modular planter',
     description:
       locale === 'fr'
         ? 'P’tit Pousse Core : un pot modulaire éco-responsable avec réservoir vissé, mèche en coton et connecteurs latéraux. Fait à Montréal à partir de 20 $ CAD.'
@@ -48,7 +48,7 @@ export default function CoreProductPage({ params }: { params: { locale: string }
       <PageJsonLd data={productLd('A')} />
       <article className="content-page">
         <ContentHeader
-          eyebrow="Shop · Model A · Core"
+          eyebrow="Shop · Core"
           title="Core — the pot that started it."
           lede={variant.blurb}
           crumbs={[
@@ -125,7 +125,7 @@ export default function CoreProductPage({ params }: { params: { locale: string }
           <h2>Related</h2>
           <ul className="content-related">
             <li>
-              <Link href={localePath(locale, "/shop/screen/")}>Model B — Screen</Link>
+              <Link href={localePath(locale, "/shop/screen/")}>Screen</Link>
             </li>
             <li>
               <Link href={localePath(locale, "/guide/desk-plants-small-spaces/")}>Desk plants for small spaces</Link>

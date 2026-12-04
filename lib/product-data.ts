@@ -126,7 +126,7 @@ export interface ProductCatalog {
 export const product: ProductCatalog = {
   name: "P'tit Pousse",
   subtitle: 'Modular planter · horizontal pods',
-  sku: 'PP-A/B',
+  sku: 'CORE/SCREEN',
 
   hero: {
     eyebrow: 'P’tit Pousse · Montréal, Québec',
@@ -330,8 +330,8 @@ export const product: ProductCatalog = {
   variants: [
     {
       id: 'A',
-      sku: 'PP-A',
-      name: 'Model A — Core',
+      sku: 'CORE',
+      name: 'Core',
       blurb: 'One pod. Soil above, screw-on water below, cotton wick, side connectors.',
       priceCents: 2000,
       includes: ['1 × Core module', 'Screw-on water reservoir', 'Cotton wick'],
@@ -340,8 +340,8 @@ export const product: ProductCatalog = {
     },
     {
       id: 'B',
-      sku: 'PP-B',
-      name: 'Model B — Screen',
+      sku: 'SCREEN',
+      name: 'Screen',
       blurb: 'A pot with a bay for the display. This is where the companion lives. Join the waitlist for launch.',
       priceCents: 3500,
       includes: ['1 × Screen module', '32 mm round display window', 'USB-C rechargeable'],

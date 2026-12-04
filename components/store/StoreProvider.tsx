@@ -55,7 +55,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         if (Array.isArray(parsed.lines)) {
           setLines(
             parsed.lines.filter(
-              (l) => (l.variantId === 'A' || l.variantId === 'B') && (l.sku === 'PP-A' || l.sku === 'PP-B'),
+              (l) =>
+                (l.variantId === 'A' || l.variantId === 'B') &&
+                (l.sku === 'CORE' || l.sku === 'SCREEN' || l.sku === 'PP-A' || l.sku === 'PP-B'),
             ),
           );
         }

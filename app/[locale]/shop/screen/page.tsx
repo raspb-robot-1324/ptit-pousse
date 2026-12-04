@@ -22,8 +22,8 @@ export function generateMetadata({
   return buildPageMetadata({
     title:
       locale === 'fr'
-        ? 'Modèle B — Screen, pot compagnon'
-        : 'Model B — Screen companion planter',
+        ? 'Screen — pot compagnon'
+        : 'Screen — companion planter',
     description:
       locale === 'fr'
         ? 'P’tit Pousse Screen : un pot modulaire éco-responsable avec un visage compagnon de 32 mm et alimentation USB-C. Liste d’attente depuis Montréal.'
@@ -48,7 +48,7 @@ export default function ScreenProductPage({ params }: { params: { locale: string
       <PageJsonLd data={productLd('B')} />
       <article className="content-page">
         <ContentHeader
-          eyebrow="Shop · Model B · Screen · Waitlist"
+          eyebrow="Shop · Screen · Waitlist"
           title="Screen — where the companion lives."
           lede={variant.blurb}
           crumbs={[
@@ -116,10 +116,6 @@ export default function ScreenProductPage({ params }: { params: { locale: string
                 </tr>
               ))}
               <tr>
-                <th scope="row">SKU</th>
-                <td>{variant.sku}</td>
-              </tr>
-              <tr>
                 <th scope="row">Joint</th>
                 <td>Same horizontal connectors as Core · side by side only</td>
               </tr>
@@ -129,7 +125,7 @@ export default function ScreenProductPage({ params }: { params: { locale: string
           <h2>Related</h2>
           <ul className="content-related">
             <li>
-              <Link href={localePath(locale, "/shop/core/")}>Model A — Core</Link>
+              <Link href={localePath(locale, "/shop/core/")}>Core</Link>
             </li>
             <li>
               <Link href={localePath(locale, "/guide/watering-without-an-app/")}>How watering works</Link>
