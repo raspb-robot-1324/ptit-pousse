@@ -1,164 +1,191 @@
 'use client';
 
-import { useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { Suspense, useLayoutEffect, useMemo } from 'react';
+import { useFrame, useLoader } from '@react-three/fiber';
 import * as THREE from 'three';
+import { TEX, prepMap } from '@/components/three/studio-textures';
+import { pothosGeometry, soilGeometry, type SoilProfile } from '@/components/three/pothos';
+import { signals } from '@/lib/signals';
 
 /**
- * Small pothos for the pot mouth — few leaves, soil volume that fills the rim.
+ * Potted pothos for the B3 mouth: 3D leaf shells + petioles planted in a
+ * soil surface that follows the pot's measured inner wall.
+ *
+ * Group origin = soil surface on the pot axis (see `PlantInMouth`).
  */
 
-interface LeafSpec {
-  angle: number;
-  length: number;
-  lift: number;
-  tilt: number;
-  roll: number;
-  color: string;
-  phase: number;
-  reach: number;
+/** Shared across every plant so all of them breathe in the same breeze. */
+const wind = { uTime: { value: 0 }, uWind: { value: 0 } };
+
+/**
+ * Leaf tissue: gentle wind displacement (a continuous field over plant space,
+ * so petioles and blades stay joined) and light transmitted through the blade
+ * when it is lit from behind — the yellow-green glow real leaves get.
+ */
+function foliage(mat: THREE.Material, key: string, trans: number, transColor: string) {
+  const tint = new THREE.Color(transColor);
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = wind.uTime;
+    shader.uniforms.uWind = wind.uWind;
+    shader.uniforms.uTrans = { value: trans };
+    shader.uniforms.uTransColor = { value: tint };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float uTime;\nuniform float uWind;')
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        float hh = max(position.y, 0.0);
+        transformed += uWind * hh * hh * vec3(
+          sin(uTime * 1.55 + position.x * 41.0 + position.z * 27.0),
+          0.35 * sin(uTime * 2.2 + position.z * 53.0),
+          cos(uTime * 1.2 + position.x * 33.0 - position.z * 19.0));`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uTrans;\nuniform vec3 uTransColor;')
+      .replace(
+        '#include <lights_fragment_end>',
+        `#include <lights_fragment_end>
+        #if NUM_DIR_LIGHTS > 0
+        for (int i = 0; i < NUM_DIR_LIGHTS; i++) {
+          float back = saturate(dot(-normal, directionalLights[i].direction));
+          reflectedLight.directDiffuse += directionalLights[i].color * uTransColor * diffuseColor.rgb * back * uTrans;
+        }
+        #endif`,
+      );
+  };
+  mat.customProgramCacheKey = () => `pothos-${key}`;
 }
 
-/** Three leaves — enough to read as a plant, not a bush. */
-const LEAVES: LeafSpec[] = [
-  { angle: 0.35, length: 1.05, lift: 0.042, tilt: 0.95, roll: 0.12, color: '#3f8a4a', phase: 0, reach: 0.028 },
-  { angle: 2.55, length: 0.92, lift: 0.048, tilt: 0.85, roll: -0.18, color: '#5aa85c', phase: 1.4, reach: 0.024 },
-  { angle: 4.55, length: 0.88, lift: 0.036, tilt: 1.05, roll: 0.1, color: '#4a964f', phase: 2.8, reach: 0.026 },
-];
+function usePlantMaterials() {
+  const [albedo, normal, rough, back] = useLoader(THREE.TextureLoader, [
+    TEX.leafAlbedo,
+    TEX.leafNormal,
+    TEX.leafRough,
+    TEX.leafBack,
+  ]);
+  return useMemo(() => {
+    prepMap(albedo, { wrap: THREE.ClampToEdgeWrapping, colorSpace: THREE.SRGBColorSpace, anisotropy: 8 });
+    prepMap(normal, { wrap: THREE.ClampToEdgeWrapping, anisotropy: 8 });
+    prepMap(rough, { wrap: THREE.ClampToEdgeWrapping, anisotropy: 4 });
+    // Underside map is a single cell; repeat ×2 so the 2-cell atlas UV hits it.
+    prepMap(back, { repeat: [2, 1], colorSpace: THREE.SRGBColorSpace, anisotropy: 4 });
 
-/** Top of the soil plug (local Y). Stems grow out of this. */
-const SOIL_TOP = 0.006;
-/** How deep the soil plug sits into the pot. */
-const SOIL_DEPTH = 0.028;
-const SOIL_RADIUS = 0.036;
+    // Waxy cuticle over a satin blade: soft clearcoat, roughness from the scan.
+    const top = new THREE.MeshPhysicalMaterial({
+      map: albedo,
+      normalMap: normal,
+      normalScale: new THREE.Vector2(0.9, 0.9),
+      roughnessMap: rough,
+      roughness: 1,
+      metalness: 0,
+      clearcoat: 0.22,
+      clearcoatRoughness: 0.5,
+      specularIntensity: 0.5,
+      envMapIntensity: 0.85,
+      vertexColors: true,
+    });
+    foliage(top, 'top', 0.5, '#b4d266');
 
-function makeLeafGeometry(): THREE.BufferGeometry {
-  const shape = new THREE.Shape();
-  // Cordate pothos leaf — tip +Y, basal notch.
-  shape.moveTo(0, 0.048);
-  shape.bezierCurveTo(0.018, 0.038, 0.03, 0.02, 0.028, 0.004);
-  shape.bezierCurveTo(0.026, -0.01, 0.012, -0.014, 0.004, -0.004);
-  shape.lineTo(0, 0.004);
-  shape.lineTo(-0.004, -0.004);
-  shape.bezierCurveTo(-0.012, -0.014, -0.026, -0.01, -0.028, 0.004);
-  shape.bezierCurveTo(-0.03, 0.02, -0.018, 0.038, 0, 0.048);
+    const under = new THREE.MeshStandardMaterial({
+      map: back,
+      normalMap: normal,
+      // Veins are sunk into the upper face, so they stand proud underneath.
+      normalScale: new THREE.Vector2(-0.6, -0.6),
+      roughness: 0.78,
+      metalness: 0,
+      envMapIntensity: 0.7,
+      vertexColors: true,
+    });
+    foliage(under, 'under', 0.7, '#c2dc78');
 
-  const geo = new THREE.ShapeGeometry(shape, 24);
-  const pos = geo.getAttribute('position') as THREE.BufferAttribute;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    const y = pos.getY(i);
-    const t = Math.max(0, Math.min(1, (y + 0.014) / 0.062));
-    const cup = Math.sin(t * Math.PI) * (1 - Math.min(1, Math.abs(x) / 0.03));
-    pos.setZ(i, cup * 0.0055);
-  }
-  pos.needsUpdate = true;
-  geo.computeVertexNormals();
-  return geo;
+    const stem = new THREE.MeshPhysicalMaterial({
+      color: '#ffffff',
+      roughness: 0.46,
+      metalness: 0,
+      clearcoat: 0.22,
+      clearcoatRoughness: 0.45,
+      envMapIntensity: 0.8,
+      vertexColors: true,
+    });
+    foliage(stem, 'stem', 0.35, '#c8e08a');
+
+    return {
+      top,
+      under,
+      stem,
+      dispose: () => {
+        top.dispose();
+        under.dispose();
+        stem.dispose();
+      },
+    };
+  }, [albedo, normal, rough, back]);
 }
 
-function soilMaterial() {
-  return new THREE.MeshStandardMaterial({
-    color: '#2c241c',
-    roughness: 0.95,
-    metalness: 0,
-  });
+function useSoilMaterial() {
+  const [albedo, normal, rough] = useLoader(THREE.TextureLoader, [
+    TEX.soilAlbedo,
+    TEX.soilNormal,
+    TEX.soilRough,
+  ]);
+  return useMemo(() => {
+    prepMap(albedo, { colorSpace: THREE.SRGBColorSpace, anisotropy: 8 });
+    prepMap(normal, { anisotropy: 8 });
+    prepMap(rough, { anisotropy: 4 });
+    return new THREE.MeshStandardMaterial({
+      map: albedo,
+      normalMap: normal,
+      normalScale: new THREE.Vector2(1.1, 1.1),
+      roughnessMap: rough,
+      roughness: 1,
+      metalness: 0,
+      envMapIntensity: 0.55,
+      vertexColors: true,
+    });
+  }, [albedo, normal, rough]);
 }
 
-export default function Sprout({ scale = 1 }: { scale?: number }) {
-  const root = useRef<THREE.Group>(null);
-  const leafRefs = useRef<(THREE.Mesh | null)[]>([]);
-  const leafGeo = useMemo(() => makeLeafGeometry(), []);
-  const soilMat = useMemo(() => soilMaterial(), []);
-  const soilTopMat = useMemo(
-    () =>
-      new THREE.MeshStandardMaterial({
-        color: '#1f1914',
-        roughness: 1,
-        metalness: 0,
-      }),
-    [],
-  );
+const soilCache = new WeakMap<SoilProfile, THREE.BufferGeometry>();
 
-  const stems = useMemo(
-    () =>
-      LEAVES.map((leaf) => {
-        const dir = new THREE.Vector3(Math.cos(leaf.angle), 0, Math.sin(leaf.angle));
-        const tip = dir
-          .clone()
-          .multiplyScalar(leaf.reach * Math.max(0.85, leaf.length * 0.9))
-          .setY(SOIL_TOP + leaf.lift);
-        const mid = dir
-          .clone()
-          .multiplyScalar(leaf.reach * 0.38)
-          .setY(SOIL_TOP + leaf.lift * 0.5 + 0.004);
-        const base = dir.clone().multiplyScalar(0.003).setY(SOIL_TOP - 0.002);
-        const curve = new THREE.CatmullRomCurve3([base, mid, tip]);
-        return {
-          geo: new THREE.TubeGeometry(curve, 16, 0.0011, 6, false),
-          tip,
-        };
-      }),
-    [],
-  );
-
-  useFrame(({ clock }) => {
-    const t = clock.getElapsedTime();
-    const g = root.current;
-    if (!g) return;
-    g.rotation.z = Math.sin(t * 0.5) * 0.014 + Math.sin(t * 0.21) * 0.008;
-    g.rotation.x = Math.sin(t * 0.38 + 1.1) * 0.01;
-    for (let i = 0; i < leafRefs.current.length; i++) {
-      const mesh = leafRefs.current[i];
-      if (!mesh) continue;
-      mesh.rotation.z = LEAVES[i].roll + Math.sin(t * 0.6 + LEAVES[i].phase) * 0.045;
+function Soil({ profile }: { profile: SoilProfile }) {
+  const mat = useSoilMaterial();
+  const surface = useMemo(() => {
+    let g = soilCache.get(profile);
+    if (!g) {
+      g = soilGeometry(profile);
+      soilCache.set(profile, g);
     }
-  });
+    return g;
+  }, [profile]);
+  useLayoutEffect(() => () => mat.dispose(), [mat]);
+  return <mesh geometry={surface} material={mat} receiveShadow />;
+}
 
-  const soilCenterY = SOIL_TOP - SOIL_DEPTH / 2;
-
+function Pothos() {
+  const mats = usePlantMaterials();
+  const geo = useMemo(() => pothosGeometry(), []);
+  useLayoutEffect(() => () => mats.dispose(), [mats]);
   return (
-    <group ref={root} scale={scale}>
-      {/* Soil plug that fills the mouth — cylinder + slightly mounded top */}
-      <mesh position={[0, soilCenterY, 0]} material={soilMat}>
-        <cylinderGeometry args={[SOIL_RADIUS * 0.98, SOIL_RADIUS, SOIL_DEPTH, 32]} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, SOIL_TOP, 0]} material={soilTopMat}>
-        <circleGeometry args={[SOIL_RADIUS * 0.97, 40]} />
-      </mesh>
-      {/* Soft mound so the surface doesn't read as a floating disc */}
-      <mesh position={[0, SOIL_TOP + 0.0015, 0]} material={soilMat} scale={[1, 0.22, 1]}>
-        <sphereGeometry args={[SOIL_RADIUS * 0.72, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
-      </mesh>
+    <group>
+      <mesh geometry={geo.stems} material={mats.stem} castShadow receiveShadow />
+      <mesh geometry={geo.leaves} material={[mats.top, mats.under]} castShadow receiveShadow />
+    </group>
+  );
+}
 
-      {LEAVES.map((leaf, i) => {
-        const stem = stems[i];
-        const pitch = leaf.tilt * 0.5;
-        return (
-          <group key={i}>
-            <mesh geometry={stem.geo}>
-              <meshStandardMaterial color="#3a6d40" roughness={0.7} />
-            </mesh>
-            <mesh
-              ref={(node) => {
-                leafRefs.current[i] = node;
-              }}
-              geometry={leafGeo}
-              position={stem.tip.toArray()}
-              rotation={[pitch, -leaf.angle + Math.PI / 2, leaf.tilt * 0.3]}
-              scale={[leaf.length, leaf.length, leaf.length]}
-              castShadow
-            >
-              <meshStandardMaterial
-                color={leaf.color}
-                roughness={0.38}
-                metalness={0.04}
-                side={THREE.DoubleSide}
-              />
-            </mesh>
-          </group>
-        );
-      })}
+export default function Sprout({ profile }: { profile: SoilProfile }) {
+  useFrame(({ clock }) => {
+    wind.uTime.value = clock.getElapsedTime();
+    wind.uWind.value = signals.reduced ? 0 : 0.17;
+  });
+  return (
+    <group>
+      <Suspense fallback={null}>
+        <Soil profile={profile} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Pothos />
+      </Suspense>
     </group>
   );
 }

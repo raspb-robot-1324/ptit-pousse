@@ -45,7 +45,8 @@ function ViewRoot({ entry }: { entry: ViewEntry }) {
   useFrame(() => {
     if (envTexture && scene.environment !== envTexture) {
       scene.environment = envTexture;
-      scene.environmentIntensity = 0.55;
+      // Soft studio wrap — enough IBL for leaf satin / cream AO, not chrome.
+      scene.environmentIntensity = 0.48;
     }
   });
 
@@ -83,10 +84,13 @@ export default function StageCanvas() {
     state.gl.autoClear = false;
     state.gl.setClearColor(0x000000, 0);
     state.gl.toneMapping = THREE.ACESFilmicToneMapping;
-    state.gl.toneMappingExposure = 1.05;
+    // Slightly lifted exposure so cream PLA matches the bright studio plate.
+    state.gl.toneMappingExposure = 1.18;
+    state.gl.outputColorSpace = THREE.SRGBColorSpace;
 
     const pmrem = new THREE.PMREMGenerator(state.gl);
-    envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    // Blurred room env ≈ large softboxes — matches even, low-contrast photo light.
+    envTexture = pmrem.fromScene(new RoomEnvironment(), 0.08).texture;
     pmrem.dispose();
 
     // Runs after Lenis in the same GSAP tick, so the page and the object
@@ -102,6 +106,8 @@ export default function StageCanvas() {
     <div className="stage-canvas" aria-hidden="true">
       <Canvas
         frameloop="never"
+        // Soft PCF for the key light only (leaf shadows on soil / rim).
+        shadows="soft"
         style={{ pointerEvents: 'none' }}
         // Cap DPR on phones (not 1) so retina stays sharp without max GPU cost.
         dpr={mobile ? [1, 1.5] : [1, 1.75]}

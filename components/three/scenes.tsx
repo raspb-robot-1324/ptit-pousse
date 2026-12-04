@@ -4,25 +4,14 @@ import { Suspense, useMemo, useRef, type ReactNode } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { ModuleKey } from '@/components/three/pot-geometry';
-import Sprout from '@/components/three/Sprout';
 import { FitRig, smooth, v3, type Shot } from '@/components/three/Product';
 import {
   PrototypeMesh,
   PrototypeSway,
   WarmRoomLights,
   prototypeEnvelope,
-  usePrototypeParts,
 } from '@/components/three/PrototypeB3';
 import { signals } from '@/lib/signals';
-
-function PlantInMouth() {
-  const parts = usePrototypeParts();
-  return (
-    <group position={[parts.mouth.x, parts.mouth.y - 0.012, parts.mouth.z]} scale={0.95}>
-      <Sprout />
-    </group>
-  );
-}
 
 function PrototypeStage({
   dark = false,
@@ -59,12 +48,12 @@ function PrototypeStage({
         <PrototypeSway base={swayBase} extra={extraYaw}>
           <PrototypeMesh
             explode={explode}
+            plant={plant}
             screen={screen}
             screenScale={screenScale}
             showWicks={showWicks}
             water={water}
           />
-          {plant ? <PlantInMouth /> : null}
         </PrototypeSway>
       </Suspense>
     </>
@@ -74,7 +63,7 @@ function PrototypeStage({
 /* ==================================================================== hero */
 
 export function HeroScene() {
-  const env = useMemo(() => prototypeEnvelope(), []);
+  const env = useMemo(() => prototypeEnvelope({ plant: true }), []);
   const from = useMemo(() => v3(0.42, 0.32, 0.78).normalize(), []);
   const to = useMemo(() => v3(0.28, 0.4, 0.7).normalize(), []);
 
@@ -136,8 +125,8 @@ export function CarouselScene({
   fill?: number;
   spacing?: number;
 }) {
-  const envClosed = useMemo(() => prototypeEnvelope(), []);
-  const envOpen = useMemo(() => prototypeEnvelope({ open: true }), []);
+  const envClosed = useMemo(() => prototypeEnvelope({ plant: true }), []);
+  const envOpen = useMemo(() => prototypeEnvelope({ open: true, plant: true }), []);
   const dirs = useMemo(() => slots.map((s) => v3(...s.dir).normalize()), [slots]);
   const refs = useRef<(THREE.Group | null)[]>([]);
   const at = useRef(source().index);
@@ -185,6 +174,7 @@ export function CarouselScene({
           <group key={`${slot.model}-${k}`} ref={(node) => { refs.current[k] = node; }}>
             <PrototypeSway base={0.34}>
               <PrototypeMesh
+                plant={slot.plant || slot.model === 'screen' || slot.model === 'core'}
                 screen={slot.screen ?? slot.model === 'screen'}
                 screenScale={1.12}
                 showWicks={slot.showWicks ?? slot.model === 'core'}
@@ -205,7 +195,6 @@ export function CarouselScene({
                   return slot.explode * smooth(0.08, 0.55, s.t);
                 }}
               />
-              {slot.plant || slot.model === 'screen' || slot.model === 'core' ? <PlantInMouth /> : null}
             </PrototypeSway>
           </group>
         ))}
@@ -222,7 +211,7 @@ export function CarouselScene({
  * (no fake glowing overlays — those bars are in the STL).
  */
 export function ArchScene() {
-  const env = useMemo(() => prototypeEnvelope({ open: true }), []);
+  const env = useMemo(() => prototypeEnvelope({ open: true, plant: true }), []);
   // True side look: from +X the ±Z bars read left/right on the pot.
   const d1 = useMemo(() => v3(1.0, 0.22, 0.12).normalize(), []);
   const d2 = useMemo(() => v3(0.92, 0.28, -0.18).normalize(), []);
@@ -265,8 +254,8 @@ export function ArchScene() {
  * One Core: scroll from screwed → unscrewed → refill (water rises).
  */
 export function FeatureScene() {
-  const envClosed = useMemo(() => prototypeEnvelope(), []);
-  const envOpen = useMemo(() => prototypeEnvelope({ open: true }), []);
+  const envClosed = useMemo(() => prototypeEnvelope({ plant: true }), []);
+  const envOpen = useMemo(() => prototypeEnvelope({ open: true, plant: true }), []);
   const dClosed = useMemo(() => v3(0.42, 0.38, 0.78).normalize(), []);
   const dOpen = useMemo(() => v3(0.62, 0.42, 0.55).normalize(), []);
 
@@ -303,7 +292,7 @@ export function FeatureScene() {
 /* ================================================================== screen */
 
 export function CompanionScene() {
-  const env = useMemo(() => prototypeEnvelope(), []);
+  const env = useMemo(() => prototypeEnvelope({ plant: true }), []);
   const d = useMemo(() => v3(0.08, 0.18, 0.9).normalize(), []);
   const shot = (o: Shot) => {
     o.dir.copy(d);

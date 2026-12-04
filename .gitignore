@@ -28,3 +28,6 @@ opening_now.png
 verify_full.png
 ptit-pousse-logo-*.png
 tmp/
+
+# Python bytecode from scripts/
+__pycache__/

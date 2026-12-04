@@ -2,29 +2,19 @@
 
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
-import Sprout from '@/components/three/Sprout';
+import * as THREE from 'three';
 import {
   PrototypeMesh,
   PrototypeSway,
   WarmRoomLights,
   prototypeEnvelope,
-  usePrototypeParts,
 } from '@/components/three/PrototypeB3';
 import { prefersReducedMotion, useMediaQuery } from '@/lib/scroll';
-
-function PlantInMouth() {
-  const parts = usePrototypeParts();
-  return (
-    <group position={[parts.mouth.x, parts.mouth.y - 0.012, parts.mouth.z]} scale={0.88}>
-      <Sprout />
-    </group>
-  );
-}
 
 function FrameCamera({ screen }: { screen: boolean }) {
   const { camera } = useThree();
   useLayoutEffect(() => {
-    const env = prototypeEnvelope();
+    const env = prototypeEnvelope({ plant: true });
     // Pull back + look slightly low so foliage doesn't clip the top of cart tiles.
     camera.position.set(screen ? 0.34 : 0.38, env.cy + 0.06, screen ? 0.56 : 0.54);
     camera.lookAt(0, env.cy * 0.55, 0);
@@ -42,8 +32,7 @@ function ThumbScene({ screen, lite }: { screen: boolean; lite: boolean }) {
       <FrameCamera screen={screen} />
       <Suspense fallback={null}>
         <PrototypeSway base={still || lite ? 0.12 : screen ? 0.25 : 0.55}>
-          <PrototypeMesh screen={screen} screenScale={1.1} explode={0} />
-          <PlantInMouth />
+          <PrototypeMesh plant screen={screen} screenScale={1.1} explode={0} />
         </PrototypeSway>
       </Suspense>
     </>
@@ -88,6 +77,10 @@ export default function ProductThumb({
         gl={{ antialias: true, alpha: false, powerPreference: mobile ? 'low-power' : 'high-performance' }}
         camera={{ fov: 32, near: 0.01, far: 4 }}
         style={{ width: '100%', height: '100%', display: 'block' }}
+        onCreated={({ gl }) => {
+          gl.toneMapping = THREE.ACESFilmicToneMapping;
+          gl.toneMappingExposure = 1.15;
+        }}
       >
         <ThumbScene screen={screen} lite={mobile || reduced} />
       </Canvas>

@@ -5,11 +5,17 @@ import { useFrame, useLoader } from '@react-three/fiber';
 import * as THREE from 'three';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { signals } from '@/lib/signals';
+import { TEX, prepMap } from '@/components/three/studio-textures';
+import Sprout from '@/components/three/Sprout';
+import StudioShadow, { GROUND_CASTER } from '@/components/three/StudioShadow';
+import { measureSoilProfile } from '@/components/three/pothos';
 
 export const STL_SRC = '/models/PP_draft_B3.stl';
 
 /** Mid-gap in metres after Z-up → Y-up bake (base below, pot above). */
 const SPLIT_Y = -0.108;
+/** Soil surface below the rim lip — the studio photo shows ≈1.5 cm of wall. */
+const SOIL_BELOW_RIM = 0.0145;
 /** Thread engagement when closed — enough to read as one object on screen. */
 const SCREW_OVERLAP = 0.01;
 /** Floor wick holes (XZ) — left–right on shared front Z so both ropes read. */
@@ -18,41 +24,95 @@ const WICK_HOLES: [number, number][] = [
   [0.016, 0.0],
 ];
 
-function usePrintMaterial(color = '#f3efe6') {
+/**
+ * Studio photo cream — sampled RGB ≈ (234,224,215) from the product shot.
+ * Floor matches the soft beige infinity paper behind the pot.
+ */
+export const PRINT_BODY = '#eadfd6';
+export const PRINT_BASE = '#e4d8ce';
+export const STUDIO_FLOOR = '#f0ebe4';
+
+/**
+ * Matte FDM PLA — photo-derived albedo / bump / roughness so layer lines and
+ * eggshell tone match `ptit-pousse-photo-model.webp` under soft studio light.
+ */
+function usePrintMaterial(color = PRINT_BODY) {
+  const [albedo, bump, rough] = useLoader(THREE.TextureLoader, [
+    TEX.fdmAlbedo,
+    TEX.fdmBump,
+    TEX.fdmRough,
+  ]);
   return useMemo(() => {
-    let bump: THREE.CanvasTexture | null = null;
-    if (typeof document !== 'undefined') {
-      const canvas = document.createElement('canvas');
-      canvas.width = 8;
-      canvas.height = 512;
-      const ctx = canvas.getContext('2d');
-      if (ctx) {
-        ctx.fillStyle = '#efece4';
-        ctx.fillRect(0, 0, 8, 512);
-        for (let y = 0; y < 512; y += 3) {
-          ctx.fillStyle = y % 9 === 0 ? '#d5d0c4' : '#e4dfd4';
-          ctx.fillRect(0, y, 8, 1);
-        }
-        bump = new THREE.CanvasTexture(canvas);
-        bump.wrapS = THREE.RepeatWrapping;
-        bump.wrapT = THREE.RepeatWrapping;
-        bump.repeat.set(1, 6);
-      }
-    }
-    return new THREE.MeshStandardMaterial({
+    prepMap(albedo, { repeat: [1, 6], colorSpace: THREE.SRGBColorSpace, anisotropy: 8 });
+    prepMap(bump, { repeat: [1, 10], anisotropy: 4 });
+    prepMap(rough, { repeat: [1, 6], anisotropy: 4 });
+    const mat = new THREE.MeshPhysicalMaterial({
+      // Tint on top of photo-derived cream albedo
       color,
-      roughness: 0.88,
-      metalness: 0.02,
+      map: albedo,
       bumpMap: bump,
-      bumpScale: 0.00035,
+      // Photo layer lines: readable under soft studio light
+      bumpScale: 0.00055,
+      roughnessMap: rough,
+      roughness: 0.84,
+      metalness: 0,
+      clearcoat: 0.06,
+      clearcoatRoughness: 0.88,
+      reflectivity: 0.05,
+      sheen: 0.22,
+      sheenRoughness: 0.78,
+      sheenColor: new THREE.Color('#f4eee6'),
       side: THREE.DoubleSide,
     });
-  }, [color]);
+    // Object-Y micro bands reinforce FDM when cylindrical UVs stretch on facets.
+    mat.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          `#include <common>\nvarying vec3 vPrintPos;`,
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>\nvPrintPos = transformed;`,
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>\nvarying vec3 vPrintPos;`,
+        )
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+           float band = sin(vPrintPos.y * 3200.0);
+           float micro = sin(vPrintPos.y * 7800.0);
+           diffuseColor.rgb *= 0.972 + 0.022 * band + 0.008 * micro;`,
+        );
+    };
+    mat.customProgramCacheKey = () => `print-fdm-photo-${color}`;
+    return mat;
+  }, [color, albedo, bump, rough]);
 }
 
 function bboxOf(geo: THREE.BufferGeometry) {
   geo.computeBoundingBox();
   return geo.boundingBox!;
+}
+
+/** STL has no UVs — project cylindrical UVs so FDM layer maps actually shade. */
+function applyPrintUVs(geo: THREE.BufferGeometry) {
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox!;
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  const uvs = new Float32Array(pos.count * 2);
+  const h = Math.max(1e-6, bb.max.y - bb.min.y);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    uvs[i * 2] = Math.atan2(z, x) / (Math.PI * 2) + 0.5;
+    uvs[i * 2 + 1] = (y - bb.min.y) / h;
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
 }
 
 function splitAssembled(source: THREE.BufferGeometry) {
@@ -108,6 +168,8 @@ function splitAssembled(source: THREE.BufferGeometry) {
 
   base.computeBoundingBox();
   upper.computeBoundingBox();
+  applyPrintUVs(base);
+  applyPrintUVs(upper);
   base.computeBoundingSphere();
   upper.computeBoundingSphere();
 
@@ -117,7 +179,25 @@ function splitAssembled(source: THREE.BufferGeometry) {
     y: upper.boundingBox!.max.y - 0.012,
     z: (upper.boundingBox!.min.z + upper.boundingBox!.max.z) / 2,
   };
+  // Inner mouth opening from rim vertices (NOT outer wall — soil must stay inside).
+  const upPos = upper.attributes.position as THREE.BufferAttribute;
+  const yLip = upper.boundingBox!.max.y;
+  const rimRs: number[] = [];
+  for (let i = 0; i < upPos.count; i++) {
+    if (upPos.getY(i) < yLip - 0.003) continue;
+    const dx = upPos.getX(i) - mouth.x;
+    const dz = upPos.getZ(i) - mouth.z;
+    rimRs.push(Math.sqrt(dx * dx + dz * dz));
+  }
+  rimRs.sort((a, b) => a - b);
+  const mouthInnerRadius = rimRs.length
+    ? rimRs[Math.floor(rimRs.length * 0.05)]
+    : 0.055;
   const floorY = upper.boundingBox!.min.y + 0.028;
+  const soilY = yLip - SOIL_BELOW_RIM;
+  // Clear radius of the inner wall per angle, from just under the soil line to
+  // just above it — the soil surface is shaped to this, so it can't touch the wall.
+  const soil = measureSoilProfile(upper, mouth, soilY - 0.012, soilY + 0.004);
   const frontZ = upper.boundingBox!.max.z;
   const screen = {
     x: mouth.x,
@@ -129,6 +209,11 @@ function splitAssembled(source: THREE.BufferGeometry) {
     base,
     upper,
     mouth,
+    /** Clear aperture inside the rim lip — use for soil containment. */
+    mouthInnerRadius,
+    /** Soil surface height and the wall profile it fills. */
+    soilY,
+    soil,
     floorY,
     screen,
     baseHeight: base.boundingBox!.max.y - base.boundingBox!.min.y,
@@ -139,20 +224,43 @@ function splitAssembled(source: THREE.BufferGeometry) {
   };
 }
 
+const partsCache = new WeakMap<THREE.BufferGeometry, ReturnType<typeof splitAssembled>>();
+
 export function usePrototypeParts() {
   const geom = useLoader(STLLoader, STL_SRC);
-  return useMemo(() => splitAssembled(geom), [geom]);
+  return useMemo(() => {
+    let parts = partsCache.get(geom);
+    if (!parts) {
+      parts = splitAssembled(geom);
+      partsCache.set(geom, parts);
+    }
+    return parts;
+  }, [geom]);
 }
 
-export function prototypeEnvelope(opts: { open?: boolean } = {}) {
+/** Plant crown top above the table (m) — tallest leaf tip ≈ 9 cm over the soil. */
+export const PLANT_TOP = 0.2;
+
+export function prototypeEnvelope(opts: { open?: boolean; plant?: boolean } = {}) {
   const hy = 0.066;
   const open = opts.open ? 0.04 : 0;
+  // With foliage the subject runs from the table to the crown, so frame its
+  // centre higher and a little wider rather than cropping the leaves.
+  const plantLift = opts.plant ? 0.016 : 0;
   return {
     yMin: -open,
-    yMax: hy * 2,
-    cy: hy - open * 0.35,
-    radius: 0.12 + open * 0.15,
+    yMax: opts.plant ? PLANT_TOP : hy * 2,
+    cy: hy - open * 0.35 + plantLift,
+    radius: 0.12 + open * 0.15 + (opts.plant ? 0.012 : 0),
   };
+}
+
+function PlantInMouth({ parts }: { parts: ReturnType<typeof splitAssembled> }) {
+  return (
+    <group position={[parts.mouth.x, parts.soilY, parts.mouth.z]}>
+      <Sprout profile={parts.soil} />
+    </group>
+  );
 }
 
 /** Soft toy bezel for Screen module demos — face-parallel discs (XY → +Z). */
@@ -218,7 +326,12 @@ export function CottonWicks({
   const ropeRefs = useRef<(THREE.Mesh | null)[]>([]);
   const ropes = WICK_HOLES;
   const mat = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: '#e4d2b0', roughness: 1, metalness: 0 }),
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: '#efe4ce',
+        roughness: 1,
+        metalness: 0,
+      }),
     [],
   );
   useFrame(() => {
@@ -272,14 +385,18 @@ export function WaterFill({
   const ref = useRef<THREE.Mesh>(null);
   const mat = useMemo(
     () =>
-      new THREE.MeshStandardMaterial({
-        color: '#4eb0e0',
-        emissive: '#1a6a90',
-        emissiveIntensity: 0.25,
+      new THREE.MeshPhysicalMaterial({
+        color: '#6ec4de',
+        emissive: '#245f78',
+        emissiveIntensity: 0.22,
         transparent: true,
-        opacity: 0.7,
-        roughness: 0.12,
-        metalness: 0.05,
+        opacity: 0.72,
+        roughness: 0.22,
+        metalness: 0,
+        // Keep readable in dark rooms without looking like a solid plastic puck.
+        transmission: 0.22,
+        thickness: 0.018,
+        ior: 1.33,
         depthWrite: false,
       }),
     [],
@@ -304,12 +421,15 @@ export function WaterFill({
 
 export function PrototypeMesh({
   explode = 0,
+  plant = false,
   screen = false,
   screenScale = 1.12,
   showWicks = false,
   water = 0,
 }: {
   explode?: number | (() => number);
+  /** Potted pothos — rides with the pot when it lifts / unscrews. */
+  plant?: boolean;
   screen?: boolean;
   screenScale?: number;
   showWicks?: boolean;
@@ -317,8 +437,8 @@ export function PrototypeMesh({
   water?: number | (() => number);
 }) {
   const parts = usePrototypeParts();
-  const bodyMat = usePrintMaterial('#f3efe6');
-  const baseMat = usePrintMaterial('#ebe6db');
+  const bodyMat = usePrintMaterial(PRINT_BODY);
+  const baseMat = usePrintMaterial(PRINT_BASE);
   const upperRef = useRef<THREE.Group>(null);
   const holeRings = useRef<THREE.Group>(null);
   const eased = useRef(0);
@@ -328,9 +448,7 @@ export function PrototypeMesh({
   useLayoutEffect(() => {
     return () => {
       bodyMat.dispose();
-      bodyMat.bumpMap?.dispose();
       baseMat.dispose();
-      baseMat.bumpMap?.dispose();
     };
   }, [bodyMat, baseMat]);
 
@@ -351,7 +469,7 @@ export function PrototypeMesh({
   return (
     <group>
       {/* Reservoir stays on the table — pot lifts off so water stays in view. */}
-      <mesh geometry={parts.base} material={baseMat} castShadow receiveShadow />
+      <mesh geometry={parts.base} material={baseMat} layers={GROUND_CASTER} castShadow receiveShadow />
       <WaterFill level={() => waterEased.current} baseHeight={parts.baseHeight} />
       {/* Wicks stay in world space so they span the gap when the pot unscrews. */}
       <CottonWicks
@@ -369,14 +487,18 @@ export function PrototypeMesh({
         ))}
       </group>
       <group ref={upperRef}>
-        <mesh geometry={parts.upper} material={bodyMat} castShadow receiveShadow />
+        <mesh geometry={parts.upper} material={bodyMat} layers={GROUND_CASTER} castShadow receiveShadow />
         {screen ? <ScreenCue position={parts.screen} scale={screenScale} /> : null}
+        {plant ? <PlantInMouth parts={parts} /> : null}
       </group>
     </group>
   );
 }
 
-/** Soft ground — keep small so the disc is not a clipped square. */
+/**
+ * Soft studio matching the product photo: large softbox upper-front-left,
+ * warm-neutral beige ground, contact shadow falling right/back.
+ */
 export function WarmRoomLights({
   dark = false,
   ground = 0.16,
@@ -390,44 +512,77 @@ export function WarmRoomLights({
   neutral?: boolean;
   lite?: boolean;
 }) {
-  const key = dark ? 1.15 : neutral ? 1.5 : 1.45;
-  const hemiSky = dark ? '#6a7a72' : neutral ? '#fafafa' : '#f7f2e8';
-  const hemiGround = dark ? '#1a1c1b' : neutral ? '#cfd2d0' : '#c8c2b4';
-  const keyColor = dark ? '#dfe8e2' : neutral ? '#ffffff' : '#fff6e8';
-  const fillColor = dark ? '#b8c4d4' : neutral ? '#e6ebf0' : '#b8c4d4';
-  const rimColor = dark ? '#ffe8d2' : neutral ? '#eef1f4' : '#ffe8d2';
-  const floorColor = dark ? '#1c1f1e' : neutral ? '#eef0ee' : '#ebe6db';
+  const key = dark ? 1.05 : neutral ? 1.45 : 1.18;
+  const hemiSky = dark ? '#6a7a72' : neutral ? '#fafafa' : '#faf8f5';
+  const hemiGround = dark ? '#1a1c1b' : neutral ? '#cfd2d0' : '#ddd6cc';
+  const keyColor = dark ? '#dfe8e2' : neutral ? '#ffffff' : '#fffaf4';
+  const fillColor = dark ? '#b8c4d4' : neutral ? '#e6ebf0' : '#e8eef4';
+  const rimColor = dark ? '#ffe8d2' : neutral ? '#eef1f4' : '#ffe9dc';
+  const floorColor = dark ? '#1c1f1e' : neutral ? '#f7f7f7' : STUDIO_FLOOR;
   const segs = lite ? 32 : 64;
+  const keyPos = dark || neutral ? ([0.9, 1.4, 0.55] as const) : ([-0.85, 1.85, 0.7] as const);
   return (
     <>
-      <hemisphereLight args={[hemiSky, hemiGround, dark ? 0.35 : neutral ? 0.72 : 0.55]} />
-      <directionalLight position={[0.9, 1.4, 0.55]} intensity={key} color={keyColor} />
+      {/* Soft wrap — photo is low-contrast, even, warm-neutral */}
+      <hemisphereLight args={[hemiSky, hemiGround, dark ? 0.32 : neutral ? 0.7 : 0.78]} />
+      <ambientLight intensity={dark ? 0.08 : 0.22} color={dark ? '#c8d0cc' : '#fff8f2'} />
+      {/* Key softbox casts the only shadows: leaves onto soil, rim and each other. */}
+      <directionalLight
+        position={keyPos}
+        intensity={key}
+        color={keyColor}
+        castShadow={!lite}
+        shadow-mapSize={[1024, 1024]}
+        shadow-camera-left={-0.2}
+        shadow-camera-right={0.2}
+        shadow-camera-top={0.2}
+        shadow-camera-bottom={-0.2}
+        shadow-camera-near={0.8}
+        shadow-camera-far={3.4}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.0006}
+      />
       {!lite ? (
         <>
+          {/* Broad fill opposite the softbox — kills hard STL facet shading */}
           <directionalLight
-            position={[-0.7, 0.55, -0.6]}
-            intensity={dark ? 0.35 : neutral ? 0.5 : 0.48}
+            position={[1.1, 0.85, -0.25]}
+            intensity={dark ? 0.32 : neutral ? 0.48 : 0.42}
             color={fillColor}
           />
           <directionalLight
-            position={[0.1, 0.4, 1.1]}
-            intensity={dark ? 0.25 : neutral ? 0.22 : 0.32}
+            position={[0.15, 0.55, 1.25]}
+            intensity={dark ? 0.22 : neutral ? 0.2 : 0.2}
             color={rimColor}
+          />
+          {/* Soft bounce from the beige infinity floor */}
+          <directionalLight
+            position={[0.1, -0.35, 0.2]}
+            intensity={dark ? 0 : 0.16}
+            color="#f0e8de"
           />
         </>
       ) : null}
       {ground > 0 ? (
         <>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.001, 0]} receiveShadow={!lite}>
+          {/* Ground stays shadow-map free — StudioShadow owns the soft pool, pot shells only. */}
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.001, 0]}>
             <circleGeometry args={[ground, segs]} />
-            <meshStandardMaterial color={floorColor} roughness={0.95} metalness={0} />
+            <meshStandardMaterial color={floorColor} roughness={0.97} metalness={0} />
           </mesh>
           {!lite ? (
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.0005, 0]} renderOrder={-1}>
-              <circleGeometry args={[ground * 0.65, 48]} />
-              <meshBasicMaterial color="#000000" transparent opacity={dark ? 0.35 : 0.14} depthWrite={false} />
+            <StudioShadow
+              contact={dark ? 0.7 : 0.5}
+              pool={dark ? 0.5 : 0.36}
+              lightFrom={[keyPos[0], keyPos[2]]}
+              color={dark ? '#000000' : '#1a1510'}
+            />
+          ) : (
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.01, 0.0005, -0.006]} renderOrder={-1}>
+              <circleGeometry args={[ground * 0.55, 32]} />
+              <meshBasicMaterial color="#000000" transparent opacity={0.12} depthWrite={false} />
             </mesh>
-          ) : null}
+          )}
         </>
       ) : null}
     </>
