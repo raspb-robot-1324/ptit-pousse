@@ -85,7 +85,7 @@ function ProductCard({ variantId, index }: { variantId: string; index: number })
         <ProductThumb
           variant={v.id}
           className="product-thumb"
-          label={`${v.name} — P’tit Pousse assembled B3 modular planter`}
+          label={`${v.name} — P’tit Pousse modular planter`}
         />
         <span className="sku">{v.sku}</span>
         {waitlist && <span className="preorder-badge">{ui.waitlistBadge}</span>}

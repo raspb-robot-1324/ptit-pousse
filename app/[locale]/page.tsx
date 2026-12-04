@@ -21,14 +21,15 @@ export function generateMetadata({
   return buildPageMetadata({
     title:
       locale === 'fr'
-        ? `${SITE_NAME} — pot modulaire · Montréal`
-        : `${SITE_NAME} — modular planter · Montréal`,
+        ? `${SITE_NAME} – Pots modulaires à Montréal`
+        : `${SITE_NAME} – Modular planters in Montréal`,
     description:
       locale === 'fr'
         ? "P'tit Pousse est un pot de plantes modulaire éco-responsable fait à Montréal. Les modules s’accrochent côte à côte avec une base d’eau vissée et des mèches en coton."
         : DEFAULT_DESCRIPTION,
     path: '/',
     locale,
+    absoluteTitle: true,
   });
 }
 

@@ -58,6 +58,7 @@ export function buildPageMetadata({
   locale = 'en',
   image,
   type = 'website',
+  absoluteTitle = false,
 }: {
   title: string;
   description: string;
@@ -66,6 +67,8 @@ export function buildPageMetadata({
   locale?: Locale;
   image?: { url: string; width?: number; height?: number; alt?: string };
   type?: 'website' | 'article';
+  /** Skip the root `%s — SITE_NAME` template (home brand titles). */
+  absoluteTitle?: boolean;
 }): Metadata {
   const localizedPath = localePath(locale, path);
   const url = absoluteUrl(localizedPath);
@@ -77,9 +80,10 @@ export function buildPageMetadata({
         alt: image.alt ?? title,
       }
     : OG_IMAGE;
+  const socialTitle = absoluteTitle ? title : `${title} — ${SITE_NAME}`;
 
   return {
-    title,
+    title: absoluteTitle ? { absolute: title } : title,
     description,
     alternates: {
       canonical: localizedPath,
@@ -90,7 +94,7 @@ export function buildPageMetadata({
       },
     },
     openGraph: {
-      title: `${title} — ${SITE_NAME}`,
+      title: socialTitle,
       description,
       url,
       type,
@@ -100,7 +104,7 @@ export function buildPageMetadata({
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${title} — ${SITE_NAME}`,
+      title: socialTitle,
       description,
       images: [ogImage.url],
     },

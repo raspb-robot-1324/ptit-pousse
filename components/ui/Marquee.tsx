@@ -46,8 +46,8 @@ export default function Marquee({ text }: { text: string }) {
   return (
     <div className="marquee" aria-hidden="true">
       <div className="marquee-track" ref={track}>
-        <span>{text}</span>
-        <span>{text}</span>
+        <span className="marquee-item">{text}</span>
+        <span className="marquee-item">{text}</span>
       </div>
     </div>
   );

@@ -80,7 +80,7 @@ export default function AboutPage({ params }: { params: { locale: string } }) {
 
             <h2>Made in Montréal</h2>
             <p>
-              Every module is eco-friendly PLA, made in Montréal, Québec. Prototype B3 carries the screw-on reservoir,
+              Every module is eco-friendly PLA, made in Montréal, Québec. The modular planter carries the screw-on reservoir,
               wick holes, and horizontal connectors. A spare made next year should still dock beside a pot made today —
               the connectors are the shared language.
             </p>
@@ -126,7 +126,7 @@ export default function AboutPage({ params }: { params: { locale: string } }) {
                 height={936}
                 sizes="(min-width: 900px) 32vw, 100vw"
               />
-              <figcaption className="meta">Eco-friendly · horizontal pods · prototype B3</figcaption>
+              <figcaption className="meta">Eco-friendly · horizontal pods · modular planter</figcaption>
             </figure>
             <ul className="content-facts">
               <li>

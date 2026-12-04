@@ -34,7 +34,7 @@ const sans = Source_Sans_3({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — modular planter · Montréal`,
+    default: `${SITE_NAME} – Pots modulaires à Montréal`,
     template: `%s — ${SITE_NAME}`,
   },
   description: DEFAULT_DESCRIPTION,
@@ -43,6 +43,10 @@ export const metadata: Metadata = {
   authors: [{ name: SITE_NAME }],
   creator: SITE_NAME,
   publisher: SITE_NAME,
+  icons: {
+    icon: [{ url: '/images/ptit-pousse-logo.png', type: 'image/png' }],
+    apple: [{ url: '/images/ptit-pousse-logo.png', type: 'image/png' }],
+  },
   alternates: {
     canonical: '/',
     languages: {
@@ -52,7 +56,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: `${SITE_NAME} — modular planter · Montréal`,
+    title: `${SITE_NAME} – Pots modulaires à Montréal`,
     description: DEFAULT_DESCRIPTION,
     type: 'website',
     locale: 'en_CA',
@@ -63,7 +67,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${SITE_NAME} — modular planter · Montréal`,
+    title: `${SITE_NAME} – Pots modulaires à Montréal`,
     description: DEFAULT_DESCRIPTION,
     images: [OG_IMAGE.url],
   },

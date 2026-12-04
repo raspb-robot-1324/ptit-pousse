@@ -32,7 +32,7 @@ export function generateMetadata({
     locale,
     image: {
       url: siteConfig.plates.core,
-      alt: 'P’tit Pousse Core — assembled B3 modular planter',
+      alt: 'P’tit Pousse Core — modular planter',
       width: 900,
       height: 900,
     },
@@ -48,7 +48,7 @@ export default function CoreProductPage({ params }: { params: { locale: string }
       <PageJsonLd data={productLd('A')} />
       <article className="content-page">
         <ContentHeader
-          eyebrow="Shop · Model A · PP-A"
+          eyebrow="Shop · Model A · Core"
           title="Core — the pot that started it."
           lede={variant.blurb}
           crumbs={[
@@ -62,7 +62,7 @@ export default function CoreProductPage({ params }: { params: { locale: string }
           <figure className="product-page-media">
             <Image
               src={siteConfig.plates.core}
-              alt="P’tit Pousse Core — assembled B3 modular planter with screw-on reservoir"
+              alt="P’tit Pousse Core — modular planter with screw-on reservoir"
               width={900}
               height={900}
               sizes="(min-width: 900px) 48vw, 100vw"

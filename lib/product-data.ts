@@ -136,7 +136,7 @@ export const product: ProductCatalog = {
       'An eco-friendly modular planter: pods join side by side, each with its own screw-on water base and cotton wick.',
     ctaPrimary: 'Meet the pot',
     ctaSecondary: 'Buy a module',
-    badge: 'Eco-friendly · made in Montréal · prototype B3',
+    badge: 'Eco-friendly · made in Montréal · modular planter',
     note: 'Scroll to look closer',
     priceNote: 'from $20 · eco-friendly · Montréal',
   },
@@ -375,7 +375,7 @@ export const product: ProductCatalog = {
     {
       id: 'size',
       q: 'How does it assemble?',
-      a: 'Pods join horizontally with side connectors. The water base screws under the upper body for refill. There is no vertical stacking. Exact outer dimensions are still settling with prototype B3.',
+      a: 'Pods join horizontally with side connectors. The water base screws under the upper body for refill. There is no vertical stacking. Exact outer dimensions are still settling.',
     },
     {
       id: 'material',

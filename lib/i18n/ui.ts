@@ -74,7 +74,7 @@ export const ui: Record<Locale, UiCopy> = {
     footerTop: 'Back to top ↑',
     footerBlurb:
       'An eco-friendly modular planter from Montréal, Québec. A plant that asks for water.',
-    footerPhotoNote: 'Product photos show assembled prototype B3 with a living plant.',
+    footerPhotoNote: 'Product photos show the modular planter assembled with a living plant.',
     footerRights: '©',
     footerMade: 'Designed in Montréal, Québec · eco-friendly',
     secureCheckout: 'Secure checkout by Stripe · Prices in CAD',
@@ -111,7 +111,7 @@ export const ui: Record<Locale, UiCopy> = {
     footerTop: 'Retour en haut ↑',
     footerBlurb:
       'Un pot de plantes modulaire éco-responsable de Montréal, Québec. Une plante qui demande de l’eau.',
-    footerPhotoNote: 'Les photos produit montrent le prototype B3 assemblé avec une plante vivante.',
+    footerPhotoNote: 'Les photos produit montrent le pot modulaire assemblé avec une plante vivante.',
     footerRights: '©',
     footerMade: 'Conçu à Montréal, Québec · éco-responsable',
     secureCheckout: 'Paiement sécurisé par Stripe · Prix en CAD',

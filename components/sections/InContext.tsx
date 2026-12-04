@@ -102,7 +102,7 @@ export default function InContext() {
           />
           <figcaption>
             <div className="t">Morning, on the sill.</div>
-            <div className="m">Fig. 01 — assembled B3, in a room</div>
+            <div className="m">Fig. 01 — modular planter, in a room</div>
           </figcaption>
         </figure>
 
