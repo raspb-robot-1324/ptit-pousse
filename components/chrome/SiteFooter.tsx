@@ -60,8 +60,6 @@ export default function SiteFooter() {
         </div>
       </div>
 
-      <div className="footer-mark" aria-hidden="true">P’tit Pousse</div>
-
       <div className="wrap footer-bottom">
         <span>
           {ui.footerRights} {new Date().getFullYear()} P’tit Pousse
