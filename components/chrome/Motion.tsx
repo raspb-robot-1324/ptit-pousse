@@ -70,20 +70,31 @@ export default function Motion() {
           const dock = document.querySelector<HTMLElement>('.buy-dock');
           if (dock && getComputedStyle(dock).display !== 'none') {
             const top = dock.getBoundingClientRect().top;
-            return Math.ceil(window.innerHeight - top + 32);
+            // Keep CTAs just clear of the buy dock — previous +32 overshot and snapped too low.
+            return Math.max(0, Math.ceil(window.innerHeight - top + 8));
           }
           const bar = parseFloat(getComputedStyle(root).getPropertyValue('--bar-h')) || 54;
-          return Math.ceil(bar + 56);
+          return Math.ceil(bar + 20);
         };
         const landY = () => {
-          const actions = shop.querySelectorAll<HTMLElement>('.product-actions');
+          // Prefer the product cards (frame + actions), not the whole #shop bottom
+          // (notes/footer under the grid were pulling the snap too far down).
+          const cards = shop.querySelectorAll<HTMLElement>('.product');
           let bottom = shop.getBoundingClientRect().bottom + engine.scroll;
-          if (actions.length) {
+          if (cards.length) {
             bottom = Math.max(
-              ...Array.from(actions, (el) => el.getBoundingClientRect().bottom + engine.scroll),
+              ...Array.from(cards, (el) => el.getBoundingClientRect().bottom + engine.scroll),
             );
+          } else {
+            const actions = shop.querySelectorAll<HTMLElement>('.product-actions');
+            if (actions.length) {
+              bottom = Math.max(
+                ...Array.from(actions, (el) => el.getBoundingClientRect().bottom + engine.scroll),
+              );
+            }
           }
-          return Math.max(0, bottom - window.innerHeight + chromePad());
+          // Slight pull-up so the snap sits above the dock instead of under it.
+          return Math.max(0, bottom - window.innerHeight + chromePad() - 28);
         };
 
         const catchShop = () => {
