@@ -1732,10 +1732,10 @@ button.pp-cal-cell { cursor: pointer; }
 }
 
 /* ======================================================= OS dark mode
-   Keep intentional light/dark rooms as designed. Fix floating chrome and
-   content pages so system dark mode does not leave them unreadable. */
+   Phones only. Desktop stays the designed light chrome even when the
+   OS is in dark mode. Intentional dark rooms (header-dark) are unchanged. */
 
-@media (prefers-color-scheme: dark) {
+@media (prefers-color-scheme: dark) and (max-width: 860px) {
   html { color-scheme: light dark; }
 
   .is-scrolled:not(.header-dark) .site-header {
