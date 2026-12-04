@@ -5,7 +5,8 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
 /**
- * Small pothos for the pot mouth — few leaves, soil volume that fills the rim.
+ * Juvenile pothos for the pot mouth — cordate leaves + dark moist soil,
+ * colored from `ptit-pousse-photo-model.webp`.
  */
 
 interface LeafSpec {
@@ -19,11 +20,16 @@ interface LeafSpec {
   reach: number;
 }
 
-/** Three leaves — enough to read as a plant, not a bush. */
+/**
+ * Photo-sampled greens: highlight `#7b9148`, mid `#647b2f`, shadow `#536a1b`.
+ * Five leaves lean outward like the studio plant — not a tight bush.
+ */
 const LEAVES: LeafSpec[] = [
-  { angle: 0.35, length: 1.05, lift: 0.042, tilt: 0.95, roll: 0.12, color: '#3f8a4a', phase: 0, reach: 0.028 },
-  { angle: 2.55, length: 0.92, lift: 0.048, tilt: 0.85, roll: -0.18, color: '#5aa85c', phase: 1.4, reach: 0.024 },
-  { angle: 4.55, length: 0.88, lift: 0.036, tilt: 1.05, roll: 0.1, color: '#4a964f', phase: 2.8, reach: 0.026 },
+  { angle: 0.15, length: 1.28, lift: 0.05, tilt: 0.88, roll: 0.14, color: '#647b2f', phase: 0, reach: 0.036 },
+  { angle: 1.45, length: 1.1, lift: 0.058, tilt: 0.74, roll: -0.2, color: '#7b9148', phase: 1.1, reach: 0.03 },
+  { angle: 2.65, length: 1.34, lift: 0.044, tilt: 0.98, roll: 0.08, color: '#536a1b', phase: 2.2, reach: 0.038 },
+  { angle: 4.05, length: 1.02, lift: 0.06, tilt: 0.7, roll: -0.12, color: '#6d8640', phase: 3.0, reach: 0.027 },
+  { angle: 5.2, length: 1.2, lift: 0.042, tilt: 0.94, roll: 0.16, color: '#5c7528', phase: 3.8, reach: 0.033 },
 ];
 
 /** Top of the soil plug (local Y). Stems grow out of this. */
@@ -34,23 +40,25 @@ const SOIL_RADIUS = 0.036;
 
 function makeLeafGeometry(): THREE.BufferGeometry {
   const shape = new THREE.Shape();
-  // Cordate pothos leaf — tip +Y, basal notch.
-  shape.moveTo(0, 0.048);
-  shape.bezierCurveTo(0.018, 0.038, 0.03, 0.02, 0.028, 0.004);
-  shape.bezierCurveTo(0.026, -0.01, 0.012, -0.014, 0.004, -0.004);
-  shape.lineTo(0, 0.004);
-  shape.lineTo(-0.004, -0.004);
-  shape.bezierCurveTo(-0.012, -0.014, -0.026, -0.01, -0.028, 0.004);
-  shape.bezierCurveTo(-0.03, 0.02, -0.018, 0.038, 0, 0.048);
+  // Broader cordate pothos — tip +Y, deeper basal lobes than the old leaf.
+  shape.moveTo(0, 0.052);
+  shape.bezierCurveTo(0.022, 0.042, 0.036, 0.022, 0.034, 0.002);
+  shape.bezierCurveTo(0.032, -0.014, 0.016, -0.02, 0.006, -0.008);
+  shape.bezierCurveTo(0.002, -0.016, 0.0, -0.018, 0, -0.01);
+  shape.bezierCurveTo(0.0, -0.018, -0.002, -0.016, -0.006, -0.008);
+  shape.bezierCurveTo(-0.016, -0.02, -0.032, -0.014, -0.034, 0.002);
+  shape.bezierCurveTo(-0.036, 0.022, -0.022, 0.042, 0, 0.052);
 
-  const geo = new THREE.ShapeGeometry(shape, 24);
+  const geo = new THREE.ShapeGeometry(shape, 28);
   const pos = geo.getAttribute('position') as THREE.BufferAttribute;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
     const y = pos.getY(i);
-    const t = Math.max(0, Math.min(1, (y + 0.014) / 0.062));
-    const cup = Math.sin(t * Math.PI) * (1 - Math.min(1, Math.abs(x) / 0.03));
-    pos.setZ(i, cup * 0.0055);
+    const t = Math.max(0, Math.min(1, (y + 0.02) / 0.072));
+    const cup = Math.sin(t * Math.PI) * (1 - Math.min(1, Math.abs(x) / 0.036));
+    // Slight midrib ridge so the leaf reads thicker / waxier in profile.
+    const midrib = (1 - Math.min(1, Math.abs(x) / 0.01)) * t * 0.0018;
+    pos.setZ(i, cup * 0.0062 + midrib);
   }
   pos.needsUpdate = true;
   geo.computeVertexNormals();
@@ -59,9 +67,23 @@ function makeLeafGeometry(): THREE.BufferGeometry {
 
 function soilMaterial() {
   return new THREE.MeshStandardMaterial({
-    color: '#2c241c',
-    roughness: 0.95,
+    color: '#1a1108',
+    roughness: 0.98,
     metalness: 0,
+  });
+}
+
+function leafMaterial(color: string) {
+  return new THREE.MeshPhysicalMaterial({
+    color,
+    roughness: 0.32,
+    metalness: 0.02,
+    clearcoat: 0.22,
+    clearcoatRoughness: 0.38,
+    sheen: 0.35,
+    sheenRoughness: 0.45,
+    sheenColor: new THREE.Color('#a8bc68'),
+    side: THREE.DoubleSide,
   });
 }
 
@@ -73,12 +95,13 @@ export default function Sprout({ scale = 1 }: { scale?: number }) {
   const soilTopMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: '#1f1914',
+        color: '#140e08',
         roughness: 1,
         metalness: 0,
       }),
     [],
   );
+  const leafMats = useMemo(() => LEAVES.map((leaf) => leafMaterial(leaf.color)), []);
 
   const stems = useMemo(
     () =>
@@ -95,7 +118,7 @@ export default function Sprout({ scale = 1 }: { scale?: number }) {
         const base = dir.clone().multiplyScalar(0.003).setY(SOIL_TOP - 0.002);
         const curve = new THREE.CatmullRomCurve3([base, mid, tip]);
         return {
-          geo: new THREE.TubeGeometry(curve, 16, 0.0011, 6, false),
+          geo: new THREE.TubeGeometry(curve, 16, 0.00115, 6, false),
           tip,
         };
       }),
@@ -137,25 +160,19 @@ export default function Sprout({ scale = 1 }: { scale?: number }) {
         return (
           <group key={i}>
             <mesh geometry={stem.geo}>
-              <meshStandardMaterial color="#3a6d40" roughness={0.7} />
+              <meshStandardMaterial color="#3f5a28" roughness={0.72} />
             </mesh>
             <mesh
               ref={(node) => {
                 leafRefs.current[i] = node;
               }}
               geometry={leafGeo}
+              material={leafMats[i]}
               position={stem.tip.toArray()}
               rotation={[pitch, -leaf.angle + Math.PI / 2, leaf.tilt * 0.3]}
               scale={[leaf.length, leaf.length, leaf.length]}
               castShadow
-            >
-              <meshStandardMaterial
-                color={leaf.color}
-                roughness={0.38}
-                metalness={0.04}
-                side={THREE.DoubleSide}
-              />
-            </mesh>
+            />
           </group>
         );
       })}

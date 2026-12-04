@@ -18,41 +18,122 @@ const WICK_HOLES: [number, number][] = [
   [0.016, 0.0],
 ];
 
-function usePrintMaterial(color = '#f3efe6') {
+/** Studio photo cream — sampled from `ptit-pousse-photo-model.webp` pot walls. */
+export const PRINT_BODY = '#f4ece5';
+export const PRINT_BASE = '#efe6dc';
+export const STUDIO_FLOOR = '#f0ebe6';
+
+/**
+ * Matte FDM PLA: fine horizontal layer lines + warm cream albedo matching the
+ * studio product photo. Shared by hero / anatomy / features / companion.
+ */
+function usePrintMaterial(color = PRINT_BODY) {
   return useMemo(() => {
     let bump: THREE.CanvasTexture | null = null;
+    let map: THREE.CanvasTexture | null = null;
     if (typeof document !== 'undefined') {
-      const canvas = document.createElement('canvas');
-      canvas.width = 8;
-      canvas.height = 512;
-      const ctx = canvas.getContext('2d');
-      if (ctx) {
-        ctx.fillStyle = '#efece4';
-        ctx.fillRect(0, 0, 8, 512);
-        for (let y = 0; y < 512; y += 3) {
-          ctx.fillStyle = y % 9 === 0 ? '#d5d0c4' : '#e4dfd4';
-          ctx.fillRect(0, y, 8, 1);
+      const bumpCanvas = document.createElement('canvas');
+      bumpCanvas.width = 4;
+      bumpCanvas.height = 1024;
+      const bctx = bumpCanvas.getContext('2d');
+      if (bctx) {
+        // Very fine, even layer lines — high-quality FDM like the photo.
+        bctx.fillStyle = '#808080';
+        bctx.fillRect(0, 0, 4, 1024);
+        for (let y = 0; y < 1024; y += 2) {
+          const tone = y % 6 === 0 ? '#6e6e6e' : y % 2 === 0 ? '#7a7a7a' : '#868686';
+          bctx.fillStyle = tone;
+          bctx.fillRect(0, y, 4, 1);
         }
-        bump = new THREE.CanvasTexture(canvas);
+        bump = new THREE.CanvasTexture(bumpCanvas);
         bump.wrapS = THREE.RepeatWrapping;
         bump.wrapT = THREE.RepeatWrapping;
-        bump.repeat.set(1, 6);
+        bump.repeat.set(1, 10);
+        bump.colorSpace = THREE.NoColorSpace;
+      }
+
+      // Soft albedo flecks so flat facets don’t read as plastic-smooth.
+      const albedoCanvas = document.createElement('canvas');
+      albedoCanvas.width = 128;
+      albedoCanvas.height = 128;
+      const actx = albedoCanvas.getContext('2d');
+      if (actx) {
+        actx.fillStyle = '#f6f0ea';
+        actx.fillRect(0, 0, 128, 128);
+        for (let i = 0; i < 900; i++) {
+          const x = (Math.sin(i * 12.9898) * 43758.5453) % 1;
+          const y = (Math.sin(i * 78.233) * 43758.5453) % 1;
+          const px = Math.abs(x) * 128;
+          const py = Math.abs(y) * 128;
+          const a = 0.018 + (Math.abs((Math.sin(i * 3.1) * 43758.5453) % 1)) * 0.03;
+          actx.fillStyle = `rgba(210, 198, 186, ${a})`;
+          actx.fillRect(px, py, 1.2, 1.2);
+        }
+        map = new THREE.CanvasTexture(albedoCanvas);
+        map.wrapS = THREE.RepeatWrapping;
+        map.wrapT = THREE.RepeatWrapping;
+        map.repeat.set(3, 3);
+        map.colorSpace = THREE.SRGBColorSpace;
       }
     }
-    return new THREE.MeshStandardMaterial({
+    const mat = new THREE.MeshStandardMaterial({
       color,
-      roughness: 0.88,
-      metalness: 0.02,
+      map,
+      roughness: 0.92,
+      metalness: 0,
       bumpMap: bump,
-      bumpScale: 0.00035,
+      // Strong enough to read layer lines under studio lighting; still soft.
+      bumpScale: 0.00055,
       side: THREE.DoubleSide,
     });
+    // Extra horizontal banding from object Y — reads even when bump is soft.
+    mat.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          `#include <common>\nvarying vec3 vPrintPos;`,
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>\nvPrintPos = transformed;`,
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>\nvarying vec3 vPrintPos;`,
+        )
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+           float band = sin(vPrintPos.y * 3400.0);
+           diffuseColor.rgb *= 0.96 + 0.04 * band;`,
+        );
+    };
+    mat.customProgramCacheKey = () => `print-fdm-${color}`;
+    return mat;
   }, [color]);
 }
 
 function bboxOf(geo: THREE.BufferGeometry) {
   geo.computeBoundingBox();
   return geo.boundingBox!;
+}
+
+/** STL has no UVs — project cylindrical UVs so FDM layer maps actually shade. */
+function applyPrintUVs(geo: THREE.BufferGeometry) {
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox!;
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  const uvs = new Float32Array(pos.count * 2);
+  const h = Math.max(1e-6, bb.max.y - bb.min.y);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    uvs[i * 2] = Math.atan2(z, x) / (Math.PI * 2) + 0.5;
+    uvs[i * 2 + 1] = (y - bb.min.y) / h;
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
 }
 
 function splitAssembled(source: THREE.BufferGeometry) {
@@ -108,6 +189,8 @@ function splitAssembled(source: THREE.BufferGeometry) {
 
   base.computeBoundingBox();
   upper.computeBoundingBox();
+  applyPrintUVs(base);
+  applyPrintUVs(upper);
   base.computeBoundingSphere();
   upper.computeBoundingSphere();
 
@@ -317,8 +400,8 @@ export function PrototypeMesh({
   water?: number | (() => number);
 }) {
   const parts = usePrototypeParts();
-  const bodyMat = usePrintMaterial('#f3efe6');
-  const baseMat = usePrintMaterial('#ebe6db');
+  const bodyMat = usePrintMaterial(PRINT_BODY);
+  const baseMat = usePrintMaterial(PRINT_BASE);
   const upperRef = useRef<THREE.Group>(null);
   const holeRings = useRef<THREE.Group>(null);
   const eased = useRef(0);
@@ -329,8 +412,10 @@ export function PrototypeMesh({
     return () => {
       bodyMat.dispose();
       bodyMat.bumpMap?.dispose();
+      bodyMat.map?.dispose();
       baseMat.dispose();
       baseMat.bumpMap?.dispose();
+      baseMat.map?.dispose();
     };
   }, [bodyMat, baseMat]);
 
@@ -390,28 +475,33 @@ export function WarmRoomLights({
   neutral?: boolean;
   lite?: boolean;
 }) {
-  const key = dark ? 1.15 : neutral ? 1.5 : 1.45;
-  const hemiSky = dark ? '#6a7a72' : neutral ? '#fafafa' : '#f7f2e8';
-  const hemiGround = dark ? '#1a1c1b' : neutral ? '#cfd2d0' : '#c8c2b4';
-  const keyColor = dark ? '#dfe8e2' : neutral ? '#ffffff' : '#fff6e8';
-  const fillColor = dark ? '#b8c4d4' : neutral ? '#e6ebf0' : '#b8c4d4';
-  const rimColor = dark ? '#ffe8d2' : neutral ? '#eef1f4' : '#ffe8d2';
-  const floorColor = dark ? '#1c1f1e' : neutral ? '#eef0ee' : '#ebe6db';
+  // Studio key from upper-left matches `ptit-pousse-photo-model.webp`.
+  const key = dark ? 1.15 : neutral ? 1.5 : 1.38;
+  const hemiSky = dark ? '#6a7a72' : neutral ? '#fafafa' : '#faf6f2';
+  const hemiGround = dark ? '#1a1c1b' : neutral ? '#cfd2d0' : '#d8d0c6';
+  const keyColor = dark ? '#dfe8e2' : neutral ? '#ffffff' : '#fff8f2';
+  const fillColor = dark ? '#b8c4d4' : neutral ? '#e6ebf0' : '#d8e0ea';
+  const rimColor = dark ? '#ffe8d2' : neutral ? '#eef1f4' : '#ffe9dc';
+  const floorColor = dark ? '#1c1f1e' : neutral ? '#eef0ee' : STUDIO_FLOOR;
   const segs = lite ? 32 : 64;
   return (
     <>
-      <hemisphereLight args={[hemiSky, hemiGround, dark ? 0.35 : neutral ? 0.72 : 0.55]} />
-      <directionalLight position={[0.9, 1.4, 0.55]} intensity={key} color={keyColor} />
+      <hemisphereLight args={[hemiSky, hemiGround, dark ? 0.35 : neutral ? 0.72 : 0.62]} />
+      <directionalLight
+        position={dark || neutral ? [0.9, 1.4, 0.55] : [-0.55, 1.55, 0.45]}
+        intensity={key}
+        color={keyColor}
+      />
       {!lite ? (
         <>
           <directionalLight
             position={[-0.7, 0.55, -0.6]}
-            intensity={dark ? 0.35 : neutral ? 0.5 : 0.48}
+            intensity={dark ? 0.35 : neutral ? 0.5 : 0.42}
             color={fillColor}
           />
           <directionalLight
-            position={[0.1, 0.4, 1.1]}
-            intensity={dark ? 0.25 : neutral ? 0.22 : 0.32}
+            position={[0.35, 0.45, 1.05]}
+            intensity={dark ? 0.25 : neutral ? 0.22 : 0.28}
             color={rimColor}
           />
         </>
@@ -420,12 +510,12 @@ export function WarmRoomLights({
         <>
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.001, 0]} receiveShadow={!lite}>
             <circleGeometry args={[ground, segs]} />
-            <meshStandardMaterial color={floorColor} roughness={0.95} metalness={0} />
+            <meshStandardMaterial color={floorColor} roughness={0.97} metalness={0} />
           </mesh>
           {!lite ? (
             <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.0005, 0]} renderOrder={-1}>
               <circleGeometry args={[ground * 0.65, 48]} />
-              <meshBasicMaterial color="#000000" transparent opacity={dark ? 0.35 : 0.14} depthWrite={false} />
+              <meshBasicMaterial color="#000000" transparent opacity={dark ? 0.35 : 0.12} depthWrite={false} />
             </mesh>
           ) : null}
         </>

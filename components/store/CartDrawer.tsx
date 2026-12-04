@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
+import ProductPhoto from '@/components/content/ProductPhoto';
 import { useStore, formatCad } from '@/components/store/StoreProvider';
 import { useUi, useLocale } from '@/lib/i18n/LocaleProvider';
 import { siteConfig } from '@/lib/site-config';
@@ -11,8 +11,6 @@ import { localePath, stripLocale } from '@/lib/i18n/paths';
 import { isPayableVariantId, isWaitlistVariantId } from '@/lib/commerce/variants';
 import WaitlistFields, { emptyWaitlistForm, type WaitlistFormState } from '@/components/store/WaitlistFields';
 import { CloseIcon } from '@/components/ui/Icons';
-
-const ProductThumb = dynamic(() => import('@/components/three/ProductThumb'), { ssr: false });
 
 /** Paper-white drawer. Routes to waitlist / pickup / Stripe as needed. */
 export default function CartDrawer() {
@@ -146,10 +144,11 @@ export default function CartDrawer() {
                 return (
                   <li className="cart-line" key={line.key}>
                     <div className="cart-line-media">
-                      <ProductThumb
+                      <ProductPhoto
                         variant={line.variantId}
                         className="cart-thumb"
                         label={line.variantName}
+                        sizes="68px"
                       />
                     </div>
                     <div className="cart-line-copy">
