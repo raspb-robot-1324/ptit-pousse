@@ -12,6 +12,7 @@ import {
   prototypeEnvelope,
 } from '@/components/three/PrototypeB3';
 import { signals } from '@/lib/signals';
+import { useMediaQuery } from '@/lib/scroll';
 
 function PrototypeStage({
   dark = false,
@@ -40,12 +41,14 @@ function PrototypeStage({
   extraYaw?: () => number;
   ground?: number;
 }) {
+  // Soft shadow maps hitch phones during scrubbed scroll — lite = disc + fewer lights.
+  const mobile = useMediaQuery('(max-width: 860px)');
   return (
     <>
-      <WarmRoomLights dark={dark} ground={ground} />
+      <WarmRoomLights dark={dark} ground={ground} lite={mobile} />
       <FitRig shot={shot} damping={damping} />
       <Suspense fallback={null}>
-        <PrototypeSway base={swayBase} extra={extraYaw}>
+        <PrototypeSway base={mobile ? swayBase * 0.55 : swayBase} extra={extraYaw}>
           <PrototypeMesh
             explode={explode}
             plant={plant}
@@ -131,17 +134,20 @@ export function CarouselScene({
   const refs = useRef<(THREE.Group | null)[]>([]);
   const at = useRef(source().index);
 
+  const mobile = useMediaQuery('(max-width: 860px)');
+
   useFrame(({ camera }, delta) => {
     const target = source().index;
     at.current += (target - at.current) * (1 - Math.exp(-delta * (signals.reduced ? 60 : 4.2)));
     if (Math.abs(target - at.current) < 1e-4) at.current = target;
     const aspect = camera instanceof THREE.PerspectiveCamera ? camera.aspect : 1;
-    const gap = spacing * Math.max(1, 1 / aspect);
+    const gap = spacing * Math.max(1, 1 / aspect) * (mobile ? 1.15 : 1);
     for (let k = 0; k < slots.length; k++) {
       const g = refs.current[k];
       if (!g) continue;
       const off = at.current - k;
-      g.visible = Math.abs(off) < 1.02;
+      // Phones: hide the neighbor earlier so it doesn't peek under the stage clip.
+      g.visible = Math.abs(off) < (mobile ? 0.92 : 1.02);
       g.position.y = off * gap;
       g.rotation.y = off * 0.75;
     }
@@ -167,12 +173,12 @@ export function CarouselScene({
 
   return (
     <>
-      <WarmRoomLights ground={0.13} />
+      <WarmRoomLights ground={0.13} lite={mobile} />
       <FitRig shot={shot} damping={5} />
       <Suspense fallback={null}>
         {slots.map((slot, k) => (
           <group key={`${slot.model}-${k}`} ref={(node) => { refs.current[k] = node; }}>
-            <PrototypeSway base={0.34}>
+            <PrototypeSway base={mobile ? 0.18 : 0.34}>
               <PrototypeMesh
                 plant={slot.plant || slot.model === 'screen' || slot.model === 'core'}
                 screen={slot.screen ?? slot.model === 'screen'}

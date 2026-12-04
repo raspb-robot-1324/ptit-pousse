@@ -312,9 +312,17 @@ html[data-locale="fr"] .faq-q { font-size: clamp(0.975rem, 1.5vw, 1.2rem); }
 .mobile-menu {
   position: fixed; inset: var(--nav-h) 0 0 0; z-index: 89;
   background: var(--light); color: var(--ink);
-  padding: 2rem var(--pad); display: flex; flex-direction: column;
+  padding: 2rem var(--pad) calc(2rem + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   animation: menu-in 0.5s var(--ease-out-expo) both;
 }
+/* Chapter bar / buy dock are z above the drawer — tuck them while open. */
+html.menu-open .buy-dock,
+html.menu-open .bottom-bar,
+body:has(.mobile-menu) .buy-dock,
+body:has(.mobile-menu) .bottom-bar { visibility: hidden; pointer-events: none; }
 .mobile-menu a { display: block; padding: 1.1rem 0; font-size: 1.8rem; letter-spacing: -0.03em; border-bottom: 1px solid rgba(0,0,0,0.12); }
 .mobile-menu .brand {
   display: inline-flex;
@@ -1045,6 +1053,32 @@ html[data-locale="fr"] .faq-q { font-size: clamp(0.975rem, 1.5vw, 1.2rem); }
   .menu-btn { display: inline-flex; }
   .d1 { font-size: clamp(2.7rem, 13vw, 6.2rem); line-height: 0.95; }
 
+  /* Shorter pins — less empty scrub travel on a thumb fling. */
+  .hero-pin { height: 155svh; }
+  .context-pin { height: 220svh; }
+  .anatomy-pin { height: 220svh; }
+  .arch-pin { height: 220svh; }
+  .companion-pin { height: 220svh; }
+
+  /* Menu / cart must stay reachable — Motion also skips header-hidden on touch. */
+  .header-hidden .site-header { transform: none; }
+
+  /*
+   * Masked word reveals look like white slabs mid-stagger on dark rooms and
+   * while flinging. Fade the whole heading instead.
+   */
+  .is-motion [data-reveal="set"] .wm {
+    overflow: visible;
+    padding: 0;
+    margin: 0;
+  }
+  .is-motion [data-reveal="set"] .w {
+    transform: none;
+    opacity: 0;
+    transition: opacity 0.55s var(--ease) calc(var(--i, 0) * 24ms);
+  }
+  [data-reveal="set"].is-in .w { opacity: 1; transform: none; }
+
   .section-head, .gallery-head, .benefits-head, .shop-head, .arch-head { grid-template-columns: 1fr; gap: 1.2rem; }
   .head-lede, .gallery-lead, .benefits-intro, .shop-intro, .arch-intro { justify-self: start; }
 
@@ -1061,16 +1095,21 @@ html[data-locale="fr"] .faq-q { font-size: clamp(0.975rem, 1.5vw, 1.2rem); }
     position: relative;
     top: auto;
     right: auto;
-    width: min(68%, 17.5rem);
-    height: min(30svh, 13rem);
+    width: min(72%, 18rem);
+    height: min(34svh, 14.5rem);
     min-height: 0;
-    margin: 0.35rem 0 0 auto;
-    opacity: 0.7;
+    margin: 0.35rem auto 0;
+    opacity: 1;
     z-index: 1;
     pointer-events: none;
   }
+  .hero-stage { transform-origin: 50% 70%; }
   .hero-sub { max-width: 32ch; font-size: 0.95rem; }
-  .hero-actions { margin-bottom: 0.6rem; }
+  .hero-actions {
+    margin-bottom: 0.6rem;
+    gap: 0.75rem;
+  }
+  .hero-actions .btn { max-width: 100%; }
   .hero-foot { padding-bottom: calc(var(--bar-h) + 1.6rem); }
   .hero-foot-in { font-size: 0.6875rem; }
   html[data-locale="fr"] .d1 { font-size: clamp(2.3rem, 11vw, 4.8rem); }
@@ -1082,55 +1121,108 @@ html[data-locale="fr"] .faq-q { font-size: clamp(0.975rem, 1.5vw, 1.2rem); }
   .dim-l .dim-rule { transform-origin: left; }
   .dim-v { font-size: clamp(2.2rem, 11vw, 3.4rem); }
   .dim-rule { width: 3.5rem; }
+  /* Bottom fact line collides with the pot on a phone — keep the two big dims only. */
+  .dim-b { display: none; }
 
-  .context-lines { bottom: calc(var(--bar-h) + 3.6rem); }
-  .context-quote { font-size: clamp(2rem, 8.6vw, 2.8rem); }
-  .context-line { font-size: clamp(1.25rem, 5.4vw, 1.6rem); }
+  /* Wider opening window so the photo isn't a postage stamp. */
+  .context-media { clip-path: inset(8% 10% 8% 10%); }
+  .context-lines {
+    bottom: calc(var(--bar-h) + var(--buy-dock-h, 3.2rem) + 2.4rem);
+    right: var(--pad);
+  }
+  .context-quote { font-size: clamp(1.7rem, 7.4vw, 2.5rem); max-width: 14ch; }
+  .context-line { font-size: clamp(1.1rem, 4.6vw, 1.45rem); max-width: 28ch; }
+  .context-foot {
+    bottom: calc(var(--bar-h) + var(--buy-dock-h, 3.2rem) + 0.6rem);
+    padding-right: 6.5rem; /* clear the buy dock */
+  }
 
   /* anatomy: stage on top, tabs as a row, the copy below */
-  .anatomy-sticky { align-items: stretch; padding-top: calc(var(--nav-h) + 0.4rem); }
-  .explorer { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 1rem; }
+  .anatomy-sticky {
+    align-items: stretch;
+    padding-top: calc(var(--nav-h) + 0.4rem);
+    padding-bottom: calc(var(--buy-dock-h, 3.2rem) + env(safe-area-inset-bottom, 0px) + 0.8rem);
+  }
+  .explorer { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 0.75rem; }
   .explorer-stage { align-self: stretch; height: auto; min-height: 0; }
-  .module-list { display: grid; grid-template-columns: repeat(3, 1fr); }
+  /* Two modules (Core / Screen) — not a phantom third column. */
+  .module-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.35rem; }
   .module-tab { grid-template-columns: 1fr; gap: 0.3rem; padding: 0.7rem 0.5rem 0.75rem 0; }
   .module-tab .name { font-size: 1.25rem; }
   .module-tab .short { display: none; }
-  .module-detail { margin-top: 0.9rem; }
-  .module-detail .body-copy { font-size: 0.875rem; line-height: 1.4; }
+  .module-detail { margin-top: 0.7rem; padding-right: 0.25rem; }
+  .module-detail .body-copy { font-size: 0.875rem; line-height: 1.4; max-width: 36ch; }
   .spec-list { margin-top: 0.8rem; }
   .spec-list div { padding: 0.45rem 0; }
 
-  .arch-sticky { padding-top: calc(var(--nav-h) + 0.5rem); }
+  .arch-sticky {
+    padding-top: calc(var(--nav-h) + 0.5rem);
+    padding-bottom: calc(var(--buy-dock-h, 3.2rem) + env(safe-area-inset-bottom, 0px) + 0.6rem);
+  }
   .arch-intro { display: none; }
-  .callout .value { font-size: 1.3rem; }
+  .callout .value { font-size: 1.15rem; }
+  .callout .label { font-size: 0.6875rem; }
   .callout .lead { display: none; }
-  .callout.tl { top: 2%; } .callout.tr { top: 2%; } .callout.bl { bottom: 2%; } .callout.br { bottom: 2%; }
+  .callout.tl { top: 2%; } .callout.tr { top: 2%; } .callout.bl { bottom: 8%; } .callout.br { bottom: 8%; }
   .arch-foot > span:first-child { display: none; }
 
   .feature-scrolly { grid-template-columns: 1fr; gap: 0; }
-  .feature-stage-col { order: -1; position: sticky; top: var(--nav-h); z-index: 2; height: 44svh; margin-inline: calc(var(--pad) * -1); }
+  .feature-stage-col {
+    order: -1;
+    position: sticky;
+    top: var(--nav-h);
+    z-index: 2;
+    height: 40svh;
+    margin-inline: calc(var(--pad) * -1);
+    /* Isolate so sticky + 3D scissor don't paint over step copy. */
+    background: var(--light);
+  }
   .feature-stage { position: relative; top: 0; height: 100%; }
-  .feature-step { min-height: 64svh; padding-block: 3rem; justify-content: flex-start; }
+  .feature-step {
+    min-height: 52svh;
+    padding-block: 2.4rem 3.4rem;
+    justify-content: flex-start;
+  }
+  .feature-step.is-active { opacity: 1; }
 
-  .companion-sticky { justify-content: center; gap: 0.6rem; padding-top: calc(var(--nav-h) + 0.6rem); padding-bottom: calc(var(--bar-h) + 0.6rem); }
-  .companion-grid { grid-template-columns: 1fr; gap: clamp(1rem, 3svh, 2.4rem); align-items: start; }
-  .companion-stage-col { order: -1; gap: 0.5rem; }
-  .screen-wrap { width: min(62vw, 32svh, 22rem); }
-  .companion-say { font-size: 1.05rem; }
+  .companion-sticky {
+    justify-content: flex-start;
+    gap: 0.45rem;
+    padding-top: calc(var(--nav-h) + 0.5rem);
+    padding-bottom: calc(var(--bar-h) + var(--buy-dock-h, 3.2rem) + env(safe-area-inset-bottom, 0px) + 0.5rem);
+  }
+  .companion-grid { grid-template-columns: 1fr; gap: clamp(0.7rem, 2.2svh, 1.4rem); align-items: start; }
+  .companion-stage-col { order: -1; gap: 0.4rem; }
+  .screen-wrap { width: min(56vw, 28svh, 18rem); }
+  .companion-say { font-size: 1rem; min-height: 1.4em; }
   .screen-caption { display: none; }
-  .companion-copy { margin-top: 1rem; }
-  .states { margin-top: 0.9rem; }
-  .state-btn { padding: 0.55rem 0; }
-  .state-btn .l { font-size: 0.9375rem; }
+  .companion-title {
+    font-size: clamp(1.55rem, 6.8vw, 2.15rem);
+    line-height: 1.05;
+    max-width: 16ch;
+    overflow-wrap: break-word;
+  }
+  .companion-copy { margin-top: 0.7rem; }
+  .states { margin-top: 0.7rem; }
+  .state-btn { padding: 0.5rem 0; }
+  .state-btn .l { font-size: 0.9rem; }
   .companion-module { display: none; }
   .companion-meter { display: none; }
 
   .shop-grid, .shop-grid-2 { grid-template-columns: 1fr 1fr; }
+  .shop-head .d2 { max-width: 14ch; overflow-wrap: break-word; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .footer-grid > div:first-child { grid-column: 1 / -1; }
+  .footer-col a {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
   /* Hide “build it up / take it apart / keep it alive” (and FR) on mobile */
   .bottom-bar .bar-left { display: none; }
   .faq-head { grid-template-columns: 1fr; }
+
+  /* Sticky rooms + floating dock: keep CTA clear of copy. */
+  .section-cta-wrap { padding-bottom: 0.5rem; }
 }
 
 @media (max-width: 860px) and (max-height: 760px) {
@@ -1152,7 +1244,7 @@ html[data-locale="fr"] .faq-q { font-size: clamp(0.975rem, 1.5vw, 1.2rem); }
   .buy-dock-price { display: none; }
   .buy-dock-btn { width: auto; }
   .companion-copy { display: none; }
-  .d2 { font-size: clamp(2rem, 9.4vw, 2.8rem); }
+  .d2 { font-size: clamp(1.85rem, 8.6vw, 2.55rem); line-height: 1.02; }
   .btn { min-height: 2.6rem; padding-inline: 1.3rem; }
   .btn-lg { min-height: 3.1rem; font-size: 0.975rem; padding-inline: 1.6rem; }
   .gallery-row { grid-template-columns: 1fr; }
@@ -1170,6 +1262,15 @@ html[data-locale="fr"] .faq-q { font-size: clamp(0.975rem, 1.5vw, 1.2rem); }
   .lang-toggle { display: none; }
   .site-footer { padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
   .final-inner { padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
+
+  /* Hero CTAs stack so “Meet the pot” never looks letter-spaced into “t he”. */
+  .hero-actions { flex-direction: column; align-items: stretch; }
+  .hero-actions .btn { justify-content: center; }
+  .hero-slot { width: min(88%, 20rem); height: min(36svh, 15rem); }
+
+  .feature-stage-col { height: 36svh; }
+  .feature-step { min-height: 48svh; padding-bottom: 4rem; }
+  .companion-title { font-size: clamp(1.45rem, 7.2vw, 1.95rem); }
 }
 
 /* A phone on its side: too short for stacked rooms, so they sit side by side again. */

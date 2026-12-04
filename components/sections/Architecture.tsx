@@ -7,6 +7,7 @@ import SectionCta from '@/components/ui/SectionCta';
 import { gsap } from '@/lib/gsap';
 import { signals } from '@/lib/signals';
 import { useScene } from '@/lib/use-scene';
+import { isTouchUi } from '@/lib/scroll';
 import { useProduct } from '@/lib/i18n/LocaleProvider';
 
 const CALLOUTS = [
@@ -45,13 +46,14 @@ export default function Architecture() {
       return;
     }
 
+    const touch = isTouchUi();
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
         trigger: scope,
         start: 'top top',
         end: 'bottom bottom',
-        scrub: true,
+        scrub: touch ? 0.35 : true,
         onUpdate: (self) => {
           signals.arch.p = self.progress;
           write(self.progress);

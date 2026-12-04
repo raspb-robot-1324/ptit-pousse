@@ -13,6 +13,18 @@ export function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+/**
+ * Phones / touch UIs: native scroll must win. Coarse pointer OR a narrow
+ * viewport — desktop trackpads stay on the smooth path.
+ */
+export function isTouchUi(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.matchMedia('(pointer: coarse)').matches
+    || window.matchMedia('(max-width: 860px)').matches
+  );
+}
+
 /** 0..1 progress of an element travelling through the viewport. */
 export function useScrollProgress<T extends HTMLElement>(options?: {
   /** Where progress starts, as a fraction of viewport height from the top. */

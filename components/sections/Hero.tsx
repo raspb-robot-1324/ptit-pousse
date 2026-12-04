@@ -7,6 +7,7 @@ import { ArrowIcon } from '@/components/ui/Icons';
 import { gsap } from '@/lib/gsap';
 import { signals } from '@/lib/signals';
 import { useScene } from '@/lib/use-scene';
+import { isTouchUi } from '@/lib/scroll';
 import { useProduct } from '@/lib/i18n/LocaleProvider';
 
 /**
@@ -14,6 +15,10 @@ import { useProduct } from '@/lib/i18n/LocaleProvider';
  * leaves through its own mask while the pot's box travels to the centre of
  * the screen, the object turns a quarter, and its real dimensions are drawn
  * around it at poster size.
+ *
+ * On touch / narrow screens the pot stays put (already secondary under the
+ * H1) and the dim callouts hold through the end of the pin — no empty dead
+ * zone after the numbers fade.
  */
 export default function Hero() {
   const product = useProduct();
@@ -31,6 +36,8 @@ export default function Hero() {
       signals.hero.p = 0;
       return;
     }
+
+    const touch = isTouchUi();
     const slot = scope.querySelector<HTMLElement>('.hero-slot')!;
     const centre = () => {
       const r = slot.getBoundingClientRect();
@@ -40,34 +47,60 @@ export default function Hero() {
       };
     };
 
+    const scrub = touch ? 0.35 : true;
+
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
         trigger: scope,
         start: 'top top',
         end: 'bottom bottom',
-        scrub: true,
+        scrub,
         invalidateOnRefresh: true,
         onUpdate: (self) => { signals.hero.p = self.progress; },
       },
     });
 
-    tl.fromTo('.hero-out', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -28, duration: 0.16 }, 0)
-      .fromTo('.hero-title .line-out', { yPercent: 0 }, { yPercent: -112, duration: 0.28, stagger: 0.06, ease: 'power2.in' }, 0.02)
-      // Headline is fully gone before the dimension callouts land.
-      .to('.hero-title', { autoAlpha: 0, duration: 0.08 }, 0.38)
-      .to('.hero-stage', {
-        x: () => centre().x,
-        y: () => centre().y,
-        // Keep the pot smaller than the dim callouts so wick/screw stay readable.
-        scale: () => (window.innerWidth < 860 && window.innerHeight > 520 ? 1.12 : 0.96),
-        duration: 0.55,
-        ease: 'power2.inOut',
-      }, 0.06)
-      .fromTo('.hero-dims', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.5)
-      .fromTo('.dim-rule', { scaleX: 0 }, { scaleX: 1, duration: 0.2, stagger: 0.06, ease: 'power2.out' }, 0.52)
-      .fromTo('.dim .wm .w', { yPercent: 110 }, { yPercent: 0, duration: 0.18, stagger: 0.02, ease: 'power3.out' }, 0.56)
-      .to('.hero-dims', { autoAlpha: 0, y: -40, duration: 0.12, ease: 'power1.in' }, 0.9);
+    if (touch) {
+      // Headline exits; pot eases toward mid-frame (not desktop's full centre chase);
+      // dims hold until the pin ends — no empty dead zone after they fade.
+      tl.fromTo('.hero-out', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -20, duration: 0.18 }, 0)
+        .fromTo('.hero-title .line-out', { yPercent: 0 }, { yPercent: -112, duration: 0.32, stagger: 0.05, ease: 'power2.in' }, 0.02)
+        .to('.hero-title', { autoAlpha: 0, duration: 0.08 }, 0.4)
+        .fromTo('.hero-stage',
+          { y: 0, scale: 1 },
+          {
+            // Pull up toward the vacated headline, not a full viewport centre leap.
+            y: () => {
+              const lift = centre().y;
+              return Number.isFinite(lift) ? Math.min(0, lift * 0.55) : -window.innerHeight * 0.12;
+            },
+            scale: 1.22,
+            duration: 0.5,
+            ease: 'power2.inOut',
+          }, 0.08)
+        .fromTo('.hero-dims', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1 }, 0.48)
+        .fromTo('.dim-rule', { scaleX: 0 }, { scaleX: 1, duration: 0.2, stagger: 0.05, ease: 'power2.out' }, 0.5)
+        .fromTo('.dim .wm .w', { yPercent: 110 }, { yPercent: 0, duration: 0.18, stagger: 0.02, ease: 'power3.out' }, 0.54)
+        .to({}, { duration: 0.28 });
+    } else {
+      tl.fromTo('.hero-out', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -28, duration: 0.16 }, 0)
+        .fromTo('.hero-title .line-out', { yPercent: 0 }, { yPercent: -112, duration: 0.28, stagger: 0.06, ease: 'power2.in' }, 0.02)
+        // Headline is fully gone before the dimension callouts land.
+        .to('.hero-title', { autoAlpha: 0, duration: 0.08 }, 0.38)
+        .to('.hero-stage', {
+          x: () => centre().x,
+          y: () => centre().y,
+          // Keep the pot smaller than the dim callouts so wick/screw stay readable.
+          scale: () => (window.innerWidth < 860 && window.innerHeight > 520 ? 1.12 : 0.96),
+          duration: 0.55,
+          ease: 'power2.inOut',
+        }, 0.06)
+        .fromTo('.hero-dims', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.5)
+        .fromTo('.dim-rule', { scaleX: 0 }, { scaleX: 1, duration: 0.2, stagger: 0.06, ease: 'power2.out' }, 0.52)
+        .fromTo('.dim .wm .w', { yPercent: 110 }, { yPercent: 0, duration: 0.18, stagger: 0.02, ease: 'power3.out' }, 0.56)
+        .to('.hero-dims', { autoAlpha: 0, y: -40, duration: 0.12, ease: 'power1.in' }, 0.9);
+    }
 
     // The object rises into its box on load, behind the scissor, like a line
     // of type rising behind its mask.

@@ -20,6 +20,10 @@
  * Re-binds whenever the route changes. Ordering pages (pickup / waitlist /
  * checkout) unmount the homepage; without a rebuild, new `[data-reveal]` nodes
  * stay at opacity 0 and section ScrollTriggers point at detached DOM.
+ *
+ * Touch / narrow viewports: Lenis stays for programmatic scrollTo, but the
+ * shop snap-lock and header auto-hide stay off — both felt like the page was
+ * fighting the finger.
  */
 
 import { useEffect } from 'react';
@@ -28,7 +32,7 @@ import Lenis from 'lenis';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
 import { setLenis } from '@/lib/lenis';
 import { signals } from '@/lib/signals';
-import { prefersReducedMotion } from '@/lib/scroll';
+import { isTouchUi, prefersReducedMotion } from '@/lib/scroll';
 
 type ShopGate = 'above' | 'catching' | 'settled' | 'below';
 
@@ -43,9 +47,11 @@ export default function Motion() {
   useEffect(() => {
     const root = document.documentElement;
     const reduced = prefersReducedMotion();
+    const touch = isTouchUi();
     signals.reduced = reduced;
     root.classList.add(reduced ? 'is-reduced' : 'is-motion');
     root.classList.remove(reduced ? 'is-motion' : 'is-reduced');
+    root.classList.toggle('is-touch', touch);
 
     /* ------------------------------------------------------- smooth scroll */
 
@@ -55,14 +61,27 @@ export default function Motion() {
     let offShopGate: (() => void) | null = null;
 
     if (!reduced) {
-      lenis = new Lenis({ lerp: 0.09, smoothWheel: true, wheelMultiplier: 0.95, anchors: true, autoRaf: false });
+      lenis = new Lenis({
+        // Touch keeps native momentum; Lenis still owns wheel + scrollTo.
+        lerp: touch ? 0.18 : 0.09,
+        smoothWheel: !touch,
+        wheelMultiplier: touch ? 1 : 0.95,
+        touchMultiplier: 1,
+        syncTouch: false,
+        anchors: true,
+        autoRaf: false,
+        // Rubber-band overscroll on iOS fights sticky pins and the shop gate.
+        overscroll: !touch,
+      });
       lenis.on('scroll', ScrollTrigger.update);
       lenisTick = (time: number) => lenis?.raf(time * 1000);
       gsap.ticker.add(lenisTick, false, true);
       setLenis(lenis);
       lenis.start();
 
-      const shop = document.querySelector<HTMLElement>('#shop');
+      // Desktop only: wheel into #shop locks and lands on the product cards.
+      // On touch the lock freezes the page mid-fling and feels broken.
+      const shop = !touch ? document.querySelector<HTMLElement>('#shop') : null;
       if (shop && lenis) {
         const engine = lenis;
         const shopTop = () => shop.getBoundingClientRect().top + engine.scroll;
@@ -167,7 +186,8 @@ export default function Motion() {
         revealInView(el);
       });
 
-      if (!reduced) {
+      // Parallax scrub on phones reflows images every frame and feels sticky.
+      if (!reduced && !touch) {
         gsap.utils.toArray<HTMLElement>('[data-speed]').forEach((el) => {
           const s = Number.parseFloat(el.dataset.speed ?? '8');
           gsap.fromTo(
@@ -203,6 +223,11 @@ export default function Motion() {
           if (!label || label.dataset.name === name) return;
           label.dataset.name = name;
           gsap.killTweensOf(label);
+          if (touch) {
+            label.textContent = name;
+            gsap.set(label, { yPercent: 0, opacity: 1 });
+            return;
+          }
           gsap.timeline()
             .to(label, { yPercent: -100, opacity: 0, duration: 0.22, ease: 'power2.in' })
             .add(() => { label.textContent = name; })
@@ -233,8 +258,13 @@ export default function Motion() {
         lastPct = whole;
       }
       root.classList.toggle('is-scrolled', y > 28);
-      if (y > 240 && y > last + 3) root.classList.add('header-hidden');
-      else if (y < last - 3 || y < 240) root.classList.remove('header-hidden');
+      // Never tuck the header away on touch — the menu / cart live there.
+      if (!touch) {
+        if (y > 240 && y > last + 3) root.classList.add('header-hidden');
+        else if (y < last - 3 || y < 240) root.classList.remove('header-hidden');
+      } else {
+        root.classList.remove('header-hidden');
+      }
       last = y;
     };
     if (lenis) lenis.on('scroll', onScroll);
@@ -273,6 +303,13 @@ export default function Motion() {
     const late = window.setTimeout(refresh, 120);
     const later = window.setTimeout(refresh, 900);
 
+    // iOS URL bar show/hide changes layout without a window resize when
+    // ignoreMobileResize is on — refresh on orientation only.
+    const onOrient = () => {
+      window.setTimeout(refresh, 180);
+    };
+    window.addEventListener('orientationchange', onOrient);
+
     // bfcache / Stripe back: Lenis may be stopped and triggers stale.
     const onPageShow = (e: PageTransitionEvent) => {
       lenis?.start();
@@ -286,6 +323,7 @@ export default function Motion() {
       window.clearTimeout(later);
       window.removeEventListener('load', refresh);
       window.removeEventListener('pageshow', onPageShow);
+      window.removeEventListener('orientationchange', onOrient);
       window.removeEventListener('scroll', onScroll);
       if (fine) window.removeEventListener('pointermove', onPointer);
       offShopGate?.();
@@ -293,6 +331,7 @@ export default function Motion() {
       if (lenisTick) gsap.ticker.remove(lenisTick);
       lenis?.destroy();
       setLenis(null);
+      root.classList.remove('is-touch', 'header-hidden', 'header-dark', 'is-scrolled');
     };
   }, [pathname]);
 

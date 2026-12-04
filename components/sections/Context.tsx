@@ -3,6 +3,7 @@
 import SplitText from '@/components/ui/SplitText';
 import { gsap } from '@/lib/gsap';
 import { useScene } from '@/lib/use-scene';
+import { isTouchUi } from '@/lib/scroll';
 import { useProduct } from '@/lib/i18n/LocaleProvider';
 
 /**
@@ -18,6 +19,9 @@ export default function Context() {
   const ref = useScene<HTMLElement>((scope, reduced) => {
     const lines = gsap.utils.toArray<HTMLElement>('.context-line', scope);
     const count = scope.querySelector<HTMLElement>('.context-count b');
+    const touch = isTouchUi();
+    // Phones start with a wider window — inset(24% 31%) reads as a postage stamp.
+    const openFrom = touch ? 'inset(8% 10% 8% 10%)' : 'inset(24% 31% 24% 31%)';
 
     if (reduced) {
       gsap.set('.context-media', { clipPath: 'inset(0% 0% 0% 0%)' });
@@ -32,7 +36,7 @@ export default function Context() {
         trigger: scope,
         start: 'top top',
         end: 'bottom bottom',
-        scrub: true,
+        scrub: touch ? 0.4 : true,
         onUpdate: (self) => {
           if (!count) return;
           const n = self.progress < 0.56 ? 1 : self.progress < 0.79 ? 2 : 3;
@@ -44,9 +48,9 @@ export default function Context() {
 
     // The window opens.
     tl.fromTo('.context-media',
-      { clipPath: 'inset(24% 31% 24% 31%)' },
+      { clipPath: openFrom },
       { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.3, ease: 'power2.inOut' }, 0)
-      .fromTo('.context-media img', { scale: 1.4 }, { scale: 1.04, duration: 0.42, ease: 'power1.out' }, 0)
+      .fromTo('.context-media img', { scale: touch ? 1.18 : 1.4 }, { scale: 1.04, duration: 0.42, ease: 'power1.out' }, 0)
       .fromTo('.context-scrim', { opacity: 0.1 }, { opacity: 1, duration: 0.3 }, 0.08)
       .fromTo('.context-eyebrow', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.06 }, 0.18);
 

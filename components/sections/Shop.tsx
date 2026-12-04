@@ -29,8 +29,8 @@ export default function Shop() {
         <div className="shop-head">
           <div>
             <p className="eyebrow">{s.eyebrow}</p>
-            <h2 id="shop-title" className="d2" data-reveal="set">
-              <SplitText text={s.title} />
+            <h2 id="shop-title" className="d2" data-reveal="fade">
+              <SplitText text={s.title} mode="plain" />
             </h2>
           </div>
           <p className="lede shop-intro" data-reveal="up">{product.shippingCopy}</p>
