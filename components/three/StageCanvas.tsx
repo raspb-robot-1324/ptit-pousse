@@ -45,7 +45,8 @@ function ViewRoot({ entry }: { entry: ViewEntry }) {
   useFrame(() => {
     if (envTexture && scene.environment !== envTexture) {
       scene.environment = envTexture;
-      scene.environmentIntensity = 0.55;
+      // Soft studio fill — cream FDM stays matte (photo has almost no specular).
+      scene.environmentIntensity = 0.28;
     }
   });
 
@@ -83,7 +84,7 @@ export default function StageCanvas() {
     state.gl.autoClear = false;
     state.gl.setClearColor(0x000000, 0);
     state.gl.toneMapping = THREE.ACESFilmicToneMapping;
-    state.gl.toneMappingExposure = 1.05;
+    state.gl.toneMappingExposure = 1.1;
 
     const pmrem = new THREE.PMREMGenerator(state.gl);
     envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;

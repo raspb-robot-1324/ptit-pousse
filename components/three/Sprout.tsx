@@ -5,7 +5,8 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
 /**
- * Small pothos for the pot mouth — few leaves, soil volume that fills the rim.
+ * Juvenile pothos for the pot mouth — cordate leaves + dark moist soil,
+ * matched to `ptit-pousse-photo-model.webp` (heart leaves, satin mid-green).
  */
 
 interface LeafSpec {
@@ -19,11 +20,19 @@ interface LeafSpec {
   reach: number;
 }
 
-/** Three leaves — enough to read as a plant, not a bush. */
+/**
+ * Photo greens around `#4A6D34`: highlight / mid / shadow + two small new-growth
+ * leaves in the center like the studio plant.
+ */
 const LEAVES: LeafSpec[] = [
-  { angle: 0.35, length: 1.05, lift: 0.042, tilt: 0.95, roll: 0.12, color: '#3f8a4a', phase: 0, reach: 0.028 },
-  { angle: 2.55, length: 0.92, lift: 0.048, tilt: 0.85, roll: -0.18, color: '#5aa85c', phase: 1.4, reach: 0.024 },
-  { angle: 4.55, length: 0.88, lift: 0.036, tilt: 1.05, roll: 0.1, color: '#4a964f', phase: 2.8, reach: 0.026 },
+  { angle: 0.2, length: 1.32, lift: 0.048, tilt: 0.92, roll: 0.12, color: '#4a6d34', phase: 0, reach: 0.037 },
+  { angle: 1.55, length: 1.12, lift: 0.056, tilt: 0.78, roll: -0.18, color: '#5a7d42', phase: 1.0, reach: 0.031 },
+  { angle: 2.85, length: 1.38, lift: 0.042, tilt: 1.02, roll: 0.1, color: '#3f5f2c', phase: 2.1, reach: 0.039 },
+  { angle: 4.2, length: 1.05, lift: 0.058, tilt: 0.72, roll: -0.14, color: '#557840', phase: 3.0, reach: 0.028 },
+  { angle: 5.35, length: 1.22, lift: 0.04, tilt: 0.96, roll: 0.16, color: '#456832', phase: 3.9, reach: 0.034 },
+  // New growth — smaller, upright in the crown.
+  { angle: 0.9, length: 0.62, lift: 0.068, tilt: 0.35, roll: 0.05, color: '#62884a', phase: 4.6, reach: 0.012 },
+  { angle: 3.5, length: 0.55, lift: 0.064, tilt: 0.4, roll: -0.08, color: '#6a8f50', phase: 5.2, reach: 0.01 },
 ];
 
 /** Top of the soil plug (local Y). Stems grow out of this. */
@@ -34,23 +43,35 @@ const SOIL_RADIUS = 0.036;
 
 function makeLeafGeometry(): THREE.BufferGeometry {
   const shape = new THREE.Shape();
-  // Cordate pothos leaf — tip +Y, basal notch.
-  shape.moveTo(0, 0.048);
-  shape.bezierCurveTo(0.018, 0.038, 0.03, 0.02, 0.028, 0.004);
-  shape.bezierCurveTo(0.026, -0.01, 0.012, -0.014, 0.004, -0.004);
-  shape.lineTo(0, 0.004);
-  shape.lineTo(-0.004, -0.004);
-  shape.bezierCurveTo(-0.012, -0.014, -0.026, -0.01, -0.028, 0.004);
-  shape.bezierCurveTo(-0.03, 0.02, -0.018, 0.038, 0, 0.048);
+  // Broader cordate pothos — tip +Y, deep basal lobes like the photo plant.
+  shape.moveTo(0, 0.052);
+  shape.bezierCurveTo(0.022, 0.042, 0.036, 0.022, 0.034, 0.002);
+  shape.bezierCurveTo(0.032, -0.014, 0.016, -0.02, 0.006, -0.008);
+  shape.bezierCurveTo(0.002, -0.016, 0.0, -0.018, 0, -0.01);
+  shape.bezierCurveTo(0.0, -0.018, -0.002, -0.016, -0.006, -0.008);
+  shape.bezierCurveTo(-0.016, -0.02, -0.032, -0.014, -0.034, 0.002);
+  shape.bezierCurveTo(-0.036, 0.022, -0.022, 0.042, 0, 0.052);
 
-  const geo = new THREE.ShapeGeometry(shape, 24);
+  // Slight thickness so leaves don’t read as paper cutouts in the hero.
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.0014,
+    bevelEnabled: true,
+    bevelThickness: 0.00035,
+    bevelSize: 0.00035,
+    bevelSegments: 2,
+    curveSegments: 22,
+  });
   const pos = geo.getAttribute('position') as THREE.BufferAttribute;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
     const y = pos.getY(i);
-    const t = Math.max(0, Math.min(1, (y + 0.014) / 0.062));
-    const cup = Math.sin(t * Math.PI) * (1 - Math.min(1, Math.abs(x) / 0.03));
-    pos.setZ(i, cup * 0.0055);
+    const z = pos.getZ(i);
+    const t = Math.max(0, Math.min(1, (y + 0.02) / 0.072));
+    const cup = Math.sin(t * Math.PI) * (1 - Math.min(1, Math.abs(x) / 0.036));
+    const midrib = (1 - Math.min(1, Math.abs(x) / 0.01)) * t * 0.0016;
+    // Cup the front face; keep extruded back face closer to flat.
+    const frontBias = z > 0.0005 ? 1 : 0.35;
+    pos.setZ(i, z + (cup * 0.0058 + midrib) * frontBias);
   }
   pos.needsUpdate = true;
   geo.computeVertexNormals();
@@ -59,9 +80,24 @@ function makeLeafGeometry(): THREE.BufferGeometry {
 
 function soilMaterial() {
   return new THREE.MeshStandardMaterial({
-    color: '#2c241c',
-    roughness: 0.95,
+    color: '#1a120a',
+    roughness: 0.98,
     metalness: 0,
+  });
+}
+
+function leafMaterial(color: string) {
+  // Satin / semi-gloss — catches light more than matte PLA, no heavy clearcoat.
+  return new THREE.MeshPhysicalMaterial({
+    color,
+    roughness: 0.42,
+    metalness: 0,
+    clearcoat: 0.12,
+    clearcoatRoughness: 0.55,
+    sheen: 0.28,
+    sheenRoughness: 0.5,
+    sheenColor: new THREE.Color('#8aaa68'),
+    side: THREE.DoubleSide,
   });
 }
 
@@ -73,12 +109,13 @@ export default function Sprout({ scale = 1 }: { scale?: number }) {
   const soilTopMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: '#1f1914',
+        color: '#120c08',
         roughness: 1,
         metalness: 0,
       }),
     [],
   );
+  const leafMats = useMemo(() => LEAVES.map((leaf) => leafMaterial(leaf.color)), []);
 
   const stems = useMemo(
     () =>
@@ -137,25 +174,19 @@ export default function Sprout({ scale = 1 }: { scale?: number }) {
         return (
           <group key={i}>
             <mesh geometry={stem.geo}>
-              <meshStandardMaterial color="#3a6d40" roughness={0.7} />
+              <meshStandardMaterial color="#355528" roughness={0.75} />
             </mesh>
             <mesh
               ref={(node) => {
                 leafRefs.current[i] = node;
               }}
               geometry={leafGeo}
+              material={leafMats[i]}
               position={stem.tip.toArray()}
               rotation={[pitch, -leaf.angle + Math.PI / 2, leaf.tilt * 0.3]}
               scale={[leaf.length, leaf.length, leaf.length]}
               castShadow
-            >
-              <meshStandardMaterial
-                color={leaf.color}
-                roughness={0.38}
-                metalness={0.04}
-                side={THREE.DoubleSide}
-              />
-            </mesh>
+            />
           </group>
         );
       })}

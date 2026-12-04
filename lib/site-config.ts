@@ -36,12 +36,13 @@ export const siteConfig = {
   },
 
   /**
-   * Real CAD renders. Filenames are keyword-descriptive for image search /
-   * crawlers (not generic plate IDs).
+   * Studio product plates. Filenames are keyword-descriptive for image search /
+   * crawlers (not generic plate IDs). Live hero / anatomy / features stay on
+   * the interactive PP_draft_B3 mesh; these stills feed shop, cart, SEO, OG.
    */
   plates: {
-    /** Assembled B3 product shots (shop + cart). */
-    core: '/images/ptit-pousse-photoshoot-hero.webp',
+    /** Assembled B3 product shots (shop + cart + product pages). */
+    core: '/images/ptit-pousse-photo-model.webp',
     screen: '/images/ptit-pousse-photoshoot-screen.webp',
     coreSection: '/plates/out/ptit-pousse-core-module-section.webp',
     coreLock: '/plates/out/ptit-pousse-core-module-dovetail-lock.webp',
@@ -71,6 +72,7 @@ export const siteConfig = {
     bedside: '/images/ptit-pousse-b3-lifestyle-bedside.webp',
     room: '/images/ptit-pousse-b3-lifestyle-living-room.webp',
     shelf: '/images/ptit-pousse-b3-lifestyle-shelf.webp',
+    photoModel: '/images/ptit-pousse-photo-model.webp',
     photoshootHero: '/images/ptit-pousse-photoshoot-hero.webp',
     photoshootThreeQuarter: '/images/ptit-pousse-photoshoot-three-quarter.webp',
     photoshootDetail: '/images/ptit-pousse-photoshoot-detail.webp',
