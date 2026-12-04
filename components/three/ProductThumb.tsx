@@ -36,8 +36,8 @@ function FrameCamera({ screen }: { screen: boolean }) {
 function ThumbScene({ screen }: { screen: boolean }) {
   return (
     <>
-      <color attach="background" args={['#f2eee4']} />
-      <WarmRoomLights ground={0.11} />
+      <color attach="background" args={['#f7f7f7']} />
+      <WarmRoomLights ground={0.11} neutral />
       <FrameCamera screen={screen} />
       <Suspense fallback={null}>
         <PrototypeSway base={screen ? 0.25 : 0.55}>

@@ -12,10 +12,10 @@ export const STL_SRC = '/models/PP_draft_B3.stl';
 const SPLIT_Y = -0.108;
 /** Thread engagement when closed — enough to read as one object on screen. */
 const SCREW_OVERLAP = 0.01;
-/** Floor wick holes (XZ) — B3 has two holes; keep rings and ropes in sync. */
+/** Floor wick holes (XZ) — left–right on shared front Z so both ropes read. */
 const WICK_HOLES: [number, number][] = [
-  [0.012, 0.01],
-  [-0.014, 0.008],
+  [-0.016, 0.0],
+  [0.016, 0.0],
 ];
 
 function usePrintMaterial(color = '#f3efe6') {
@@ -174,24 +174,24 @@ export function ScreenCue({
         <circleGeometry args={[0.02, 48]} />
         <meshStandardMaterial color="#16181a" roughness={0.45} metalness={0.1} side={THREE.DoubleSide} />
       </mesh>
-      {/* warm emissive ring */}
+      {/* cool sage emissive ring — match photoshoot screen, not muddy brown */}
       <mesh position={[0, 0, 0.0018]}>
         <ringGeometry args={[0.0152, 0.0192, 48]} />
         <meshStandardMaterial
-          color="#2a2e28"
-          emissive="#c4a574"
-          emissiveIntensity={0.55}
+          color="#2a322c"
+          emissive="#8faf96"
+          emissiveIntensity={0.5}
           roughness={0.4}
           side={THREE.DoubleSide}
         />
       </mesh>
-      {/* glass / face */}
+      {/* glass / face — cool sage glow */}
       <mesh position={[0, 0, 0.0024]}>
         <circleGeometry args={[0.015, 48]} />
         <meshStandardMaterial
-          color="#0e1210"
-          emissive="#7f9f88"
-          emissiveIntensity={0.35}
+          color="#121814"
+          emissive="#7fa88a"
+          emissiveIntensity={0.42}
           roughness={0.25}
           side={THREE.DoubleSide}
         />
@@ -377,25 +377,42 @@ export function PrototypeMesh({
 }
 
 /** Soft ground — keep small so the disc is not a clipped square. */
-export function WarmRoomLights({ dark = false, ground = 0.16 }: { dark?: boolean; ground?: number }) {
-  const key = dark ? 1.15 : 1.45;
+export function WarmRoomLights({
+  dark = false,
+  ground = 0.16,
+  /** Cool daylight for product thumbs — avoids browning cream PLA. */
+  neutral = false,
+}: {
+  dark?: boolean;
+  ground?: number;
+  neutral?: boolean;
+}) {
+  const key = dark ? 1.15 : neutral ? 1.5 : 1.45;
+  const hemiSky = dark ? '#6a7a72' : neutral ? '#fafafa' : '#f7f2e8';
+  const hemiGround = dark ? '#1a1c1b' : neutral ? '#cfd2d0' : '#c8c2b4';
+  const keyColor = dark ? '#dfe8e2' : neutral ? '#ffffff' : '#fff6e8';
+  const fillColor = dark ? '#b8c4d4' : neutral ? '#e6ebf0' : '#b8c4d4';
+  const rimColor = dark ? '#ffe8d2' : neutral ? '#eef1f4' : '#ffe8d2';
+  const floorColor = dark ? '#1c1f1e' : neutral ? '#eef0ee' : '#ebe6db';
   return (
     <>
-      <hemisphereLight
-        args={[dark ? '#6a7a72' : '#f7f2e8', dark ? '#1a1c1b' : '#c8c2b4', dark ? 0.35 : 0.55]}
+      <hemisphereLight args={[hemiSky, hemiGround, dark ? 0.35 : neutral ? 0.72 : 0.55]} />
+      <directionalLight position={[0.9, 1.4, 0.55]} intensity={key} color={keyColor} />
+      <directionalLight
+        position={[-0.7, 0.55, -0.6]}
+        intensity={dark ? 0.35 : neutral ? 0.5 : 0.48}
+        color={fillColor}
       />
-      <directionalLight position={[0.9, 1.4, 0.55]} intensity={key} color={dark ? '#dfe8e2' : '#fff6e8'} />
-      <directionalLight position={[-0.7, 0.55, -0.6]} intensity={dark ? 0.35 : 0.48} color="#b8c4d4" />
-      <directionalLight position={[0.1, 0.4, 1.1]} intensity={dark ? 0.25 : 0.32} color="#ffe8d2" />
+      <directionalLight
+        position={[0.1, 0.4, 1.1]}
+        intensity={dark ? 0.25 : neutral ? 0.22 : 0.32}
+        color={rimColor}
+      />
       {ground > 0 ? (
         <>
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.001, 0]} receiveShadow>
             <circleGeometry args={[ground, 64]} />
-            <meshStandardMaterial
-              color={dark ? '#1c1f1e' : '#ebe6db'}
-              roughness={0.95}
-              metalness={0}
-            />
+            <meshStandardMaterial color={floorColor} roughness={0.95} metalness={0} />
           </mesh>
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.0005, 0]} renderOrder={-1}>
             <circleGeometry args={[ground * 0.65, 48]} />
