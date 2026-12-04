@@ -2,21 +2,19 @@
 
 import * as THREE from 'three';
 
-/** Photo-derived / generated maps under `public/textures`. */
+/** Photo-derived maps under `public/textures` (plant + soil: `scripts/gen-plant-textures.py`). */
 export const TEX = {
   fdmAlbedo: '/textures/fdm-albedo.jpg',
   fdmBump: '/textures/fdm-bump.jpg',
   fdmRough: '/textures/fdm-rough.jpg',
   soilAlbedo: '/textures/soil-albedo.jpg',
-  soilBump: '/textures/soil-bump.jpg',
+  soilNormal: '/textures/soil-normal.jpg',
   soilRough: '/textures/soil-rough.jpg',
-  /** Full plant cutout from the studio photo — primary photoreal foliage. */
-  plantCutout: '/textures/plant-cutout-1k.png',
-  leafA: '/textures/leaf-albedo-a.png',
-  leafB: '/textures/leaf-albedo-b.png',
-  leafC: '/textures/leaf-albedo-c.png',
-  leafBump: '/textures/leaf-bump.png',
-  leafRough: '/textures/leaf-rough.png',
+  /** Two-cell atlas: mature blade (left), young blade (right). */
+  leafAlbedo: '/textures/leaf-albedo.jpg',
+  leafNormal: '/textures/leaf-normal.jpg',
+  leafRough: '/textures/leaf-rough.jpg',
+  leafBack: '/textures/leaf-back.jpg',
 } as const;
 
 export function prepMap(tex: THREE.Texture, opts: {

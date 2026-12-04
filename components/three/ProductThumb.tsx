@@ -3,29 +3,18 @@
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import Sprout from '@/components/three/Sprout';
 import {
   PrototypeMesh,
   PrototypeSway,
   WarmRoomLights,
   prototypeEnvelope,
-  usePrototypeParts,
 } from '@/components/three/PrototypeB3';
 import { prefersReducedMotion, useMediaQuery } from '@/lib/scroll';
-
-function PlantInMouth() {
-  const parts = usePrototypeParts();
-  return (
-    <group position={[parts.mouth.x, parts.mouth.y - 0.018, parts.mouth.z]} scale={0.95}>
-      <Sprout />
-    </group>
-  );
-}
 
 function FrameCamera({ screen }: { screen: boolean }) {
   const { camera } = useThree();
   useLayoutEffect(() => {
-    const env = prototypeEnvelope();
+    const env = prototypeEnvelope({ plant: true });
     // Pull back + look slightly low so foliage doesn't clip the top of cart tiles.
     camera.position.set(screen ? 0.34 : 0.38, env.cy + 0.06, screen ? 0.56 : 0.54);
     camera.lookAt(0, env.cy * 0.55, 0);
@@ -43,8 +32,7 @@ function ThumbScene({ screen, lite }: { screen: boolean; lite: boolean }) {
       <FrameCamera screen={screen} />
       <Suspense fallback={null}>
         <PrototypeSway base={still || lite ? 0.12 : screen ? 0.25 : 0.55}>
-          <PrototypeMesh screen={screen} screenScale={1.1} explode={0} />
-          <PlantInMouth />
+          <PrototypeMesh plant screen={screen} screenScale={1.1} explode={0} />
         </PrototypeSway>
       </Suspense>
     </>

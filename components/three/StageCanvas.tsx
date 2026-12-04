@@ -106,6 +106,8 @@ export default function StageCanvas() {
     <div className="stage-canvas" aria-hidden="true">
       <Canvas
         frameloop="never"
+        // Soft PCF for the key light only (leaf shadows on soil / rim).
+        shadows="soft"
         style={{ pointerEvents: 'none' }}
         // Cap DPR on phones (not 1) so retina stays sharp without max GPU cost.
         dpr={mobile ? [1, 1.5] : [1, 1.75]}

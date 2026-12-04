@@ -7,11 +7,15 @@ import * as THREE from 'three';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { signals } from '@/lib/signals';
 import { TEX, prepMap } from '@/components/three/studio-textures';
+import Sprout from '@/components/three/Sprout';
+import { measureSoilProfile } from '@/components/three/pothos';
 
 export const STL_SRC = '/models/PP_draft_B3.stl';
 
 /** Mid-gap in metres after Z-up → Y-up bake (base below, pot above). */
 const SPLIT_Y = -0.108;
+/** Soil surface below the rim lip — the studio photo shows ≈1.5 cm of wall. */
+const SOIL_BELOW_RIM = 0.0145;
 /** Thread engagement when closed — enough to read as one object on screen. */
 const SCREW_OVERLAP = 0.01;
 /** Floor wick holes (XZ) — left–right on shared front Z so both ropes read. */
@@ -190,6 +194,10 @@ function splitAssembled(source: THREE.BufferGeometry) {
     ? rimRs[Math.floor(rimRs.length * 0.05)]
     : 0.055;
   const floorY = upper.boundingBox!.min.y + 0.028;
+  const soilY = yLip - SOIL_BELOW_RIM;
+  // Clear radius of the inner wall per angle, from just under the soil line to
+  // just above it — the soil surface is shaped to this, so it can't touch the wall.
+  const soil = measureSoilProfile(upper, mouth, soilY - 0.012, soilY + 0.004);
   const frontZ = upper.boundingBox!.max.z;
   const screen = {
     x: mouth.x,
@@ -203,6 +211,9 @@ function splitAssembled(source: THREE.BufferGeometry) {
     mouth,
     /** Clear aperture inside the rim lip — use for soil containment. */
     mouthInnerRadius,
+    /** Soil surface height and the wall profile it fills. */
+    soilY,
+    soil,
     floorY,
     screen,
     baseHeight: base.boundingBox!.max.y - base.boundingBox!.min.y,
@@ -213,20 +224,43 @@ function splitAssembled(source: THREE.BufferGeometry) {
   };
 }
 
+const partsCache = new WeakMap<THREE.BufferGeometry, ReturnType<typeof splitAssembled>>();
+
 export function usePrototypeParts() {
   const geom = useLoader(STLLoader, STL_SRC);
-  return useMemo(() => splitAssembled(geom), [geom]);
+  return useMemo(() => {
+    let parts = partsCache.get(geom);
+    if (!parts) {
+      parts = splitAssembled(geom);
+      partsCache.set(geom, parts);
+    }
+    return parts;
+  }, [geom]);
 }
 
-export function prototypeEnvelope(opts: { open?: boolean } = {}) {
+/** Plant crown top above the table (m) — tallest leaf tip ≈ 9 cm over the soil. */
+export const PLANT_TOP = 0.2;
+
+export function prototypeEnvelope(opts: { open?: boolean; plant?: boolean } = {}) {
   const hy = 0.066;
   const open = opts.open ? 0.04 : 0;
+  // With foliage the subject runs from the table to the crown, so frame its
+  // centre higher and a little wider rather than cropping the leaves.
+  const plantLift = opts.plant ? 0.016 : 0;
   return {
     yMin: -open,
-    yMax: hy * 2,
-    cy: hy - open * 0.35,
-    radius: 0.12 + open * 0.15,
+    yMax: opts.plant ? PLANT_TOP : hy * 2,
+    cy: hy - open * 0.35 + plantLift,
+    radius: 0.12 + open * 0.15 + (opts.plant ? 0.012 : 0),
   };
+}
+
+function PlantInMouth({ parts }: { parts: ReturnType<typeof splitAssembled> }) {
+  return (
+    <group position={[parts.mouth.x, parts.soilY, parts.mouth.z]}>
+      <Sprout profile={parts.soil} />
+    </group>
+  );
 }
 
 /** Soft toy bezel for Screen module demos — face-parallel discs (XY → +Z). */
@@ -387,12 +421,15 @@ export function WaterFill({
 
 export function PrototypeMesh({
   explode = 0,
+  plant = false,
   screen = false,
   screenScale = 1.12,
   showWicks = false,
   water = 0,
 }: {
   explode?: number | (() => number);
+  /** Potted pothos — rides with the pot when it lifts / unscrews. */
+  plant?: boolean;
   screen?: boolean;
   screenScale?: number;
   showWicks?: boolean;
@@ -452,6 +489,7 @@ export function PrototypeMesh({
       <group ref={upperRef}>
         <mesh geometry={parts.upper} material={bodyMat} castShadow receiveShadow />
         {screen ? <ScreenCue position={parts.screen} scale={screenScale} /> : null}
+        {plant ? <PlantInMouth parts={parts} /> : null}
       </group>
     </group>
   );
@@ -488,7 +526,22 @@ export function WarmRoomLights({
       {/* Soft wrap — photo is low-contrast, even, warm-neutral */}
       <hemisphereLight args={[hemiSky, hemiGround, dark ? 0.32 : neutral ? 0.7 : 0.78]} />
       <ambientLight intensity={dark ? 0.08 : 0.22} color={dark ? '#c8d0cc' : '#fff8f2'} />
-      <directionalLight position={keyPos} intensity={key} color={keyColor} />
+      {/* Key softbox casts the only shadows: leaves onto soil, rim and each other. */}
+      <directionalLight
+        position={keyPos}
+        intensity={key}
+        color={keyColor}
+        castShadow={!lite}
+        shadow-mapSize={[1024, 1024]}
+        shadow-camera-left={-0.2}
+        shadow-camera-right={0.2}
+        shadow-camera-top={0.2}
+        shadow-camera-bottom={-0.2}
+        shadow-camera-near={0.8}
+        shadow-camera-far={3.4}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.0006}
+      />
       {!lite ? (
         <>
           {/* Broad fill opposite the softbox — kills hard STL facet shading */}
@@ -512,7 +565,8 @@ export function WarmRoomLights({
       ) : null}
       {ground > 0 ? (
         <>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.001, 0]} receiveShadow>
+          {/* Ground stays shadow-map free — ContactShadows owns the soft pool. */}
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.001, 0]}>
             <circleGeometry args={[ground, segs]} />
             <meshStandardMaterial color={floorColor} roughness={0.97} metalness={0} />
           </mesh>
