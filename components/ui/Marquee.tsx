@@ -6,19 +6,27 @@ import { getLenis } from '@/lib/lenis';
 import { prefersReducedMotion } from '@/lib/scroll';
 
 /**
- * The page's one continuous loop. It idles at walking pace, and the scroll
- * leans on it: read faster and it runs faster, scroll back up and it turns
- * round, then it settles back to its own speed.
+ * Continuous horizontal loop. Two identical halves so xPercent: -50
+ * seams forever; scroll velocity nudges speed/direction.
  */
 export default function Marquee({ text }: { text: string }) {
+  const root = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const wrap = root.current;
     const el = track.current;
-    if (!el || prefersReducedMotion()) return;
-    const loop = gsap.to(el, { xPercent: -50, duration: 38, ease: 'none', repeat: -1 });
-    // Start deep inside the repeat so running backwards never hits time zero.
-    loop.totalTime(38 * 400);
+    if (!wrap || !el || prefersReducedMotion()) return;
+
+    // Four copies → two equal halves; plenty of text on wide screens.
+    const loop = gsap.to(el, {
+      xPercent: -50,
+      duration: 42,
+      ease: 'none',
+      repeat: -1,
+    });
+    loop.totalTime(42 * 200);
+
     let dir = 1;
     const tick = () => {
       const v = getLenis()?.velocity ?? 0;
@@ -26,6 +34,7 @@ export default function Marquee({ text }: { text: string }) {
       const target = dir * (1 + Math.min(6, Math.abs(v) * 0.22));
       loop.timeScale(loop.timeScale() + (target - loop.timeScale()) * 0.08);
     };
+
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) {
         loop.play();
@@ -35,19 +44,25 @@ export default function Marquee({ text }: { text: string }) {
         gsap.ticker.remove(tick);
       }
     });
-    io.observe(el);
+    io.observe(wrap);
+
     return () => {
       io.disconnect();
       gsap.ticker.remove(tick);
       loop.kill();
     };
-  }, []);
+  }, [text]);
+
+  const copies = [0, 1, 2, 3];
 
   return (
-    <div className="marquee" aria-hidden="true">
+    <div className="marquee" ref={root} aria-hidden="true">
       <div className="marquee-track" ref={track}>
-        <span className="marquee-item">{text}</span>
-        <span className="marquee-item">{text}</span>
+        {copies.map((i) => (
+          <span className="marquee-item" key={i}>
+            {text}
+          </span>
+        ))}
       </div>
     </div>
   );
