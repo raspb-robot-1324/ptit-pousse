@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
+import * as THREE from 'three';
 import Sprout from '@/components/three/Sprout';
 import {
   PrototypeMesh,
@@ -15,7 +16,7 @@ import { prefersReducedMotion, useMediaQuery } from '@/lib/scroll';
 function PlantInMouth() {
   const parts = usePrototypeParts();
   return (
-    <group position={[parts.mouth.x, parts.mouth.y - 0.012, parts.mouth.z]} scale={0.88}>
+    <group position={[parts.mouth.x, parts.mouth.y - 0.012, parts.mouth.z]} scale={0.95}>
       <Sprout />
     </group>
   );
@@ -88,6 +89,10 @@ export default function ProductThumb({
         gl={{ antialias: true, alpha: false, powerPreference: mobile ? 'low-power' : 'high-performance' }}
         camera={{ fov: 32, near: 0.01, far: 4 }}
         style={{ width: '100%', height: '100%', display: 'block' }}
+        onCreated={({ gl }) => {
+          gl.toneMapping = THREE.ACESFilmicToneMapping;
+          gl.toneMappingExposure = 1.15;
+        }}
       >
         <ThumbScene screen={screen} lite={mobile || reduced} />
       </Canvas>

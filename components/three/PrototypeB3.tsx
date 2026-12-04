@@ -2,9 +2,11 @@
 
 import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useFrame, useLoader } from '@react-three/fiber';
+import { ContactShadows } from '@react-three/drei';
 import * as THREE from 'three';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { signals } from '@/lib/signals';
+import { TEX, prepMap } from '@/components/three/studio-textures';
 
 export const STL_SRC = '/models/PP_draft_B3.stl';
 
@@ -19,62 +21,46 @@ const WICK_HOLES: [number, number][] = [
 ];
 
 /**
- * Studio photo cream — eggshell PLA sampled from `ptit-pousse-photo-model.webp`.
- * `#F2F0E9` body / `#EBE6DE` infinity floor match the brief’s soft beige studio.
+ * Studio photo cream — sampled RGB ≈ (234,224,215) from the product shot.
+ * Floor matches the soft beige infinity paper behind the pot.
  */
-export const PRINT_BODY = '#f3efe8';
-export const PRINT_BASE = '#ebe5dc';
-export const STUDIO_FLOOR = '#ebe6de';
+export const PRINT_BODY = '#eadfd6';
+export const PRINT_BASE = '#e4d8ce';
+export const STUDIO_FLOOR = '#f0ebe4';
 
 /**
- * Soft FDM layer bump — photo layer lines are fine and low-contrast, not carved ribs.
- * Kept as bump (not aggressive normals) so cream walls stay soft under studio light.
- */
-function makeFdmBumpMap(): THREE.CanvasTexture | null {
-  if (typeof document === 'undefined') return null;
-  const canvas = document.createElement('canvas');
-  canvas.width = 4;
-  canvas.height = 512;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
-  ctx.fillStyle = '#8a8a8a';
-  ctx.fillRect(0, 0, 4, 512);
-  for (let y = 0; y < 512; y += 3) {
-    ctx.fillStyle = y % 9 === 0 ? '#7a7a7a' : '#848484';
-    ctx.fillRect(0, y, 4, 1);
-  }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(1, 8);
-  tex.colorSpace = THREE.NoColorSpace;
-  return tex;
-}
-
-/**
- * Matte FDM PLA via MeshPhysicalMaterial — high roughness, zero metalness /
- * clearcoat so cream walls match the studio product photo, not a grey STL toy.
- * Shared by hero / anatomy / features / companion (interactive mesh path).
+ * Matte FDM PLA — photo-derived albedo / bump / roughness so layer lines and
+ * eggshell tone match `ptit-pousse-photo-model.webp` under soft studio light.
  */
 function usePrintMaterial(color = PRINT_BODY) {
+  const [albedo, bump, rough] = useLoader(THREE.TextureLoader, [
+    TEX.fdmAlbedo,
+    TEX.fdmBump,
+    TEX.fdmRough,
+  ]);
   return useMemo(() => {
-    const bumpMap = makeFdmBumpMap();
+    prepMap(albedo, { repeat: [1, 6], colorSpace: THREE.SRGBColorSpace, anisotropy: 8 });
+    prepMap(bump, { repeat: [1, 10], anisotropy: 4 });
+    prepMap(rough, { repeat: [1, 6], anisotropy: 4 });
     const mat = new THREE.MeshPhysicalMaterial({
+      // Tint on top of photo-derived cream albedo
       color,
-      // No albedo map multiply — keeps eggshell cream true to `#F2F0E9`.
-      roughness: 0.9,
+      map: albedo,
+      bumpMap: bump,
+      // Photo layer lines: readable under soft studio light
+      bumpScale: 0.00055,
+      roughnessMap: rough,
+      roughness: 0.84,
       metalness: 0,
-      clearcoat: 0,
-      reflectivity: 0.04,
-      sheen: 0.08,
-      sheenRoughness: 0.9,
-      sheenColor: new THREE.Color('#efeae3'),
-      bumpMap,
-      // Barely-there ridges — photo FDM is felt more than seen at hero distance.
-      bumpScale: 0.00022,
+      clearcoat: 0.06,
+      clearcoatRoughness: 0.88,
+      reflectivity: 0.05,
+      sheen: 0.22,
+      sheenRoughness: 0.78,
+      sheenColor: new THREE.Color('#f4eee6'),
       side: THREE.DoubleSide,
     });
-    // Whisper of Y banding so flats don’t look injection-moulded.
+    // Object-Y micro bands reinforce FDM when cylindrical UVs stretch on facets.
     mat.onBeforeCompile = (shader) => {
       shader.vertexShader = shader.vertexShader
         .replace(
@@ -93,13 +79,14 @@ function usePrintMaterial(color = PRINT_BODY) {
         .replace(
           '#include <color_fragment>',
           `#include <color_fragment>
-           float band = sin(vPrintPos.y * 2800.0);
-           diffuseColor.rgb *= 0.985 + 0.015 * band;`,
+           float band = sin(vPrintPos.y * 3200.0);
+           float micro = sin(vPrintPos.y * 7800.0);
+           diffuseColor.rgb *= 0.972 + 0.022 * band + 0.008 * micro;`,
         );
     };
-    mat.customProgramCacheKey = () => `print-fdm-soft-${color}`;
+    mat.customProgramCacheKey = () => `print-fdm-photo-${color}`;
     return mat;
-  }, [color]);
+  }, [color, albedo, bump, rough]);
 }
 
 function bboxOf(geo: THREE.BufferGeometry) {
@@ -291,7 +278,7 @@ export function CottonWicks({
   const mat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: '#e8dcc4',
+        color: '#efe4ce',
         roughness: 1,
         metalness: 0,
       }),
@@ -408,9 +395,7 @@ export function PrototypeMesh({
   useLayoutEffect(() => {
     return () => {
       bodyMat.dispose();
-      bodyMat.bumpMap?.dispose();
       baseMat.dispose();
-      baseMat.bumpMap?.dispose();
     };
   }, [bodyMat, baseMat]);
 
@@ -456,7 +441,10 @@ export function PrototypeMesh({
   );
 }
 
-/** Soft ground — keep small so the disc is not a clipped square. */
+/**
+ * Soft studio matching the product photo: large softbox upper-front-left,
+ * warm-neutral beige ground, contact shadow falling right/back.
+ */
 export function WarmRoomLights({
   dark = false,
   ground = 0.16,
@@ -470,49 +458,64 @@ export function WarmRoomLights({
   neutral?: boolean;
   lite?: boolean;
 }) {
-  // Softbox upper-front-left — matches `ptit-pousse-photo-model.webp` (shadow falls right/back).
-  const key = dark ? 1.15 : neutral ? 1.5 : 1.32;
-  const hemiSky = dark ? '#6a7a72' : neutral ? '#fafafa' : '#faf7f3';
-  const hemiGround = dark ? '#1a1c1b' : neutral ? '#cfd2d0' : '#d4cdc4';
-  const keyColor = dark ? '#dfe8e2' : neutral ? '#ffffff' : '#fff9f3';
-  const fillColor = dark ? '#b8c4d4' : neutral ? '#e6ebf0' : '#dce4ec';
-  const rimColor = dark ? '#ffe8d2' : neutral ? '#eef1f4' : '#ffe8da';
-  const floorColor = dark ? '#1c1f1e' : neutral ? '#eef0ee' : STUDIO_FLOOR;
+  const key = dark ? 1.05 : neutral ? 1.45 : 1.18;
+  const hemiSky = dark ? '#6a7a72' : neutral ? '#fafafa' : '#faf8f5';
+  const hemiGround = dark ? '#1a1c1b' : neutral ? '#cfd2d0' : '#ddd6cc';
+  const keyColor = dark ? '#dfe8e2' : neutral ? '#ffffff' : '#fffaf4';
+  const fillColor = dark ? '#b8c4d4' : neutral ? '#e6ebf0' : '#e8eef4';
+  const rimColor = dark ? '#ffe8d2' : neutral ? '#eef1f4' : '#ffe9dc';
+  const floorColor = dark ? '#1c1f1e' : neutral ? '#f7f7f7' : STUDIO_FLOOR;
   const segs = lite ? 32 : 64;
+  const keyPos = dark || neutral ? ([0.9, 1.4, 0.55] as const) : ([-0.85, 1.85, 0.7] as const);
   return (
     <>
-      <hemisphereLight args={[hemiSky, hemiGround, dark ? 0.35 : neutral ? 0.72 : 0.68]} />
-      <directionalLight
-        position={dark || neutral ? [0.9, 1.4, 0.55] : [-0.72, 1.65, 0.55]}
-        intensity={key}
-        color={keyColor}
-      />
+      {/* Soft wrap — photo is low-contrast, even, warm-neutral */}
+      <hemisphereLight args={[hemiSky, hemiGround, dark ? 0.32 : neutral ? 0.7 : 0.78]} />
+      <ambientLight intensity={dark ? 0.08 : 0.22} color={dark ? '#c8d0cc' : '#fff8f2'} />
+      <directionalLight position={keyPos} intensity={key} color={keyColor} />
       {!lite ? (
         <>
+          {/* Broad fill opposite the softbox — kills hard STL facet shading */}
           <directionalLight
-            position={[0.85, 0.6, -0.45]}
-            intensity={dark ? 0.35 : neutral ? 0.5 : 0.36}
+            position={[1.1, 0.85, -0.25]}
+            intensity={dark ? 0.32 : neutral ? 0.48 : 0.42}
             color={fillColor}
           />
           <directionalLight
-            position={[0.2, 0.5, 1.15]}
-            intensity={dark ? 0.25 : neutral ? 0.22 : 0.24}
+            position={[0.15, 0.55, 1.25]}
+            intensity={dark ? 0.22 : neutral ? 0.2 : 0.2}
             color={rimColor}
+          />
+          {/* Soft bounce from the beige infinity floor */}
+          <directionalLight
+            position={[0.1, -0.35, 0.2]}
+            intensity={dark ? 0 : 0.16}
+            color="#f0e8de"
           />
         </>
       ) : null}
       {ground > 0 ? (
         <>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.001, 0]} receiveShadow={!lite}>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.001, 0]} receiveShadow>
             <circleGeometry args={[ground, segs]} />
-            <meshStandardMaterial color={floorColor} roughness={0.98} metalness={0} />
+            <meshStandardMaterial color={floorColor} roughness={0.97} metalness={0} />
           </mesh>
           {!lite ? (
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.012, 0.0005, -0.008]} renderOrder={-1}>
-              <circleGeometry args={[ground * 0.58, 48]} />
-              <meshBasicMaterial color="#000000" transparent opacity={dark ? 0.35 : 0.1} depthWrite={false} />
+            <ContactShadows
+              position={[0.01, 0.0008, -0.006]}
+              opacity={dark ? 0.55 : 0.38}
+              scale={ground * 2.4}
+              blur={dark ? 2.2 : 2.8}
+              far={0.35}
+              resolution={lite ? 256 : 512}
+              color="#1a1510"
+            />
+          ) : (
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.01, 0.0005, -0.006]} renderOrder={-1}>
+              <circleGeometry args={[ground * 0.55, 32]} />
+              <meshBasicMaterial color="#000000" transparent opacity={0.12} depthWrite={false} />
             </mesh>
-          ) : null}
+          )}
         </>
       ) : null}
     </>
