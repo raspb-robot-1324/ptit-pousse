@@ -73,8 +73,8 @@ export default function ProductThumb({
       <Canvas
         // Pause offscreen; on-screen loop stays light (sway already respects reduced motion).
         frameloop={onScreen ? 'always' : 'never'}
-        dpr={mobile ? [1, 1.25] : [1, 1.5]}
-        gl={{ antialias: !mobile, alpha: false, powerPreference: mobile ? 'low-power' : 'high-performance' }}
+        dpr={mobile ? [1, 1.5] : [1, 1.5]}
+        gl={{ antialias: true, alpha: false, powerPreference: mobile ? 'low-power' : 'high-performance' }}
         camera={{ fov: 32, near: 0.01, far: 4 }}
         style={{ width: '100%', height: '100%', display: 'block' }}
         onCreated={({ gl }) => {
