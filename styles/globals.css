@@ -29,6 +29,7 @@
 
 html {
   background: var(--light);
+  color-scheme: light;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -178,8 +179,19 @@ html[data-locale="fr"] .faq-q { font-size: clamp(0.975rem, 1.5vw, 1.2rem); }
   cursor: pointer; text-align: center;
   transition: background 0.35s var(--ease), color 0.35s var(--ease), border-color 0.35s var(--ease), transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
 }
-.btn .arrow { display: inline-block; transition: transform 0.45s var(--ease); }
-.btn:hover .arrow { transform: translate(2px, 2px); }
+.btn .arrow {
+  display: inline-block; width: 0.75em; height: 0.75em; flex-shrink: 0;
+  transition: transform 0.45s var(--ease);
+}
+.btn:hover .arrow[data-dir="ne"] { transform: translate(2px, -2px); }
+.btn:hover .arrow[data-dir="se"] { transform: translate(2px, 2px); }
+.btn:hover .arrow[data-dir="e"] { transform: translate(3px, 0); }
+.btn:hover .arrow[data-dir="n"] { transform: translate(0, -3px); }
+.btn:hover .arrow:not([data-dir]) { transform: translate(2px, -2px); }
+.footer-arrow {
+  display: inline-block; width: 0.7em; height: 0.7em; margin-left: 0.15em;
+  vertical-align: -0.05em;
+}
 .btn:disabled { opacity: 0.32; cursor: not-allowed; }
 
 .btn-primary { background: var(--ink); color: var(--light); border-color: var(--ink); }
@@ -789,7 +801,10 @@ html[data-locale="fr"] .faq-q { font-size: clamp(0.975rem, 1.5vw, 1.2rem); }
 @keyframes cart-in { from { transform: translate3d(100%, 0, 0); } to { transform: none; } }
 .cart-head { display: flex; align-items: center; justify-content: space-between; padding: 1.3rem 1.5rem; border-bottom: 1px solid var(--ink); }
 .cart-head h2 { font-size: 1.15rem; letter-spacing: -0.03em; margin: 0; }
-.cart-close { font-size: 0.75rem; opacity: 0.6; background: none; border: 0; cursor: pointer; }
+.cart-close {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  font-size: 0.75rem; opacity: 0.6; background: none; border: 0; cursor: pointer;
+}
 .cart-close:hover { opacity: 1; }
 .cart-body { flex: 1; overflow-y: auto; padding: 1rem 1.5rem; }
 .cart-line { display: flex; gap: 0.85rem; align-items: flex-start; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid rgba(0,0,0,0.14); }
@@ -966,11 +981,29 @@ html[data-locale="fr"] .faq-q { font-size: clamp(0.975rem, 1.5vw, 1.2rem); }
   .section-head, .gallery-head, .benefits-head, .shop-head, .arch-head { grid-template-columns: 1fr; gap: 1.2rem; }
   .head-lede, .gallery-lead, .benefits-intro, .shop-intro, .arch-intro { justify-self: start; }
 
-  /* hero: object top-right, type bottom-left, then the object takes the room */
-  .hero-grid { grid-template-columns: 1fr; align-items: end; padding-top: calc(var(--nav-h) + 0.5rem); padding-bottom: calc(var(--bar-h) + 5.5rem); }
-  .hero-slot { position: absolute; top: calc(var(--nav-h) + 0.5rem); right: -6%; width: 76%; height: 40svh; min-height: 0; margin: 0; }
+  /* hero: headline first; pot secondary below/aside — never covering the H1 */
+  .hero-grid {
+    grid-template-columns: 1fr;
+    align-items: start;
+    align-content: start;
+    padding-top: calc(var(--nav-h) + 0.5rem);
+    padding-bottom: calc(var(--bar-h) + 1.8rem);
+  }
+  .hero-copy { z-index: 5; max-width: 100%; }
+  .hero-slot {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: min(68%, 17.5rem);
+    height: min(30svh, 13rem);
+    min-height: 0;
+    margin: 0.35rem 0 0 auto;
+    opacity: 0.7;
+    z-index: 1;
+    pointer-events: none;
+  }
   .hero-sub { max-width: 32ch; font-size: 0.95rem; }
-  .hero-actions { margin-bottom: 3.2rem; }
+  .hero-actions { margin-bottom: 0.6rem; }
   .hero-foot { padding-bottom: calc(var(--bar-h) + 1.6rem); }
   .hero-foot-in { font-size: 0.6875rem; }
   html[data-locale="fr"] .d1 { font-size: clamp(2.3rem, 11vw, 4.8rem); }
@@ -1028,7 +1061,8 @@ html[data-locale="fr"] .faq-q { font-size: clamp(0.975rem, 1.5vw, 1.2rem); }
   .shop-grid, .shop-grid-2 { grid-template-columns: 1fr 1fr; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .footer-grid > div:first-child { grid-column: 1 / -1; }
-  .bottom-bar .promise:nth-child(n+2) { display: none; }
+  /* Hide “build it up / take it apart / keep it alive” (and FR) on mobile */
+  .bottom-bar .bar-left { display: none; }
   .faq-head { grid-template-columns: 1fr; }
 }
 
@@ -1564,4 +1598,79 @@ button.pp-cal-cell { cursor: pointer; }
   }
   .context-line:first-child { visibility: visible; }
   .callout { visibility: visible; }
+}
+
+/* ======================================================= OS dark mode
+   Keep intentional light/dark rooms as designed. Fix floating chrome and
+   content pages so system dark mode does not leave them unreadable. */
+
+@media (prefers-color-scheme: dark) {
+  html { color-scheme: light dark; }
+
+  .is-scrolled:not(.header-dark) .site-header {
+    background: rgba(18, 18, 18, 0.9);
+    color: #f5f5f5;
+  }
+  .mobile-menu {
+    background: #121212;
+    color: #f5f5f5;
+  }
+  .mobile-menu a { border-bottom-color: rgba(255, 255, 255, 0.14); }
+
+  .buy-dock {
+    background: rgba(28, 28, 28, 0.94);
+    color: #f5f5f5;
+  }
+
+  .cart-panel {
+    background: #141414;
+    color: #f5f5f5;
+    border-left-color: #f5f5f5;
+  }
+  .cart-head,
+  .cart-foot,
+  .cart-row.total { border-color: #f5f5f5; }
+  .cart-line { border-bottom-color: rgba(255, 255, 255, 0.14); }
+  .cart-line-media { background: #222; }
+  .cart-qty button { border-color: #f5f5f5; }
+  .cart-qty button:hover { background: #f5f5f5; color: #141414; }
+  .ship-option {
+    border-color: rgba(255, 255, 255, 0.22);
+    background: #1c1c1c;
+  }
+  .ship-option.is-selected {
+    background: #f5f5f5;
+    color: #141414;
+    border-color: #f5f5f5;
+  }
+
+  .content-page,
+  .content-hero,
+  .site-footer {
+    background: #121212;
+    color: #f5f5f5;
+  }
+  .footer-bottom { border-top-color: rgba(255, 255, 255, 0.14); }
+  .guide-card,
+  .content-facts,
+  .product-page-includes,
+  .product-page-media,
+  .guide-card-media,
+  .guide-hero-fig img {
+    border-color: #f5f5f5;
+  }
+  .content-facts li,
+  .guide-faq > div,
+  .content-table th,
+  .content-table td,
+  .product-page-includes li {
+    border-bottom-color: rgba(255, 255, 255, 0.14);
+  }
+  .product-page-media { background: #1a1a1a; }
+
+  .status-inner,
+  .pp-form,
+  .pp-panel {
+    color: #f5f5f5;
+  }
 }

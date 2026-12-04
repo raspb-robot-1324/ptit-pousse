@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import StatusPage from '@/components/chrome/StatusPage';
+import { ArrowIcon } from '@/components/ui/Icons';
 
 export default function Error({
   error,
@@ -33,7 +34,7 @@ export default function Error({
       actions={
         <>
           <button type="button" className="btn btn-primary btn-cta" onClick={reset}>
-            Try again <span className="arrow" aria-hidden="true">↗</span>
+            Try again <ArrowIcon dir="ne" />
           </button>
           <Link href="/" className="text-link">
             Home →

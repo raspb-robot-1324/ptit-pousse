@@ -18,7 +18,7 @@ import { signals } from '@/lib/signals';
 function PlantInMouth() {
   const parts = usePrototypeParts();
   return (
-    <group position={[parts.mouth.x, parts.mouth.y - 0.004, parts.mouth.z]} scale={0.95}>
+    <group position={[parts.mouth.x, parts.mouth.y + 0.002, parts.mouth.z]} scale={0.95}>
       <Sprout />
     </group>
   );

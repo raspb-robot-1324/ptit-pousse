@@ -3,10 +3,11 @@
 import { useUi } from '@/lib/i18n/LocaleProvider';
 
 /**
- * A fixed bar at the bottom of the viewport: three plain promises on the left,
- * the chapter being read and a live scroll readout on the right. Difference
- * blend, so it reads on every room without being restyled per section.
- * Motion.tsx writes the chapter, the line and the percentage directly.
+ * A fixed bar at the bottom of the viewport: three plain promises on the left
+ * (desktop only — `.bar-left` is hidden on mobile), the chapter being read and
+ * a live scroll readout on the right. Difference blend, so it reads on every
+ * room without being restyled per section. Motion.tsx writes the chapter, the
+ * line and the percentage directly.
  */
 export default function BottomBar() {
   const ui = useUi();

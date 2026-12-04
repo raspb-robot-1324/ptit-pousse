@@ -10,6 +10,7 @@ import { getLenis } from '@/lib/lenis';
 import { localePath, stripLocale } from '@/lib/i18n/paths';
 import { isPayableVariantId, isWaitlistVariantId } from '@/lib/commerce/variants';
 import WaitlistFields, { emptyWaitlistForm, type WaitlistFormState } from '@/components/store/WaitlistFields';
+import { CloseIcon } from '@/components/ui/Icons';
 
 const ProductThumb = dynamic(() => import('@/components/three/ProductThumb'), { ssr: false });
 
@@ -130,7 +131,9 @@ export default function CartDrawer() {
       <aside className="cart-panel" role="dialog" aria-modal="true" aria-label={ui.cartTitle} data-lenis-prevent>
         <header className="cart-head">
           <h2>{ui.cartTitle}</h2>
-          <button type="button" className="cart-close" onClick={() => setOpen(false)} aria-label={ui.close}>{ui.cartClose}</button>
+          <button type="button" className="cart-close" onClick={() => setOpen(false)} aria-label={ui.close}>
+            {ui.cartClose} <CloseIcon />
+          </button>
         </header>
 
         <div className="cart-body">

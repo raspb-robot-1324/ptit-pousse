@@ -382,10 +382,13 @@ export function WarmRoomLights({
   ground = 0.16,
   /** Cool daylight for product thumbs — avoids browning cream PLA. */
   neutral = false,
+  /** One key light only — for small mobile thumbs. */
+  lite = false,
 }: {
   dark?: boolean;
   ground?: number;
   neutral?: boolean;
+  lite?: boolean;
 }) {
   const key = dark ? 1.15 : neutral ? 1.5 : 1.45;
   const hemiSky = dark ? '#6a7a72' : neutral ? '#fafafa' : '#f7f2e8';
@@ -394,30 +397,37 @@ export function WarmRoomLights({
   const fillColor = dark ? '#b8c4d4' : neutral ? '#e6ebf0' : '#b8c4d4';
   const rimColor = dark ? '#ffe8d2' : neutral ? '#eef1f4' : '#ffe8d2';
   const floorColor = dark ? '#1c1f1e' : neutral ? '#eef0ee' : '#ebe6db';
+  const segs = lite ? 32 : 64;
   return (
     <>
       <hemisphereLight args={[hemiSky, hemiGround, dark ? 0.35 : neutral ? 0.72 : 0.55]} />
       <directionalLight position={[0.9, 1.4, 0.55]} intensity={key} color={keyColor} />
-      <directionalLight
-        position={[-0.7, 0.55, -0.6]}
-        intensity={dark ? 0.35 : neutral ? 0.5 : 0.48}
-        color={fillColor}
-      />
-      <directionalLight
-        position={[0.1, 0.4, 1.1]}
-        intensity={dark ? 0.25 : neutral ? 0.22 : 0.32}
-        color={rimColor}
-      />
+      {!lite ? (
+        <>
+          <directionalLight
+            position={[-0.7, 0.55, -0.6]}
+            intensity={dark ? 0.35 : neutral ? 0.5 : 0.48}
+            color={fillColor}
+          />
+          <directionalLight
+            position={[0.1, 0.4, 1.1]}
+            intensity={dark ? 0.25 : neutral ? 0.22 : 0.32}
+            color={rimColor}
+          />
+        </>
+      ) : null}
       {ground > 0 ? (
         <>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.001, 0]} receiveShadow>
-            <circleGeometry args={[ground, 64]} />
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.001, 0]} receiveShadow={!lite}>
+            <circleGeometry args={[ground, segs]} />
             <meshStandardMaterial color={floorColor} roughness={0.95} metalness={0} />
           </mesh>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.0005, 0]} renderOrder={-1}>
-            <circleGeometry args={[ground * 0.65, 48]} />
-            <meshBasicMaterial color="#000000" transparent opacity={dark ? 0.35 : 0.14} depthWrite={false} />
-          </mesh>
+          {!lite ? (
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.0005, 0]} renderOrder={-1}>
+              <circleGeometry args={[ground * 0.65, 48]} />
+              <meshBasicMaterial color="#000000" transparent opacity={dark ? 0.35 : 0.14} depthWrite={false} />
+            </mesh>
+          ) : null}
         </>
       ) : null}
     </>

@@ -4,6 +4,7 @@ import Image from 'next/image';
 import SplitText from '@/components/ui/SplitText';
 import Marquee from '@/components/ui/Marquee';
 import Statement from '@/components/sections/Statement';
+import { ArrowIcon } from '@/components/ui/Icons';
 import { useProduct, useLocale } from '@/lib/i18n/LocaleProvider';
 import { fromPriceCents } from '@/lib/product-data';
 import { siteConfig } from '@/lib/site-config';
@@ -51,7 +52,7 @@ export default function FinalCta() {
           </p>
           <div className="final-actions" data-reveal="up">
             <a href="#shop" className="btn btn-primary btn-cta" data-magnetic>
-              {product.cta.buyModule} <span className="arrow" aria-hidden="true">↗</span>
+              {product.cta.buyModule} <ArrowIcon dir="ne" />
             </a>
             <p className="final-price">
               {product.cta.fromLabel} <b>{formatMoney(fromCents)}</b>

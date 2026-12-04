@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useStore } from '@/components/store/StoreProvider';
+import { ArrowIcon } from '@/components/ui/Icons';
 import { useProduct, useUi, useLocale } from '@/lib/i18n/LocaleProvider';
 
 /**
@@ -37,7 +38,7 @@ export default function SectionCta({ className = '' }: { className?: string }) {
       <p className="section-cta-lead">{product.cta.sectionLead}</p>
       <div className="section-cta-actions">
         <a href="#shop" className="btn btn-primary btn-cta" data-magnetic>
-          {product.cta.buyNow} <span className="arrow" aria-hidden="true">↘</span>
+          {product.cta.buyNow} <ArrowIcon dir="se" />
         </a>
         {core && (
           <button

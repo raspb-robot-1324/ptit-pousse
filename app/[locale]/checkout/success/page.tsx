@@ -3,6 +3,7 @@ import Link from 'next/link';
 import ClearCart from '@/components/store/ClearCart';
 import StatusPage from '@/components/chrome/StatusPage';
 import SiteFooter from '@/components/chrome/SiteFooter';
+import { ArrowIcon } from '@/components/ui/Icons';
 import { getStripe } from '@/lib/stripe';
 import { isLocale, localePath } from '@/lib/i18n/paths';
 import { getTorontoParts } from '@/lib/pickup/hours';
@@ -93,7 +94,7 @@ export default async function CheckoutSuccess({
           actions={
             <>
               <Link href={localePath(locale, '/')} className="btn btn-primary btn-cta">
-                Back home <span className="arrow" aria-hidden="true">↗</span>
+                Back home <ArrowIcon dir="ne" />
               </Link>
               <Link href={localePath(locale, '/guide/')} className="text-link">
                 Read a guide →
@@ -119,7 +120,7 @@ export default async function CheckoutSuccess({
           actions={
             <>
               <Link href="/#shop" className="btn btn-primary btn-cta">
-                Back to the shop <span className="arrow" aria-hidden="true">↗</span>
+                Back to the shop <ArrowIcon dir="ne" />
               </Link>
               <Link href="/" className="text-link">
                 Home →

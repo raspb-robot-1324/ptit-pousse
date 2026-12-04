@@ -88,7 +88,8 @@ export default function CharacterFace({
     if (!ctx) return;
 
     const S = 240;
-    const dpr = Math.min(typeof window !== 'undefined' ? window.devicePixelRatio : 1, 2);
+    const mobile = typeof window !== 'undefined' && window.innerWidth <= 860;
+    const dpr = Math.min(typeof window !== 'undefined' ? window.devicePixelRatio : 1, mobile ? 1 : 2);
     canvas.width = S * dpr;
     canvas.height = S * dpr;
     ctx.scale(dpr, dpr);

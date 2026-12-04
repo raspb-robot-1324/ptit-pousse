@@ -4,6 +4,7 @@ import Link from 'next/link';
 import ContentHeader from '@/components/content/ContentHeader';
 import SiteFooter from '@/components/chrome/SiteFooter';
 import PageJsonLd from '@/components/seo/PageJsonLd';
+import { ArrowIcon } from '@/components/ui/Icons';
 import { siteConfig } from '@/lib/site-config';
 import { buildPageMetadata, organizationLd, SITE_URL } from '@/lib/seo';
 import { isLocale, localePath } from '@/lib/i18n/paths';
@@ -109,7 +110,7 @@ export default function AboutPage({ params }: { params: { locale: string } }) {
 
             <p className="content-cta-row">
               <Link href="/#shop" className="btn btn-primary btn-cta">
-                Buy a module <span className="arrow" aria-hidden="true">↗</span>
+                Buy a module <ArrowIcon dir="ne" />
               </Link>
               <Link href={localePath(locale, "/guide/")} className="text-link">
                 Read the guides →

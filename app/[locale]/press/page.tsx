@@ -44,7 +44,7 @@ export default function PressPage() {
           { label: 'Press' },
         ]}
       />
-      <main className="wrap section" style={{ paddingBottom: '4rem' }}>
+      <main className="wrap section content-page" style={{ paddingBottom: '4rem' }}>
         <p className="body-copy" style={{ marginBottom: '2rem' }}>
           <a className="em" href={siteConfig.downloads.packZip} download>
             Download full pack (ZIP)

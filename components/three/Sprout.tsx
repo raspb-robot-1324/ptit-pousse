@@ -6,7 +6,7 @@ import * as THREE from 'three';
 
 /**
  * Pothos cluster for the B3 mouth — glossy heart-shaped leaves,
- * several stems, dark soil disc. Tuned to fit at ~0.9–1.0 scale.
+ * a short stem set, dark soil disc sitting near the pot rim.
  */
 
 interface LeafSpec {
@@ -21,19 +21,17 @@ interface LeafSpec {
   reach: number;
 }
 
+/** Four trailing leaves + one upright — readable cluster, not sparse sticks. */
 const LEAVES: LeafSpec[] = [
-  // Outer trailing leaves — spill slightly over the rim
-  { angle: 0.2, length: 1.12, lift: 0.028, tilt: 1.15, roll: 0.2, color: '#3a7a45', phase: 0, reach: 0.034 },
-  { angle: 1.35, length: 1.05, lift: 0.032, tilt: 1.05, roll: -0.25, color: '#4a8f52', phase: 0.8, reach: 0.036 },
-  { angle: 2.55, length: 0.98, lift: 0.026, tilt: 1.2, roll: 0.15, color: '#3f8248', phase: 1.6, reach: 0.033 },
-  { angle: 3.7, length: 1.08, lift: 0.03, tilt: 1.1, roll: -0.18, color: '#569c58', phase: 2.4, reach: 0.035 },
-  { angle: 4.9, length: 1.0, lift: 0.024, tilt: 1.18, roll: 0.22, color: '#3a7a45', phase: 3.2, reach: 0.037 },
-  { angle: 5.85, length: 0.95, lift: 0.029, tilt: 1.08, roll: -0.12, color: '#6aad5c', phase: 4.0, reach: 0.032 },
-  // Inner upright newer growth
-  { angle: 0.85, length: 0.78, lift: 0.055, tilt: 0.42, roll: 0.08, color: '#6aad5c', phase: 4.7, reach: 0.012 },
-  { angle: 2.9, length: 0.72, lift: 0.05, tilt: 0.5, roll: -0.1, color: '#5a9e5a', phase: 5.3, reach: 0.01 },
-  { angle: 4.4, length: 0.68, lift: 0.058, tilt: 0.35, roll: 0.05, color: '#6aad5c', phase: 5.9, reach: 0.009 },
+  { angle: 0.25, length: 1.1, lift: 0.034, tilt: 1.12, roll: 0.18, color: '#3a7a45', phase: 0, reach: 0.034 },
+  { angle: 1.7, length: 1.02, lift: 0.038, tilt: 1.05, roll: -0.22, color: '#4a8f52', phase: 1.1, reach: 0.035 },
+  { angle: 3.35, length: 1.06, lift: 0.032, tilt: 1.15, roll: 0.14, color: '#569c58', phase: 2.2, reach: 0.036 },
+  { angle: 4.95, length: 0.98, lift: 0.036, tilt: 1.08, roll: -0.16, color: '#3f8248', phase: 3.3, reach: 0.033 },
+  { angle: 2.55, length: 0.74, lift: 0.058, tilt: 0.4, roll: 0.06, color: '#6aad5c', phase: 4.4, reach: 0.011 },
 ];
+
+/** Soil sits just under the rim so it reads in three-quarter views. */
+const SOIL_Y = 0.01;
 
 /** Wide cordate / heart silhouette — broad lobes, pointed tip (pothos). */
 function makeLeafGeometry(): THREE.BufferGeometry {
@@ -74,12 +72,12 @@ export default function Sprout({ scale = 1 }: { scale?: number }) {
         const tip = dir
           .clone()
           .multiplyScalar(leaf.reach * Math.max(0.85, leaf.length * 0.92))
-          .setY(leaf.lift);
+          .setY(SOIL_Y + leaf.lift);
         const mid = dir
           .clone()
           .multiplyScalar(leaf.reach * 0.4)
-          .setY(leaf.lift * 0.55 + 0.008);
-        const base = dir.clone().multiplyScalar(0.004).setY(-0.001);
+          .setY(SOIL_Y + leaf.lift * 0.55 + 0.006);
+        const base = dir.clone().multiplyScalar(0.004).setY(SOIL_Y + 0.001);
         const curve = new THREE.CatmullRomCurve3([base, mid, tip]);
         const radius = leaf.reach > 0.02 ? 0.00125 : 0.00105;
         return {
@@ -105,13 +103,13 @@ export default function Sprout({ scale = 1 }: { scale?: number }) {
   });
 
   return (
-    <group ref={root} scale={scale} position={[0, -0.004, 0]}>
-      {/* Dark soil disc */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.002, 0]}>
+    <group ref={root} scale={scale} position={[0, 0, 0]}>
+      {/* Dark soil disc — raised to sit near the pot mouth */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, SOIL_Y, 0]}>
         <circleGeometry args={[0.034, 48]} />
         <meshStandardMaterial color="#2a221c" roughness={1} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.0012, 0]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, SOIL_Y + 0.0008, 0]}>
         <ringGeometry args={[0.016, 0.0335, 32]} />
         <meshStandardMaterial color="#1a1512" roughness={1} />
       </mesh>

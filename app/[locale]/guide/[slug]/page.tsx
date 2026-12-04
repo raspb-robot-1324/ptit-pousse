@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import ContentHeader from '@/components/content/ContentHeader';
 import SiteFooter from '@/components/chrome/SiteFooter';
 import PageJsonLd from '@/components/seo/PageJsonLd';
+import { ArrowIcon } from '@/components/ui/Icons';
 import { getGuide, guides } from '@/lib/content/guides';
 import { articleLd, buildPageMetadata } from '@/lib/seo';
 import { isLocale, localePath } from '@/lib/i18n/paths';
@@ -121,7 +122,7 @@ export default function GuidePage({ params }: { params: { locale: string; slug: 
 
           <p className="content-cta-row">
             <Link href={guide.cta.href} className="btn btn-primary btn-cta">
-              {guide.cta.label} <span className="arrow" aria-hidden="true">↗</span>
+              {guide.cta.label} <ArrowIcon dir="ne" />
             </Link>
             <Link href={localePath(locale, "/guide/")} className="text-link">
               All guides →

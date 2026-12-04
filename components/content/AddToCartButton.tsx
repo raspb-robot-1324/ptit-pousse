@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useStore } from '@/components/store/StoreProvider';
+import { ArrowIcon } from '@/components/ui/Icons';
 import { useProduct, useUi } from '@/lib/i18n/LocaleProvider';
 
 /** Minimal cart CTA for product pages (no full shop card chrome). */
@@ -31,9 +32,7 @@ export default function AddToCartButton({ variantId }: { variantId: 'A' | 'B' })
   return (
     <button type="button" className="btn btn-primary btn-cta" onClick={onAdd} data-magnetic>
       {sent ? product.cta.added : waitlist ? product.cta.preorder : product.cta.addToCart}
-      <span className="arrow" aria-hidden="true">
-        ↗
-      </span>
+      <ArrowIcon dir="ne" />
     </button>
   );
 }

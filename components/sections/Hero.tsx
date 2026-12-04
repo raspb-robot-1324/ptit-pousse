@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import StageView from '@/components/three/StageView';
 import { HeroScene } from '@/components/three/scenes';
+import { ArrowIcon } from '@/components/ui/Icons';
 import { gsap } from '@/lib/gsap';
 import { signals } from '@/lib/signals';
 import { useScene } from '@/lib/use-scene';
@@ -102,10 +103,10 @@ export default function Hero() {
 
               <div className="hero-actions hero-in">
                 <a href="#anatomy" className="btn btn-primary btn-lg" data-magnetic>
-                  {h.ctaPrimary} <span className="arrow" aria-hidden="true">↘</span>
+                  {h.ctaPrimary} <ArrowIcon dir="se" />
                 </a>
                 <a href="#shop" className="btn btn-primary btn-cta" data-magnetic>
-                  {h.ctaSecondary} <span className="arrow" aria-hidden="true">↗</span>
+                  {h.ctaSecondary} <ArrowIcon dir="ne" />
                 </a>
               </div>
             </div>

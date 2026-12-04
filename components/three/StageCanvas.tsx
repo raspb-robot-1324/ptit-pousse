@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { live, measureViews, useStage, type LiveView, type ViewEntry } from '@/components/three/stage-store';
 import { gsap } from '@/lib/gsap';
-import { useCanRender3D } from '@/lib/scroll';
+import { useCanRender3D, useMediaQuery } from '@/lib/scroll';
 
 let envTexture: THREE.Texture | null = null;
 
@@ -72,6 +72,7 @@ function Renderer() {
 export default function StageCanvas() {
   const views = useStage((s) => s.views);
   const can = useCanRender3D();
+  const mobile = useMediaQuery('(max-width: 860px)');
   const detach = useRef<(() => void) | null>(null);
 
   useEffect(() => () => detach.current?.(), []);
@@ -102,8 +103,13 @@ export default function StageCanvas() {
       <Canvas
         frameloop="never"
         style={{ pointerEvents: 'none' }}
-        dpr={[1, 1.75]}
-        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', stencil: false }}
+        dpr={mobile ? 1 : [1, 1.75]}
+        gl={{
+          antialias: !mobile,
+          alpha: true,
+          powerPreference: mobile ? 'low-power' : 'high-performance',
+          stencil: false,
+        }}
         onCreated={onCreated}
       >
         {Object.values(views).map((entry) => (

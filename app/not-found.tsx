@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import StatusPage from '@/components/chrome/StatusPage';
 import SiteFooter from '@/components/chrome/SiteFooter';
+import { ArrowIcon } from '@/components/ui/Icons';
 import { LocaleProvider } from '@/lib/i18n/LocaleProvider';
 
 export const metadata: Metadata = {
@@ -29,7 +30,7 @@ export default function NotFound() {
         actions={
           <>
             <Link href="/" className="btn btn-primary btn-cta">
-              Back home <span className="arrow" aria-hidden="true">↗</span>
+              Back home <ArrowIcon dir="ne" />
             </Link>
             <Link href="/#shop" className="text-link">
               Shop modules →

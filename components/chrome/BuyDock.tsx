@@ -1,6 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
+import { ArrowIcon } from '@/components/ui/Icons';
 import { useProduct } from '@/lib/i18n/LocaleProvider';
 
 /**
@@ -15,7 +16,7 @@ export default function BuyDock() {
     <div className="buy-dock" role="region" aria-label={product.cta.buyNow}>
       <span className="buy-dock-price">{product.cta.stickyPrice}<span>· {product.hero.priceNote.split('·')[1]?.trim() ?? 'Montréal'}</span></span>
       <a href={shopHref} className="btn btn-primary btn-cta buy-dock-btn" data-magnetic>
-        {product.cta.buyNow} <span className="arrow" aria-hidden="true">↗</span>
+        {product.cta.buyNow} <ArrowIcon dir="ne" />
       </a>
     </div>
   );

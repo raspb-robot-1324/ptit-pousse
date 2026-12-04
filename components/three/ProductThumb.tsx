@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useLayoutEffect } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import Sprout from '@/components/three/Sprout';
 import {
@@ -10,11 +10,12 @@ import {
   prototypeEnvelope,
   usePrototypeParts,
 } from '@/components/three/PrototypeB3';
+import { prefersReducedMotion, useMediaQuery } from '@/lib/scroll';
 
 function PlantInMouth() {
   const parts = usePrototypeParts();
   return (
-    <group position={[parts.mouth.x, parts.mouth.y - 0.004, parts.mouth.z]} scale={0.9}>
+    <group position={[parts.mouth.x, parts.mouth.y + 0.002, parts.mouth.z]} scale={0.9}>
       <Sprout />
     </group>
   );
@@ -33,14 +34,15 @@ function FrameCamera({ screen }: { screen: boolean }) {
   return null;
 }
 
-function ThumbScene({ screen }: { screen: boolean }) {
+function ThumbScene({ screen, lite }: { screen: boolean; lite: boolean }) {
+  const still = prefersReducedMotion();
   return (
     <>
       <color attach="background" args={['#f7f7f7']} />
-      <WarmRoomLights ground={0.11} neutral />
+      <WarmRoomLights ground={lite ? 0.09 : 0.11} neutral lite={lite} />
       <FrameCamera screen={screen} />
       <Suspense fallback={null}>
-        <PrototypeSway base={screen ? 0.25 : 0.55}>
+        <PrototypeSway base={still || lite ? 0.12 : screen ? 0.25 : 0.55}>
           <PrototypeMesh screen={screen} screenScale={1.1} explode={0} />
           <PlantInMouth />
         </PrototypeSway>
@@ -60,15 +62,35 @@ export default function ProductThumb({
   label: string;
 }) {
   const screen = variant === 'B';
+  const mobile = useMediaQuery('(max-width: 860px)');
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const host = useRef<HTMLDivElement>(null);
+  const [onScreen, setOnScreen] = useState(false);
+
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        setOnScreen(entries.some((e) => e.isIntersecting));
+      },
+      { root: null, rootMargin: '64px 0px', threshold: 0.01 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <div className={className} role="img" aria-label={label}>
+    <div ref={host} className={className} role="img" aria-label={label}>
       <Canvas
-        dpr={[1, 1.5]}
-        gl={{ antialias: true, alpha: false }}
+        // Pause offscreen; on-screen loop stays light (sway already respects reduced motion).
+        frameloop={onScreen ? 'always' : 'never'}
+        dpr={mobile ? 1 : [1, 1.25]}
+        gl={{ antialias: !mobile, alpha: false, powerPreference: mobile ? 'low-power' : 'high-performance' }}
         camera={{ fov: 28, near: 0.01, far: 4 }}
         style={{ width: '100%', height: '100%', display: 'block' }}
       >
-        <ThumbScene screen={screen} />
+        <ThumbScene screen={screen} lite={mobile || reduced} />
       </Canvas>
     </div>
   );

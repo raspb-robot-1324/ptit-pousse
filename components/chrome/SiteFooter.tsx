@@ -4,6 +4,7 @@ import { useUi, useLocale } from '@/lib/i18n/LocaleProvider';
 import { localePath, stripLocale } from '@/lib/i18n/paths';
 import { siteConfig } from '@/lib/site-config';
 import { guides } from '@/lib/content/guides';
+import { ArrowIcon } from '@/components/ui/Icons';
 import { usePathname } from 'next/navigation';
 
 /** Shared colophon — home and every indexable content page. */
@@ -30,7 +31,7 @@ export default function SiteFooter() {
           <h4>{ui.footerModules}</h4>
           <a href={localePath(locale, '/shop/core/')}>01 · Core</a>
           <a href={localePath(locale, '/shop/screen/')}>02 · Screen</a>
-          <a href={`${hashBase}#shop`}>{ui.footerShop}</a>
+          <a href={`${hashBase}#shop`}>{ui.footerShop} <ArrowIcon dir="e" className="footer-arrow" /></a>
           <a href={`${hashBase}#faq`}>{ui.nav.faq}</a>
         </div>
 
@@ -50,12 +51,12 @@ export default function SiteFooter() {
           <h4>{ui.footerHello}</h4>
           <a href={`mailto:${siteConfig.links.email}`}>{siteConfig.links.email}</a>
           <a href={siteConfig.links.instagram} target="_blank" rel="noreferrer">
-            Instagram ↗
+            Instagram <ArrowIcon dir="ne" className="footer-arrow" />
           </a>
           <a href={siteConfig.links.linkedin} target="_blank" rel="noreferrer">
-            LinkedIn ↗
+            LinkedIn <ArrowIcon dir="ne" className="footer-arrow" />
           </a>
-          <a href={`${hashBase}#top`}>{ui.footerTop}</a>
+          <a href={`${hashBase}#top`}>{ui.footerTop} <ArrowIcon dir="n" className="footer-arrow" /></a>
         </div>
       </div>
 

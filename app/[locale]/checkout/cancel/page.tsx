@@ -3,6 +3,7 @@ import Link from 'next/link';
 import StatusPage from '@/components/chrome/StatusPage';
 import SiteFooter from '@/components/chrome/SiteFooter';
 import ReopenCart from '@/components/store/ReopenCart';
+import { ArrowIcon } from '@/components/ui/Icons';
 import { isLocale, localePath } from '@/lib/i18n/paths';
 
 export const metadata: Metadata = {
@@ -34,7 +35,7 @@ export default function CheckoutCancelPage({ params }: { params: { locale: strin
         actions={
           <>
             <Link href={`${home}#shop`} className="btn btn-primary btn-cta">
-              Back to the shop <span className="arrow" aria-hidden="true">↗</span>
+              Back to the shop <ArrowIcon dir="ne" />
             </Link>
             <Link href={localePath(locale, '/shop/core/')} className="text-link">
               Core →
