@@ -2,12 +2,12 @@
 
 import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useFrame, useLoader } from '@react-three/fiber';
-import { ContactShadows } from '@react-three/drei';
 import * as THREE from 'three';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { signals } from '@/lib/signals';
 import { TEX, prepMap } from '@/components/three/studio-textures';
 import Sprout from '@/components/three/Sprout';
+import StudioShadow, { GROUND_CASTER } from '@/components/three/StudioShadow';
 import { measureSoilProfile } from '@/components/three/pothos';
 
 export const STL_SRC = '/models/PP_draft_B3.stl';
@@ -469,7 +469,7 @@ export function PrototypeMesh({
   return (
     <group>
       {/* Reservoir stays on the table — pot lifts off so water stays in view. */}
-      <mesh geometry={parts.base} material={baseMat} castShadow receiveShadow />
+      <mesh geometry={parts.base} material={baseMat} layers={GROUND_CASTER} castShadow receiveShadow />
       <WaterFill level={() => waterEased.current} baseHeight={parts.baseHeight} />
       {/* Wicks stay in world space so they span the gap when the pot unscrews. */}
       <CottonWicks
@@ -487,7 +487,7 @@ export function PrototypeMesh({
         ))}
       </group>
       <group ref={upperRef}>
-        <mesh geometry={parts.upper} material={bodyMat} castShadow receiveShadow />
+        <mesh geometry={parts.upper} material={bodyMat} layers={GROUND_CASTER} castShadow receiveShadow />
         {screen ? <ScreenCue position={parts.screen} scale={screenScale} /> : null}
         {plant ? <PlantInMouth parts={parts} /> : null}
       </group>
@@ -565,20 +565,17 @@ export function WarmRoomLights({
       ) : null}
       {ground > 0 ? (
         <>
-          {/* Ground stays shadow-map free — ContactShadows owns the soft pool. */}
+          {/* Ground stays shadow-map free — StudioShadow owns the soft pool, pot shells only. */}
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.001, 0]}>
             <circleGeometry args={[ground, segs]} />
             <meshStandardMaterial color={floorColor} roughness={0.97} metalness={0} />
           </mesh>
           {!lite ? (
-            <ContactShadows
-              position={[0.01, 0.0008, -0.006]}
-              opacity={dark ? 0.55 : 0.38}
-              scale={ground * 2.4}
-              blur={dark ? 2.2 : 2.8}
-              far={0.35}
-              resolution={lite ? 256 : 512}
-              color="#1a1510"
+            <StudioShadow
+              contact={dark ? 0.7 : 0.5}
+              pool={dark ? 0.5 : 0.36}
+              lightFrom={[keyPos[0], keyPos[2]]}
+              color={dark ? '#000000' : '#1a1510'}
             />
           ) : (
             <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.01, 0.0005, -0.006]} renderOrder={-1}>
