@@ -40,8 +40,15 @@ export default function Header() {
 
   useEffect(() => {
     const lenis = getLenis();
-    if (menu) lenis?.stop();
-    else lenis?.start();
+    const root = document.documentElement;
+    if (menu) {
+      lenis?.stop();
+      root.classList.add('menu-open');
+    } else {
+      lenis?.start();
+      root.classList.remove('menu-open');
+    }
+    return () => root.classList.remove('menu-open');
   }, [menu]);
 
   const langLinks = (['en', 'fr'] as const).map((l) => (

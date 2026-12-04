@@ -107,9 +107,10 @@ export default function StageCanvas() {
       <Canvas
         frameloop="never"
         // Soft PCF for the key light only (leaf shadows on soil / rim).
-        shadows="soft"
+        // Soft shadows stall mid/low-end phones during scrubbed scroll —
+        // keep AA + retina DPR so the pot stays sharp.
+        shadows={mobile ? false : 'soft'}
         style={{ pointerEvents: 'none' }}
-        // Cap DPR on phones (not 1) so retina stays sharp without max GPU cost.
         dpr={mobile ? [1, 1.5] : [1, 1.75]}
         gl={{
           antialias: true,

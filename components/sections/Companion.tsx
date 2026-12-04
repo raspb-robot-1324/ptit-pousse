@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { startTransition, useMemo, useRef, useState } from 'react';
 import StageView from '@/components/three/StageView';
 import { CompanionScene } from '@/components/three/scenes';
 import CharacterFace from '@/components/three/CharacterFace';
@@ -8,6 +8,7 @@ import SplitText from '@/components/ui/SplitText';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
 import { signals } from '@/lib/signals';
 import { useScene } from '@/lib/use-scene';
+import { isTouchUi } from '@/lib/scroll';
 import SectionCta from '@/components/ui/SectionCta';
 import { useProduct } from '@/lib/i18n/LocaleProvider';
 
@@ -33,6 +34,7 @@ export default function Companion() {
 
   const ref = useScene<HTMLElement>((scope, reduced) => {
     const meter = scope.querySelector<HTMLElement>('.companion-meter i');
+    const touch = isTouchUi();
     ScrollTrigger.create({
       trigger: scope,
       start: 'top top',
@@ -43,14 +45,25 @@ export default function Companion() {
         if (meter) meter.style.transform = `scaleY(${self.progress.toFixed(4)})`;
         if (i !== last.current) {
           last.current = i;
-          setScrolled(i);
+          // Defer React work so scroll + WebGL keep the frame.
+          startTransition(() => setScrolled(i));
         }
       },
     });
     if (reduced) return;
     gsap.fromTo('.screen-wrap',
-      { scale: 0.78, rotate: -8 },
-      { scale: 1, rotate: 0, ease: 'none', scrollTrigger: { trigger: scope, start: 'top bottom', end: 'top top', scrub: true } });
+      { scale: touch ? 0.9 : 0.78, rotate: touch ? -3 : -8 },
+      {
+        scale: 1,
+        rotate: 0,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: scope,
+          start: 'top bottom',
+          end: 'top top',
+          scrub: touch ? 0.4 : true,
+        },
+      });
   });
 
   return (
@@ -60,8 +73,8 @@ export default function Companion() {
         <div className="companion-grid wrap">
           <div className="companion-copy-col">
             <p className="eyebrow">{s.eyebrow}</p>
-            <h2 id="companion-title" className="d2 companion-title" data-reveal="set">
-              <SplitText text={c.title} />
+            <h2 id="companion-title" className="d2 companion-title" data-reveal="fade">
+              <SplitText text={c.title} mode="plain" />
             </h2>
             <p className="lede companion-copy">{c.body}</p>
 

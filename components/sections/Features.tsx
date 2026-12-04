@@ -7,6 +7,7 @@ import SplitText from '@/components/ui/SplitText';
 import { ScrollTrigger } from '@/lib/gsap';
 import { signals } from '@/lib/signals';
 import { useScene } from '@/lib/use-scene';
+import { isTouchUi } from '@/lib/scroll';
 import { useProduct } from '@/lib/i18n/LocaleProvider';
 
 /**
@@ -32,11 +33,14 @@ export default function Features() {
     };
     activate(0);
 
+    const touch = isTouchUi();
     steps.forEach((step, i) => {
       ScrollTrigger.create({
         trigger: step,
-        start: () => (window.innerWidth < 860 ? 'top 80%' : 'top 46%'),
-        end: () => (window.innerWidth < 860 ? 'bottom 80%' : 'bottom 46%'),
+        // On phones the sticky stage sits at the top — fire earlier so the
+        // active step matches what's on screen instead of lagging a beat.
+        start: () => (touch || window.innerWidth < 860 ? 'top 72%' : 'top 46%'),
+        end: () => (touch || window.innerWidth < 860 ? 'bottom 72%' : 'bottom 46%'),
         onToggle: (self) => { if (self.isActive) activate(i); },
         onUpdate: (self) => {
           if (signals.features.index === i) signals.features.t = self.progress;

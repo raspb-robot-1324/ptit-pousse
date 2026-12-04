@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { startTransition, useMemo, useRef, useState } from 'react';
 import StageView from '@/components/three/StageView';
 import { CarouselScene, type Slot } from '@/components/three/scenes';
 import SplitText from '@/components/ui/SplitText';
@@ -66,7 +66,7 @@ export default function Anatomy() {
         });
         if (index !== activeRef.current) {
           activeRef.current = index;
-          setActive(index);
+          startTransition(() => setActive(index));
         }
       },
     });
