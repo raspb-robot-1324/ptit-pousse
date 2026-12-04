@@ -14,7 +14,7 @@ export const productFr: ProductCatalog = {
       'Un pot modulaire éco-responsable : les pods s’assemblent côte à côte, chacun avec sa base à visser et une mèche en coton.',
     ctaPrimary: 'Voir le pot',
     ctaSecondary: 'Acheter un module',
-    badge: 'Éco-responsable · fait à Montréal · prototype B3',
+    badge: 'Éco-responsable · fait à Montréal · pot modulaire',
     note: 'Faites défiler pour regarder de plus près',
     priceNote: 'à partir de 20 $ · éco-responsable · Montréal',
   },
@@ -252,7 +252,7 @@ export const productFr: ProductCatalog = {
     {
       id: 'size',
       q: 'Comment s’assemble-t-il ?',
-      a: 'Les pods s’assemblent à l’horizontale avec des connecteurs latéraux. La base d’eau se visse sous le corps supérieur pour le remplissage. Pas d’empilement vertical. Les dimensions exactes se précisent encore avec le prototype B3.',
+      a: 'Les pods s’assemblent à l’horizontale avec des connecteurs latéraux. La base d’eau se visse sous le corps supérieur pour le remplissage. Pas d’empilement vertical. Les dimensions exactes se précisent encore.',
     },
     {
       id: 'material',

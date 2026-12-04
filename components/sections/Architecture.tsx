@@ -86,7 +86,7 @@ export default function Architecture() {
           <div className="arch-stage-wrap" data-stage-clip>
             <StageView
               className="arch-view"
-              label="Prototype B3 with baked-in side connector bars"
+              label="Modular planter with baked-in side connector bars"
               fov={28}
             >
               <ArchScene />

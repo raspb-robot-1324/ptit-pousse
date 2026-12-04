@@ -32,7 +32,7 @@ export function generateMetadata({
     locale,
     image: {
       url: siteConfig.plates.screen,
-      alt: 'P’tit Pousse Screen — assembled B3 with companion face',
+      alt: 'P’tit Pousse Screen — modular planter with companion face',
       width: 900,
       height: 900,
     },
@@ -48,7 +48,7 @@ export default function ScreenProductPage({ params }: { params: { locale: string
       <PageJsonLd data={productLd('B')} />
       <article className="content-page">
         <ContentHeader
-          eyebrow="Shop · Model B · PP-B · Waitlist"
+          eyebrow="Shop · Model B · Screen · Waitlist"
           title="Screen — where the companion lives."
           lede={variant.blurb}
           crumbs={[
@@ -62,7 +62,7 @@ export default function ScreenProductPage({ params }: { params: { locale: string
           <figure className="product-page-media">
             <Image
               src={siteConfig.plates.screen}
-              alt="P’tit Pousse Screen — assembled B3 modular planter with companion face"
+              alt="P’tit Pousse Screen — modular planter with companion face"
               width={900}
               height={900}
               sizes="(min-width: 900px) 48vw, 100vw"

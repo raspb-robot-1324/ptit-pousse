@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useStore } from '@/components/store/StoreProvider';
 import { useLocale, useUi } from '@/lib/i18n/LocaleProvider';
@@ -61,7 +62,14 @@ export default function Header() {
       <header className="site-header">
         <div className="header-inner">
           <a href={`${hashBase}#top`} className="brand" aria-label="P’tit Pousse, back to top">
-            P’tit Pousse<span className="tm">™</span>
+            <Image
+              src="/images/ptit-pousse-logo.png"
+              alt="P’tit Pousse"
+              width={160}
+              height={160}
+              className="brand-logo"
+              priority
+            />
           </a>
 
           <nav className="nav" aria-label="Primary">
@@ -100,6 +108,20 @@ export default function Header() {
 
       {menu && (
         <div id="mobile-nav" className="mobile-menu">
+          <a
+            href={`${hashBase}#top`}
+            className="brand brand-mobile"
+            aria-label="P’tit Pousse, back to top"
+            onClick={() => setMenu(false)}
+          >
+            <Image
+              src="/images/ptit-pousse-logo.png"
+              alt="P’tit Pousse"
+              width={160}
+              height={160}
+              className="brand-logo"
+            />
+          </a>
           <nav aria-label="Primary, mobile">
             {links.map((l) => (
               <a key={l.href} href={l.href} onClick={() => setMenu(false)}>
