@@ -1,0 +1,16 @@
+{
+  "name": "brebotique-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bilingual website of Brébotique, the Collège Jean-de-Brébeuf robotics team (CRC Robotics).",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "dev": "node build.mjs && node scripts/serve.mjs",
+    "validate": "node build.mjs && node scripts/validate.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

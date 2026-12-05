@@ -11,3 +11,6 @@ scripts/plant-src/
 scripts/photoshoot/
 scripts/gen-plant-textures.py
 scripts/plates.py
+
+# Brébotique static site (separate project)
+brebotique/
