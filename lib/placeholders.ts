@@ -59,8 +59,8 @@ export const placeholders: PlaceholderEntry[] = [
   {
     id: 'lifestyle-photos',
     kind: 'photography',
-    shows: 'Studio + lifestyle B3 plates and transparent cutouts shipped under public/images and public/downloads (press ZIP included).',
-    replaceIn: 'lib/site-config.ts → images / lifestyle.photos / downloads',
+    shows: 'Studio + lifestyle B3 photos and transparent cutouts under public/images and public/downloads.',
+    replaceIn: 'lib/site-config.ts → images / downloads',
   },
   {
     id: 'shipping-table',

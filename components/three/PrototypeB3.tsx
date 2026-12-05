@@ -34,7 +34,7 @@ export const STUDIO_FLOOR = '#f0ebe4';
 
 /**
  * Matte FDM PLA — photo-derived albedo / bump / roughness so layer lines and
- * eggshell tone match `ptit-pousse-photo-model.webp` under soft studio light.
+ * eggshell tone match `ptit-pousse-photoshoot-hero.webp` under soft studio light.
  */
 function usePrintMaterial(color = PRINT_BODY) {
   const [albedo, bump, rough] = useLoader(THREE.TextureLoader, [

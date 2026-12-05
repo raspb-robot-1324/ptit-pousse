@@ -10,9 +10,8 @@ Final assets (committed under `public/images/` and `public/downloads/`):
 | `ptit-pousse-photoshoot-screen.webp` | Studio still with round Screen companion face on front |
 | `ptit-pousse-b3-lifestyle-*.webp` | Room scenes (windowsill, desk, kitchen, shelf, bedside, living-room) |
 | `downloads/ptit-pousse-b3-cutout-*.png` | Transparent PNG cutouts (hero, three-quarter, detail) |
-| `downloads/ptit-pousse-b3-photoshoot.zip` | Press pack: studio + lifestyle + cutouts |
 
-Lifestyle webps are duplicated under `public/images/` (site) and `public/downloads/` (press pack paths in `siteConfig.downloads`).
+Lifestyle webps live once under `public/images/`; press download hrefs in `siteConfig.downloads` point at those same paths.
 
 ## Method (what actually shipped)
 
@@ -34,11 +33,9 @@ Lifestyle webps are duplicated under `public/images/` (site) and `public/downloa
 
 4. **Lifestyle scenes** — Cursor `GenerateImage` with studio B3 stills as product references and old modular lifestyle frames as **mood/lighting only** (never copy round/cylindrical modular geometry). Encoded to WebP quality ~96 into both `public/images/` and `public/downloads/`.
 
-5. **Screen variant** — `GenerateImage` of assembled B3 + living plant with round companion face docked in the front channel → `public/images/ptit-pousse-photoshoot-screen.webp` (`plates.screen` / `plates.screenFront`).
+5. **Screen variant** — `GenerateImage` of assembled B3 + living plant with round companion face docked in the front channel → `public/images/ptit-pousse-photoshoot-screen.webp` (`plates.screen`).
 
-6. **ZIP pack** — `public/downloads/ptit-pousse-b3-photoshoot.zip` contains the three studio webps, six lifestyle webps, and three cutout PNGs.
-
-7. **Encode helpers** — `export_webp.py` writes quality ~96 WebP into `public/images/`.
+6. **Encode helpers** — `export_webp.py` writes quality ~96 WebP into `public/images/`.
 
 ## Reproduce shape refs (optional)
 

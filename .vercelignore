@@ -1,0 +1,13 @@
+# Local / design docs — not needed to build or serve the site
+docs/
+.superpowers/
+DESIGN.md
+DIRECTION.md
+PRODUCT.md
+PROJECT.md
+
+# Offline asset pipelines (textures / photoshoot / CAD plates)
+scripts/plant-src/
+scripts/photoshoot/
+scripts/gen-plant-textures.py
+scripts/plates.py

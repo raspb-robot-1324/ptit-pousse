@@ -135,12 +135,6 @@ export default function PressPage() {
         ]}
       />
       <main className="wrap section content-page" style={{ paddingTop: 0, paddingBottom: '4rem' }}>
-        <p className="body-copy" style={{ marginBottom: '2rem' }}>
-          <a className="em" href={siteConfig.downloads.packZip} download>
-            Download full pack (ZIP)
-          </a>
-        </p>
-
         <h2 className="d3" style={{ marginBottom: '1rem' }}>
           Transparent cutouts
         </h2>

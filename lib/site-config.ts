@@ -36,33 +36,19 @@ export const siteConfig = {
   },
 
   /**
-   * Studio product plates. Filenames are keyword-descriptive for image search /
-   * crawlers (not generic plate IDs). Live hero / anatomy / features stay on
-   * the interactive PP_draft_B3 mesh; these stills feed shop, cart, SEO, OG.
+   * Shop / cart / SEO product stills. Live hero / anatomy / features stay on
+   * the interactive PP_draft_B3 mesh.
    */
   plates: {
-    /** Assembled B3 product shots (shop + cart + product pages). */
-    core: '/images/ptit-pousse-photo-model.webp',
+    core: '/images/ptit-pousse-photoshoot-hero.webp',
     screen: '/images/ptit-pousse-photoshoot-screen.webp',
-    coreSection: '/plates/out/ptit-pousse-core-module-section.webp',
-    coreLock: '/plates/out/ptit-pousse-core-module-dovetail-lock.webp',
-    coreTop: '/plates/out/ptit-pousse-core-module-top.webp',
-    coreMated: '/plates/out/ptit-pousse-core-screen-modules-mated.webp',
-    tower: '/plates/out/ptit-pousse-tower-module-iso.webp',
-    towerStack: '/plates/out/ptit-pousse-tower-module-stack.webp',
-    towerSection: '/plates/out/ptit-pousse-tower-module-section.webp',
-    towerRim: '/plates/out/ptit-pousse-tower-module-rim.webp',
-    screenFront: '/images/ptit-pousse-photoshoot-screen.webp',
-    screenFace: '/plates/out/ptit-pousse-screen-module-companion-face.webp',
-    screenSection: '/plates/out/ptit-pousse-screen-module-section.webp',
-    screenSide: '/plates/out/ptit-pousse-screen-module-side.webp',
-    screenMated: '/plates/out/ptit-pousse-screen-core-modules-mated.webp',
   } as const,
 
   /**
    * Product + lifestyle photography of assembled PP_draft_B3 with a living plant.
-   * Studio plates live under photoshoot*; room scenes under the scene keys.
-   * Transparent cutouts and a download pack live under `downloads`.
+   * Studio stills under photoshoot*; room scenes under the scene keys.
+   * Transparent cutouts live under `downloads` (lifestyle download hrefs reuse
+   * the same `/images/` files — no duplicate copies).
    */
   images: {
     sill: '/images/ptit-pousse-b3-lifestyle-windowsill.webp',
@@ -72,44 +58,29 @@ export const siteConfig = {
     bedside: '/images/ptit-pousse-b3-lifestyle-bedside.webp',
     room: '/images/ptit-pousse-b3-lifestyle-living-room.webp',
     shelf: '/images/ptit-pousse-b3-lifestyle-shelf.webp',
-    photoModel: '/images/ptit-pousse-photo-model.webp',
     photoshootHero: '/images/ptit-pousse-photoshoot-hero.webp',
     photoshootThreeQuarter: '/images/ptit-pousse-photoshoot-three-quarter.webp',
     photoshootDetail: '/images/ptit-pousse-photoshoot-detail.webp',
   } as const,
 
-  /** Downloadable stills — PNG cutouts (no BG) + lifestyle scenes. Filled by photoshoot pack. */
+  /** Press kit: PNG cutouts. Lifestyle download hrefs point at `images`. */
   downloads: {
-    packZip: '/downloads/ptit-pousse-b3-photoshoot.zip',
     cutoutHero: '/downloads/ptit-pousse-b3-cutout-hero.png',
     cutoutThreeQuarter: '/downloads/ptit-pousse-b3-cutout-three-quarter.png',
     cutoutDetail: '/downloads/ptit-pousse-b3-cutout-detail.png',
-    lifestyleSill: '/downloads/ptit-pousse-b3-lifestyle-windowsill.webp',
-    lifestyleDesk: '/downloads/ptit-pousse-b3-lifestyle-desk.webp',
-    lifestyleKitchen: '/downloads/ptit-pousse-b3-lifestyle-kitchen.webp',
-    lifestyleShelf: '/downloads/ptit-pousse-b3-lifestyle-shelf.webp',
-    lifestyleBedside: '/downloads/ptit-pousse-b3-lifestyle-bedside.webp',
-    lifestyleRoom: '/downloads/ptit-pousse-b3-lifestyle-living-room.webp',
+    lifestyleSill: '/images/ptit-pousse-b3-lifestyle-windowsill.webp',
+    lifestyleDesk: '/images/ptit-pousse-b3-lifestyle-desk.webp',
+    lifestyleKitchen: '/images/ptit-pousse-b3-lifestyle-kitchen.webp',
+    lifestyleShelf: '/images/ptit-pousse-b3-lifestyle-shelf.webp',
+    lifestyleBedside: '/images/ptit-pousse-b3-lifestyle-bedside.webp',
+    lifestyleRoom: '/images/ptit-pousse-b3-lifestyle-living-room.webp',
   } as const,
 
   /** REPLACE: character art and voice are still undecided. */
   character: {
     mode: 'procedural' as 'procedural' | 'texture' | 'gltf',
-    src: '/character/companion.placeholder.png',
     displayName: 'Companion',
     states: ['idle', 'curious', 'thirsty', 'happy'] as const,
-  },
-
-  lifestyle: {
-    mode: 'photo-final' as 'photo' | 'photo-final',
-    photos: {
-      sill: '/images/ptit-pousse-b3-lifestyle-windowsill.webp',
-      desk: '/images/ptit-pousse-b3-lifestyle-desk.webp',
-      kitchen: '/images/ptit-pousse-b3-lifestyle-kitchen.webp',
-      bedside: '/images/ptit-pousse-b3-lifestyle-bedside.webp',
-      shelf: '/images/ptit-pousse-b3-lifestyle-shelf.webp',
-      room: '/images/ptit-pousse-b3-lifestyle-living-room.webp',
-    } as Record<string, string>,
   },
 
   commerce: {
@@ -129,7 +100,6 @@ export const siteConfig = {
     email: 'ptit.pousse.official@gmail.com',
     instagram: 'https://www.instagram.com/ptit_pousse_official/',
     linkedin: 'https://www.linkedin.com/company/p-tit-pousse',
-    source: '/pousse-web.zip',
   },
 } as const;
 
