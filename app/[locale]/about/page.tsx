@@ -133,8 +133,8 @@ export default function AboutPage({ params }: { params: { locale: string } }) {
               <Image
                 src={siteConfig.images.sill}
                 alt="P’tit Pousse modular planter with a green plant on a sunlit windowsill"
-                width={1536}
-                height={936}
+                width={1152}
+                height={864}
                 sizes="(min-width: 900px) 32vw, 100vw"
               />
               <figcaption className="meta">Eco-friendly · horizontal pods · modular planter</figcaption>

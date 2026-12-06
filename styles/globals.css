@@ -58,7 +58,7 @@ body {
 ::selection { background: var(--ink); color: var(--light); }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
-img { display: block; max-width: 100%; }
+img { display: block; max-width: 100%; height: auto; }
 button { font: inherit; color: inherit; }
 a { color: inherit; text-decoration: none; }
 ul, ol { list-style: none; margin: 0; padding: 0; }
@@ -1408,6 +1408,7 @@ body:has(.mobile-menu) .bottom-bar { visibility: hidden; pointer-events: none; }
 .content-body li { margin: 0.35rem 0; padding-left: 0.2rem; }
 .content-aside { position: sticky; top: calc(var(--nav-h) + 1.5rem); }
 .content-figure { margin: 0; }
+.content-figure img { width: 100%; height: auto; }
 .content-figure figcaption { margin-top: 0.65rem; opacity: 0.5; }
 .content-facts {
   margin: 1.75rem 0 0;
