@@ -4,6 +4,8 @@
  * Real CAD dimensions are safe to print; anything with `placeholder: true` is not.
  * `*word*` marks an italic accent when the copy is rendered.
  */
+import { siteConfig } from '@/lib/site-config';
+
 export interface Spec {
   id: string;
   label: string;
@@ -27,6 +29,9 @@ export interface FaqItem {
   id: string;
   q: string;
   a: string;
+  /** Optional outbound link rendered after the answer (e.g. Stripe Climate). */
+  linkHref?: string;
+  linkLabel?: string;
 }
 
 export interface ProductVariant {
@@ -356,6 +361,13 @@ export const product: ProductCatalog = {
       id: 'what',
       q: 'What is P’tit Pousse?',
       a: 'P’tit Pousse is an eco-friendly modular planter from Montréal. Pods dock side by side on side connectors. Each has a screw-on water compartment and a cotton wick — independent water, horizontal layout only.',
+    },
+    {
+      id: 'environment',
+      q: 'How is it eco-friendly?',
+      a: 'Every module is eco-friendly PLA, made in Montréal — built to last on a sill, not end up as single-use plastic. We are also a Stripe Climate member: 1% of our revenue goes to permanent carbon removal, so each purchase helps next-generation removal technologies scale.',
+      linkHref: siteConfig.links.climate,
+      linkLabel: 'See our Stripe Climate commitment',
     },
     {
       id: 'spelling',

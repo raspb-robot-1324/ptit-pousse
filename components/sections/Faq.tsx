@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import SplitText from '@/components/ui/SplitText';
 import SectionCta from '@/components/ui/SectionCta';
 import { useProduct } from '@/lib/i18n/LocaleProvider';
@@ -9,6 +9,23 @@ export default function Faq() {
   const product = useProduct();
   const s = product.sections.faq;
   const [open, setOpen] = useState<string | null>(null);
+
+  useEffect(() => {
+    const syncHash = () => {
+      const id = window.location.hash.replace(/^#/, '');
+      if (!id) return;
+      if (product.faq.some((item) => item.id === id)) {
+        setOpen(id);
+        // Wait a tick so layout (and Lenis) can settle before scrolling.
+        window.requestAnimationFrame(() => {
+          document.getElementById(id)?.scrollIntoView({ block: 'center' });
+        });
+      }
+    };
+    syncHash();
+    window.addEventListener('hashchange', syncHash);
+    return () => window.removeEventListener('hashchange', syncHash);
+  }, [product.faq]);
 
   return (
     <section
@@ -32,7 +49,11 @@ export default function Faq() {
           {product.faq.map((item) => {
             const isOpen = open === item.id;
             return (
-              <li key={item.id} className={`faq-item ${isOpen ? 'is-open' : ''}`}>
+              <li
+                key={item.id}
+                id={item.id}
+                className={`faq-item ${isOpen ? 'is-open' : ''}`}
+              >
                 <button
                   type="button"
                   className="faq-q"
@@ -50,7 +71,16 @@ export default function Faq() {
                   aria-labelledby={`faq-q-${item.id}`}
                   className="faq-a"
                 >
-                  <p>{item.a}</p>
+                  <div className="faq-a-inner">
+                    <p>{item.a}</p>
+                    {item.linkHref && item.linkLabel ? (
+                      <p className="faq-link">
+                        <a href={item.linkHref} target="_blank" rel="noreferrer">
+                          {item.linkLabel} →
+                        </a>
+                      </p>
+                    ) : null}
+                  </div>
                 </div>
               </li>
             );

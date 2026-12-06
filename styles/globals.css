@@ -384,7 +384,34 @@ body:has(.mobile-menu) .bottom-bar { visibility: hidden; pointer-events: none; }
 /* ================================================================= hero */
 
 .hero-pin { height: 200svh; background: var(--light); }
-.hero-sticky { min-height: 36rem; }
+.hero-sticky { min-height: 36rem; position: relative; }
+
+.hero-climate {
+  position: absolute;
+  top: calc(var(--nav-h) + 0.55rem);
+  right: var(--pad);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.7rem 0.35rem 0.4rem;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  border-radius: 999px;
+  background: rgba(247, 247, 247, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 0.6875rem;
+  letter-spacing: 0.02em;
+  opacity: 0.88;
+  transition: opacity 0.3s var(--ease), border-color 0.3s var(--ease), transform 0.4s var(--ease);
+}
+.hero-climate:hover {
+  opacity: 1;
+  border-color: rgba(0, 0, 0, 0.4);
+  transform: translateY(-1px);
+}
+.climate-badge-mark { display: block; width: 1.15rem; height: 1.15rem; flex-shrink: 0; }
+.climate-badge-label { white-space: nowrap; }
 
 .hero-grid {
   position: absolute; inset: 0;
@@ -765,10 +792,13 @@ body:has(.mobile-menu) .bottom-bar { visibility: hidden; pointer-events: none; }
   opacity: 0;
   transition: grid-template-rows 0.45s var(--ease), opacity 0.35s var(--ease);
 }
-.faq-a > p {
+.faq-a-inner {
   overflow: hidden; margin: 0; min-height: 0;
   font-size: 0.9375rem; line-height: 1.45; opacity: 0.7; max-width: 58ch;
 }
+.faq-a-inner > p { margin: 0; }
+.faq-link { margin: 0.55rem 0 0; }
+.faq-link a { text-decoration: underline; text-underline-offset: 0.15em; opacity: 1; }
 .faq-item.is-open .faq-a {
   grid-template-rows: 1fr;
   opacity: 1;
@@ -1087,6 +1117,10 @@ body:has(.mobile-menu) .bottom-bar { visibility: hidden; pointer-events: none; }
 
   .section-head, .gallery-head, .benefits-head, .shop-head, .arch-head { grid-template-columns: 1fr; gap: 1.2rem; }
   .head-lede, .gallery-lead, .benefits-intro, .shop-intro, .arch-intro { justify-self: start; }
+
+  /* Keep the Climate badge clear of the menu control on narrow viewports. */
+  .hero-climate { top: calc(var(--nav-h) + 0.35rem); padding: 0.3rem 0.55rem 0.3rem 0.35rem; }
+  .climate-badge-label { max-width: 9.5rem; overflow: hidden; text-overflow: ellipsis; }
 
   /* hero: headline first; pot secondary below/aside — never covering the H1 */
   .hero-grid {
@@ -1411,6 +1445,12 @@ body:has(.mobile-menu) .bottom-bar { visibility: hidden; pointer-events: none; }
 .content-aside { position: sticky; top: calc(var(--nav-h) + 1.5rem); }
 .content-figure { margin: 0; }
 .content-figure img { width: 100%; height: auto; }
+.content-figure-thumb {
+  width: 100%;
+  aspect-ratio: 1 / 0.92;
+  background: #f7f7f7;
+  border: 1px solid var(--ink);
+}
 .content-figure figcaption { margin-top: 0.65rem; opacity: 0.5; }
 .content-facts {
   margin: 1.75rem 0 0;

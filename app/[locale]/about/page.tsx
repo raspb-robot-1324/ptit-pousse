@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import ContentHeader from '@/components/content/ContentHeader';
+import ProductStage from '@/components/content/ProductStage';
 import SiteFooter from '@/components/chrome/SiteFooter';
 import PageJsonLd from '@/components/seo/PageJsonLd';
 import { ArrowIcon } from '@/components/ui/Icons';
@@ -130,12 +130,10 @@ export default function AboutPage({ params }: { params: { locale: string } }) {
 
           <aside className="content-aside">
             <figure className="content-figure">
-              <Image
-                src={siteConfig.images.sill}
-                alt="P’tit Pousse modular planter with a green plant on a sunlit windowsill"
-                width={1152}
-                height={864}
-                sizes="(min-width: 900px) 32vw, 100vw"
+              <ProductStage
+                variant="A"
+                label="P’tit Pousse modular planter with a living plant"
+                className="content-figure-thumb"
               />
               <figcaption className="meta">Eco-friendly · horizontal pods · modular planter</figcaption>
             </figure>
