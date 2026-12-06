@@ -1445,6 +1445,12 @@ body:has(.mobile-menu) .bottom-bar { visibility: hidden; pointer-events: none; }
 .content-aside { position: sticky; top: calc(var(--nav-h) + 1.5rem); }
 .content-figure { margin: 0; }
 .content-figure img { width: 100%; height: auto; }
+.content-figure-thumb {
+  width: 100%;
+  aspect-ratio: 1 / 0.92;
+  background: #f7f7f7;
+  border: 1px solid var(--ink);
+}
 .content-figure figcaption { margin-top: 0.65rem; opacity: 0.5; }
 .content-facts {
   margin: 1.75rem 0 0;
