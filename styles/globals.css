@@ -884,7 +884,9 @@ body:has(.mobile-menu) .bottom-bar { visibility: hidden; pointer-events: none; }
 .cart-body { flex: 1; overflow-y: auto; padding: 1rem 1.5rem; }
 .cart-line { display: flex; gap: 0.85rem; align-items: flex-start; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid rgba(0,0,0,0.14); }
 .cart-line-media { flex: 0 0 4.25rem; width: 4.25rem; height: 4.25rem; border-radius: 0.35rem; overflow: hidden; background: #f7f7f7; }
-.cart-line-media img { width: 100%; height: 100%; object-fit: contain; object-position: center; display: block; }
+.cart-line-media img,
+.cart-line-media canvas { width: 100%; height: 100%; display: block; }
+.cart-line-media img { object-fit: contain; object-position: center; }
 .cart-line-copy { flex: 1; min-width: 0; }
 .cart-line h3 { font-size: 1.05rem; letter-spacing: -0.02em; margin: 0; }
 .cart-line .sub { font-size: 0.75rem; opacity: 0.55; margin: 0.2rem 0 0; }
