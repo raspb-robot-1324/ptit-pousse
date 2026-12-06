@@ -380,7 +380,7 @@ export const product: ProductCatalog = {
     {
       id: 'material',
       q: 'What is it made of?',
-      a: 'Eco-friendly PLA, made in Montréal. No electronics sit in the soil — the Screen’s USB-C battery stays dry behind the front wall.',
+      a: 'Eco-friendly PLA, made in Montréal. No electronics sit in the soil — the Screen’s USB-C battery stays dry behind the front wall. We also contribute 1% of revenue to carbon removal as a Stripe Climate member.',
     },
     {
       id: 'preorder',

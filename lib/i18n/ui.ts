@@ -38,6 +38,7 @@ export interface UiCopy {
   footerPhotoNote: string;
   footerRights: string;
   footerMade: string;
+  footerClimate: string;
   secureCheckout: string;
   skip: string;
   language: string;
@@ -77,6 +78,7 @@ export const ui: Record<Locale, UiCopy> = {
     footerPhotoNote: 'Product photos show the modular planter assembled with a living plant.',
     footerRights: '©',
     footerMade: 'Designed in Montréal, Québec · eco-friendly',
+    footerClimate: 'Stripe Climate member',
     secureCheckout: 'Secure checkout by Stripe · Prices in CAD',
     skip: 'Skip to content',
     language: 'Language',
@@ -114,6 +116,7 @@ export const ui: Record<Locale, UiCopy> = {
     footerPhotoNote: 'Les photos produit montrent le pot modulaire assemblé avec une plante vivante.',
     footerRights: '©',
     footerMade: 'Conçu à Montréal, Québec · éco-responsable',
+    footerClimate: 'Membre Stripe Climate',
     secureCheckout: 'Paiement sécurisé par Stripe · Prix en CAD',
     skip: 'Aller au contenu',
     language: 'Langue',

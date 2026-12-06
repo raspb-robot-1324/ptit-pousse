@@ -86,6 +86,16 @@ export default function AboutPage({ params }: { params: { locale: string } }) {
               the connectors are the shared language.
             </p>
 
+            <h2>Stripe Climate</h2>
+            <p>
+              Eco-friendly starts with the object — PLA pods meant to last on a sill — and continues past the desk. We are a{' '}
+              <a href={siteConfig.links.climate} target="_blank" rel="noreferrer">
+                Stripe Climate
+              </a>{' '}
+              member: 1% of our revenue goes to permanent carbon removal, so every purchase helps next-generation removal
+              technologies scale. That is the ecological point, backed in public.
+            </p>
+
             <h2>What we will not invent</h2>
             <p>
               Lifestyle photographs on this site are art-directed stand-ins until the final product shoot. We do not
