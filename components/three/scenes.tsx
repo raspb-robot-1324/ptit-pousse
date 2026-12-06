@@ -19,7 +19,7 @@ function PrototypeStage({
   explode = 0,
   plant = false,
   screen = false,
-  screenScale = 1.12,
+  screenScale = 1.35,
   showWicks = false,
   water = 0,
   shot,
@@ -43,12 +43,14 @@ function PrototypeStage({
 }) {
   // Soft shadow maps hitch phones during scrubbed scroll — lite = disc + fewer lights.
   const mobile = useMediaQuery('(max-width: 860px)');
+  // Screen demos face the display flat toward camera; Core keeps its own base yaw.
+  const sway = screen ? (mobile ? 0.02 : 0.04) : mobile ? swayBase * 0.55 : swayBase;
   return (
     <>
       <WarmRoomLights dark={dark} ground={ground} lite={mobile} />
       <FitRig shot={shot} damping={damping} />
       <Suspense fallback={null}>
-        <PrototypeSway base={mobile ? swayBase * 0.55 : swayBase} extra={extraYaw}>
+        <PrototypeSway base={sway} faceScreen={screen} extra={extraYaw}>
           <PrototypeMesh
             explode={explode}
             plant={plant}
@@ -176,13 +178,18 @@ export function CarouselScene({
       <WarmRoomLights ground={0.13} lite={mobile} />
       <FitRig shot={shot} damping={5} />
       <Suspense fallback={null}>
-        {slots.map((slot, k) => (
+        {slots.map((slot, k) => {
+          const showScreen = slot.screen ?? slot.model === 'screen';
+          return (
           <group key={`${slot.model}-${k}`} ref={(node) => { refs.current[k] = node; }}>
-            <PrototypeSway base={mobile ? 0.18 : 0.34}>
+            <PrototypeSway
+              base={showScreen ? (mobile ? 0.04 : 0.08) : mobile ? 0.18 : 0.34}
+              faceScreen={showScreen}
+            >
               <PrototypeMesh
                 plant={slot.plant || slot.model === 'screen' || slot.model === 'core'}
-                screen={slot.screen ?? slot.model === 'screen'}
-                screenScale={1.12}
+                screen={showScreen}
+                screenScale={1.35}
                 showWicks={slot.showWicks ?? slot.model === 'core'}
                 water={() => {
                   // Core: water appears as the pot lifts — hands off to 02 refill.
@@ -203,7 +210,8 @@ export function CarouselScene({
               />
             </PrototypeSway>
           </group>
-        ))}
+          );
+        })}
       </Suspense>
     </>
   );
@@ -299,10 +307,11 @@ export function FeatureScene() {
 
 export function CompanionScene() {
   const env = useMemo(() => prototypeEnvelope({ plant: true }), []);
-  const d = useMemo(() => v3(0.08, 0.18, 0.9).normalize(), []);
+  // Almost head-on so the flat with the Screen reads forward (not a corner).
+  const d = useMemo(() => v3(0.04, 0.14, 0.96).normalize(), []);
   const shot = (o: Shot) => {
     o.dir.copy(d);
-    o.target.set(0, env.cy * 1.08, 0);
+    o.target.set(0, env.cy * 1.02, 0);
     o.radius = env.radius * 0.78;
     o.fill = 0.74;
   };
@@ -311,10 +320,10 @@ export function CompanionScene() {
       dark
       plant
       screen
-      screenScale={1.12}
+      screenScale={1.35}
       ground={0.12}
       shot={shot}
-      swayBase={0.35}
+      swayBase={0.08}
       explode={0}
     />
   );

@@ -198,12 +198,10 @@ function splitAssembled(source: THREE.BufferGeometry) {
   // Clear radius of the inner wall per angle, from just under the soil line to
   // just above it — the soil surface is shaped to this, so it can't touch the wall.
   const soil = measureSoilProfile(upper, mouth, soilY - 0.012, soilY + 0.004);
-  const frontZ = upper.boundingBox!.max.z;
-  const screen = {
-    x: mouth.x,
-    y: (upper.boundingBox!.min.y + upper.boundingBox!.max.y) * 0.52,
-    z: frontZ + 0.001,
-  };
+  const screenY = (upper.boundingBox!.min.y + upper.boundingBox!.max.y) * 0.52;
+  // B3 is corner-forward in the STL (+Z hits a vertical edge). Put the Screen
+  // on the nearest flat face and expose the yaw that turns that face to camera.
+  const screen = findFlatScreenAnchor(upper, mouth, screenY);
 
   return {
     base,
@@ -221,6 +219,104 @@ function splitAssembled(source: THREE.BufferGeometry) {
     radius: assembled.getBoundingSphere(new THREE.Sphere()).radius,
     cy: (assembled.min.y + assembled.max.y) / 2,
     explodeDrop: closedLift,
+  };
+}
+
+export type ScreenAnchor = {
+  x: number;
+  y: number;
+  z: number;
+  /** Local yaw so ScreenCue's +Z faces outward along the flat. */
+  yaw: number;
+  /** Object yaw that brings this flat to +Z (camera-forward). */
+  forwardYaw: number;
+};
+
+/**
+ * Pick a recessed docking-channel FLAT for the Screen (never a polygon edge,
+ * never a proud rail). Cluster mid-body wall triangles by outward normal, keep
+ * large face clusters, prefer low-r channel flats, choose the one nearest +Z.
+ */
+function findFlatScreenAnchor(
+  upper: THREE.BufferGeometry,
+  mouth: { x: number; z: number },
+  screenY: number,
+): ScreenAnchor {
+  if (!upper.getAttribute('normal')) upper.computeVertexNormals();
+  const pos = upper.attributes.position as THREE.BufferAttribute;
+  const nor = upper.attributes.normal as THREE.BufferAttribute;
+
+  type Tri = { ang: number; r: number };
+  const tris: Tri[] = [];
+  for (let i = 0; i < pos.count; i += 3) {
+    const cy = (pos.getY(i) + pos.getY(i + 1) + pos.getY(i + 2)) / 3;
+    if (Math.abs(cy - screenY) > 0.02) continue;
+    const nx = (nor.getX(i) + nor.getX(i + 1) + nor.getX(i + 2)) / 3;
+    const ny = (nor.getY(i) + nor.getY(i + 1) + nor.getY(i + 2)) / 3;
+    const nz = (nor.getZ(i) + nor.getZ(i + 1) + nor.getZ(i + 2)) / 3;
+    if (Math.abs(ny) > 0.35) continue;
+    const cx = (pos.getX(i) + pos.getX(i + 1) + pos.getX(i + 2)) / 3;
+    const cz = (pos.getZ(i) + pos.getZ(i + 1) + pos.getZ(i + 2)) / 3;
+    const r = Math.hypot(cx - mouth.x, cz - mouth.z);
+    if (r < 0.045) continue;
+    const nLen = Math.hypot(nx, nz);
+    if (nLen < 0.5) continue;
+    tris.push({ ang: Math.atan2(nz / nLen, nx / nLen), r });
+  }
+
+  const bins = new Map<number, Tri[]>();
+  for (const t of tris) {
+    const key = Math.round(((t.ang * 180) / Math.PI) / 10) * 10;
+    const deg = ((key + 180) % 360) - 180;
+    const list = bins.get(deg);
+    if (list) list.push(t);
+    else bins.set(deg, [t]);
+  }
+
+  const clusters = [...bins.entries()]
+    .map(([deg, list]) => {
+      const r = list.reduce((s, t) => s + t.r, 0) / list.length;
+      const ang = list.reduce((s, t) => s + t.ang, 0) / list.length;
+      return { deg, count: list.length, r, ang };
+    })
+    .filter((c) => c.count >= 18);
+
+  // Fallback: hex flats at 60° steps if normals are too sparse.
+  const faces =
+    clusters.length >= 3
+      ? clusters
+      : [0, 60, 120, 180, -120, -60].map((deg) => ({
+          deg,
+          count: 24,
+          r: 0.065,
+          ang: (deg * Math.PI) / 180,
+        }));
+
+  // B3 alternates recessed docking channels (low r) and proud rails (high r).
+  // The Screen belongs on a CHANNEL FLAT — a real flat wall with a bay — never on
+  // a rail (reads as a corner pillar) and never on a polygon edge.
+  const ranked = [...faces].sort((a, b) => a.r - b.r);
+  const lowR = ranked[0]?.r ?? 0.06;
+  const channels = ranked.filter((f) => f.r <= lowR * 1.02);
+  const pool = channels.length ? channels : ranked;
+  const distToFront = (ang: number) => {
+    const deg = (ang * 180) / Math.PI;
+    return Math.abs(((deg - 90 + 540) % 360) - 180);
+  };
+  const best = pool.reduce((a, b) => (distToFront(a.ang) <= distToFront(b.ang) ? a : b));
+
+  const faceAng = best.ang;
+  // Sit proud of the channel opening so the bezel isn't buried behind the lips.
+  const outerR = Math.max(...faces.map((f) => f.r));
+  const r = Math.max(best.r + 0.01, outerR * 0.96);
+  // Three.js +Y rotation: direction α → α − θ.
+  // ScreenCue discs face local +Z; yaw ψ aims that normal at (π/2 − ψ).
+  return {
+    x: mouth.x + Math.cos(faceAng) * r,
+    y: screenY,
+    z: mouth.z + Math.sin(faceAng) * r,
+    yaw: Math.PI / 2 - faceAng,
+    forwardYaw: faceAng - Math.PI / 2,
   };
 }
 
@@ -263,17 +359,61 @@ function PlantInMouth({ parts }: { parts: ReturnType<typeof splitAssembled> }) {
   );
 }
 
-/** Soft toy bezel for Screen module demos — face-parallel discs (XY → +Z). */
+/** Sage disc + arc eyes/smile — same language as CharacterFace, for the 3D bay. */
+function companionFaceTexture() {
+  const S = 256;
+  const c = document.createElement('canvas');
+  c.width = S;
+  c.height = S;
+  const ctx = c.getContext('2d')!;
+  ctx.clearRect(0, 0, S, S);
+  const cx = S / 2;
+  const cy = S / 2 + 2;
+  const r = S * 0.46;
+  const sage = ctx.createRadialGradient(cx - 14, cy - 18, 10, cx, cy + 8, r);
+  sage.addColorStop(0, '#a8c4a6');
+  sage.addColorStop(0.55, '#8faf96');
+  sage.addColorStop(1, '#7a9a82');
+  ctx.fillStyle = sage;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+  const ink = '#1e2820';
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 14;
+  ctx.lineCap = 'round';
+  const eyeY = cy - 10;
+  for (const ex of [cx - 42, cx + 42]) {
+    ctx.beginPath();
+    ctx.moveTo(ex - 18, eyeY + 4);
+    ctx.quadraticCurveTo(ex, eyeY - 16, ex + 18, eyeY + 4);
+    ctx.stroke();
+  }
+  ctx.lineWidth = 13;
+  ctx.beginPath();
+  ctx.moveTo(cx - 28, cy + 36);
+  ctx.quadraticCurveTo(cx, cy + 52, cx + 28, cy + 36);
+  ctx.stroke();
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/** Soft toy bezel for Screen module demos — discs face local +Z (outward after yaw). */
 export function ScreenCue({
   position,
   scale = 1,
 }: {
-  position: { x: number; y: number; z: number };
+  position: Pick<ScreenAnchor, 'x' | 'y' | 'z' | 'yaw'>;
   scale?: number;
 }) {
+  const faceMap = useMemo(() => companionFaceTexture(), []);
+  useLayoutEffect(() => () => faceMap.dispose(), [faceMap]);
   return (
-    <group position={[position.x, position.y, position.z]} scale={scale}>
-      {/* dark rim — slight thickness via stacked discs, all facing +Z like the bay */}
+    <group position={[position.x, position.y, position.z]} rotation={[0, position.yaw, 0]} scale={scale}>
+      {/* dark rim — slight thickness via stacked discs, all facing local +Z */}
       <mesh position={[0, 0, -0.001]}>
         <circleGeometry args={[0.022, 48]} />
         <meshStandardMaterial color="#1a1c1e" roughness={0.55} metalness={0.08} side={THREE.DoubleSide} />
@@ -282,25 +422,27 @@ export function ScreenCue({
         <circleGeometry args={[0.02, 48]} />
         <meshStandardMaterial color="#16181a" roughness={0.45} metalness={0.1} side={THREE.DoubleSide} />
       </mesh>
-      {/* cool sage emissive ring — match photoshoot screen, not muddy brown */}
+      {/* cool sage emissive ring */}
       <mesh position={[0, 0, 0.0018]}>
         <ringGeometry args={[0.0152, 0.0192, 48]} />
         <meshStandardMaterial
           color="#2a322c"
           emissive="#8faf96"
-          emissiveIntensity={0.5}
+          emissiveIntensity={0.45}
           roughness={0.4}
           side={THREE.DoubleSide}
         />
       </mesh>
-      {/* glass / face — cool sage glow */}
-      <mesh position={[0, 0, 0.0024]}>
+      {/* live companion face */}
+      <mesh position={[0, 0, 0.0026]}>
         <circleGeometry args={[0.015, 48]} />
         <meshStandardMaterial
-          color="#121814"
-          emissive="#7fa88a"
-          emissiveIntensity={0.42}
-          roughness={0.25}
+          map={faceMap}
+          color="#ffffff"
+          emissive="#8faf96"
+          emissiveIntensity={0.22}
+          roughness={0.35}
+          metalness={0}
           side={THREE.DoubleSide}
         />
       </mesh>
@@ -423,7 +565,7 @@ export function PrototypeMesh({
   explode = 0,
   plant = false,
   screen = false,
-  screenScale = 1.12,
+  screenScale = 1.35,
   showWicks = false,
   water = 0,
 }: {
@@ -589,16 +731,30 @@ export function WarmRoomLights({
   );
 }
 
+/**
+ * Resting yaw for Screen demos: turn the flat with the display to +Z so the
+ * camera never reads a corner-forward pot when the face is showing.
+ */
+export function useScreenForwardYaw(fallback = 0) {
+  const parts = usePrototypeParts();
+  return parts.screen.forwardYaw ?? fallback;
+}
+
 export function PrototypeSway({
   children,
   base = 0.42,
+  /** When set, resting yaw faces the Screen flat toward +Z (plus `base` sway). */
+  faceScreen = false,
   extra,
 }: {
   children: ReactNode;
   base?: number;
+  faceScreen?: boolean;
   extra?: () => number;
 }) {
   const g = useRef<THREE.Group>(null);
+  const parts = usePrototypeParts();
+  const facing = faceScreen ? parts.screen.forwardYaw : 0;
   useFrame(({ clock }, delta) => {
     const group = g.current;
     if (!group) return;
@@ -606,6 +762,7 @@ export function PrototypeSway({
     const t = clock.elapsedTime;
     const p = signals.pointer;
     const yaw =
+      facing +
       base +
       (!still ? Math.sin(t * 0.14) * 0.07 : 0) +
       (!still ? p.x * 0.14 : 0) +

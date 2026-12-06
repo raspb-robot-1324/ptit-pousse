@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>B3 stills</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #f0ebe4;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module">
+      import * as THREE from 'three';
+      import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+
+      const params = new URLSearchParams(location.search);
+      const shot = params.get('shot') || 'hero'; // hero | tq | screen | detail
+      const SIZE = Number(params.get('size') || 1200);
+
+      const SPLIT_Y = -0.108;
+      const SCREW_OVERLAP = 0.01;
+      const PRINT_BODY = '#eadfd6';
+      const PRINT_BASE = '#e4d8ce';
+      const STUDIO_FLOOR = '#f0ebe4';
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      renderer.setSize(SIZE, SIZE);
+      renderer.setPixelRatio(1);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      renderer.shadowMap.enabled = true;
+      document.body.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(STUDIO_FLOOR);
+
+      const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 5);
+
+      scene.add(new THREE.HemisphereLight('#faf8f5', '#ddd6cc', 0.78));
+      scene.add(new THREE.AmbientLight('#fff8f2', 0.22));
+      const key = new THREE.DirectionalLight('#fffaf4', 1.18);
+      key.position.set(-0.85, 1.85, 0.7);
+      key.castShadow = true;
+      scene.add(key);
+      const fill = new THREE.DirectionalLight('#e8eef4', 0.42);
+      fill.position.set(1.1, 0.85, -0.25);
+      scene.add(fill);
+
+      const floor = new THREE.Mesh(
+        new THREE.CircleGeometry(0.28, 64),
+        new THREE.MeshStandardMaterial({ color: STUDIO_FLOOR, roughness: 0.97 }),
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.y = -0.001;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      function faceTexture() {
+        const S = 256;
+        const c = document.createElement('canvas');
+        c.width = S;
+        c.height = S;
+        const ctx = c.getContext('2d');
+        const cx = S / 2;
+        const cy = S / 2 + 2;
+        const r = S * 0.46;
+        const sage = ctx.createRadialGradient(cx - 14, cy - 18, 10, cx, cy + 8, r);
+        sage.addColorStop(0, '#a8c4a6');
+        sage.addColorStop(0.55, '#8faf96');
+        sage.addColorStop(1, '#7a9a82');
+        ctx.fillStyle = sage;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#1e2820';
+        ctx.lineWidth = 14;
+        ctx.lineCap = 'round';
+        const eyeY = cy - 10;
+        for (const ex of [cx - 42, cx + 42]) {
+          ctx.beginPath();
+          ctx.moveTo(ex - 18, eyeY + 4);
+          ctx.quadraticCurveTo(ex, eyeY - 16, ex + 18, eyeY + 4);
+          ctx.stroke();
+        }
+        ctx.lineWidth = 13;
+        ctx.beginPath();
+        ctx.moveTo(cx - 28, cy + 36);
+        ctx.quadraticCurveTo(cx, cy + 52, cx + 28, cy + 36);
+        ctx.stroke();
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      function findFlatScreenAnchor(upper, mouth, screenY) {
+        const pos = upper.attributes.position;
+        const bins = new Map();
+        for (let i = 0; i < pos.count; i++) {
+          if (Math.abs(pos.getY(i) - screenY) > 0.015) continue;
+          const dx = pos.getX(i) - mouth.x;
+          const dz = pos.getZ(i) - mouth.z;
+          const r = Math.hypot(dx, dz);
+          if (r < 0.045) continue;
+          const deg = Math.round((Math.atan2(dz, dx) * 180) / Math.PI);
+          const prev = bins.get(deg);
+          if (prev === undefined || r > prev) bins.set(deg, r);
+        }
+        const profile = [...bins.entries()]
+          .map(([deg, r]) => ({ deg, r }))
+          .sort((a, b) => a.deg - b.deg);
+        const rAt = (deg) => {
+          let best = profile[0];
+          let bestD = 999;
+          for (const p of profile) {
+            const d = Math.abs(((p.deg - deg + 540) % 360) - 180);
+            if (d < bestD) {
+              bestD = d;
+              best = p;
+            }
+          }
+          return best.r;
+        };
+        const corners = [];
+        for (let i = 0; i < profile.length; i++) {
+          const { deg, r } = profile[i];
+          if (r < 0.062) continue;
+          let peak = true;
+          for (let j = -5; j <= 5; j++) {
+            if (j === 0) continue;
+            if (profile[(i + j + profile.length) % profile.length].r > r + 1e-9) {
+              peak = false;
+              break;
+            }
+          }
+          if (!peak) continue;
+          if (
+            corners.length &&
+            Math.min(...corners.map((c) => Math.abs(((c.deg - deg + 540) % 360) - 180))) < 15
+          ) {
+            continue;
+          }
+          corners.push({ deg, r });
+        }
+        const flats = [];
+        if (corners.length >= 3) {
+          const ordered = [...corners].sort((a, b) => a.deg - b.deg);
+          const wrap = [...ordered, { deg: ordered[0].deg + 360, r: ordered[0].r }];
+          for (let i = 0; i < wrap.length - 1; i++) {
+            const span = wrap[i + 1].deg - wrap[i].deg;
+            if (span < 40) continue;
+            const mid = (wrap[i].deg + wrap[i + 1].deg) / 2;
+            const deg = mid > 180 ? mid - 360 : mid;
+            flats.push({ deg, r: rAt(deg) });
+          }
+        }
+        if (!flats.length) {
+          for (const deg of [60, 120, 0, -60, -120, 180]) flats.push({ deg, r: rAt(deg) });
+        }
+        const best = flats.reduce((a, b) =>
+          Math.abs(((a.deg - 90 + 540) % 360) - 180) <= Math.abs(((b.deg - 90 + 540) % 360) - 180)
+            ? a
+            : b,
+        );
+        const faceAng = (best.deg * Math.PI) / 180;
+        const r = best.r + 0.0015;
+        return {
+          x: mouth.x + Math.cos(faceAng) * r,
+          y: screenY,
+          z: mouth.z + Math.sin(faceAng) * r,
+          yaw: Math.PI / 2 - faceAng,
+          forwardYaw: faceAng - Math.PI / 2,
+        };
+      }
+
+      function splitAssembled(source) {
+        const rotated = source.clone();
+        rotated.rotateX(-Math.PI / 2);
+        rotated.computeVertexNormals();
+        const pos = rotated.attributes.position;
+        const baseIdx = [];
+        const upperIdx = [];
+        for (let i = 0; i < pos.count; i += 3) {
+          const cy = (pos.getY(i) + pos.getY(i + 1) + pos.getY(i + 2)) / 3;
+          (cy < SPLIT_Y ? baseIdx : upperIdx).push(i, i + 1, i + 2);
+        }
+        const take = (indices) => {
+          const g = new THREE.BufferGeometry();
+          const arr = new Float32Array(indices.length * 3);
+          for (let k = 0; k < indices.length; k++) {
+            const i = indices[k];
+            arr[k * 3] = pos.getX(i);
+            arr[k * 3 + 1] = pos.getY(i);
+            arr[k * 3 + 2] = pos.getZ(i);
+          }
+          g.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+          g.computeVertexNormals();
+          g.computeBoundingBox();
+          return g;
+        };
+        const base = take(baseIdx);
+        const upper = take(upperIdx);
+        const ub = upper.boundingBox;
+        const bb = base.boundingBox;
+        const mateDx = (ub.min.x + ub.max.x) / 2 - (bb.min.x + bb.max.x) / 2;
+        const mateDz = (ub.min.z + ub.max.z) / 2 - (bb.min.z + bb.max.z) / 2;
+        const closedLift = ub.min.y - bb.max.y + SCREW_OVERLAP;
+        base.translate(mateDx, closedLift, mateDz);
+        const merged = new THREE.Box3().union(base.boundingBox).union(upper.boundingBox);
+        const cx = (merged.min.x + merged.max.x) / 2;
+        const cz = (merged.min.z + merged.max.z) / 2;
+        base.translate(-cx, -merged.min.y, -cz);
+        upper.translate(-cx, -merged.min.y, -cz);
+        base.computeBoundingBox();
+        upper.computeBoundingBox();
+        const mouth = {
+          x: (upper.boundingBox.min.x + upper.boundingBox.max.x) / 2,
+          z: (upper.boundingBox.min.z + upper.boundingBox.max.z) / 2,
+        };
+        const screenY = (upper.boundingBox.min.y + upper.boundingBox.max.y) * 0.52;
+        const screen = findFlatScreenAnchor(upper, mouth, screenY);
+        const height = Math.max(upper.boundingBox.max.y, base.boundingBox.max.y);
+        return { base, upper, screen, height, cy: height * 0.45 };
+      }
+
+      function makeMat(color) {
+        return new THREE.MeshPhysicalMaterial({
+          color,
+          roughness: 0.84,
+          metalness: 0,
+          clearcoat: 0.06,
+          clearcoatRoughness: 0.88,
+          side: THREE.DoubleSide,
+        });
+      }
+
+      function addScreen(group, screen) {
+        const g = new THREE.Group();
+        g.position.set(screen.x, screen.y, screen.z);
+        g.rotation.y = screen.yaw;
+        const rim = new THREE.Mesh(
+          new THREE.CircleGeometry(0.022, 48),
+          new THREE.MeshStandardMaterial({ color: '#1a1c1e', roughness: 0.55 }),
+        );
+        rim.position.z = -0.001;
+        g.add(rim);
+        const bezel = new THREE.Mesh(
+          new THREE.CircleGeometry(0.02, 48),
+          new THREE.MeshStandardMaterial({ color: '#16181a', roughness: 0.45 }),
+        );
+        bezel.position.z = 0.0005;
+        g.add(bezel);
+        const face = new THREE.Mesh(
+          new THREE.CircleGeometry(0.015, 48),
+          new THREE.MeshStandardMaterial({
+            map: faceTexture(),
+            color: '#ffffff',
+            emissive: '#8faf96',
+            emissiveIntensity: 0.22,
+            roughness: 0.35,
+          }),
+        );
+        face.position.z = 0.0026;
+        g.add(face);
+        group.add(g);
+      }
+
+      const loader = new STLLoader();
+      loader.load('/models/PP_draft_B3.stl', (geom) => {
+        const parts = splitAssembled(geom);
+        const root = new THREE.Group();
+        const bodyMat = makeMat(PRINT_BODY);
+        const baseMat = makeMat(PRINT_BASE);
+        const baseMesh = new THREE.Mesh(parts.base, baseMat);
+        baseMesh.castShadow = true;
+        baseMesh.receiveShadow = true;
+        root.add(baseMesh);
+        const upperMesh = new THREE.Mesh(parts.upper, bodyMat);
+        upperMesh.castShadow = true;
+        upperMesh.receiveShadow = true;
+        root.add(upperMesh);
+
+        if (shot === 'screen') {
+          addScreen(root, parts.screen);
+          root.rotation.y = parts.screen.forwardYaw;
+          camera.position.set(0.02, parts.cy + 0.04, 0.42);
+        } else if (shot === 'tq') {
+          root.rotation.y = 0.55;
+          camera.position.set(0.28, parts.cy + 0.08, 0.38);
+        } else if (shot === 'detail') {
+          root.rotation.y = 0.35;
+          camera.position.set(0.12, parts.height * 0.82, 0.18);
+          camera.fov = 28;
+          camera.updateProjectionMatrix();
+        } else {
+          // hero — slight three-quarter, no forced corner
+          root.rotation.y = 0.22;
+          camera.position.set(0.22, parts.cy + 0.06, 0.4);
+        }
+        camera.lookAt(0, shot === 'detail' ? parts.height * 0.78 : parts.cy * 0.7, 0);
+        scene.add(root);
+
+        // soil disc for readability
+        const soil = new THREE.Mesh(
+          new THREE.CircleGeometry(0.048, 48),
+          new THREE.MeshStandardMaterial({ color: '#2a2420', roughness: 1 }),
+        );
+        soil.rotation.x = -Math.PI / 2;
+        soil.position.y = parts.height - 0.014;
+        root.add(soil);
+
+        renderer.render(scene, camera);
+        document.title = `READY:${shot}`;
+        window.__SHOT_DONE__ = true;
+      });
+    </script>
+  </body>
+</html>

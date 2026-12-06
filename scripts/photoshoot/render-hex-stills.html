@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Hex stills — exactly 6 sides</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #f0ebe4;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <script type="module">
+      /**
+       * Deterministic 2D stills of a TRUE regular hexagonal prism.
+       * Elevation shows exactly 3 faces when flat-forward (front + 2 sides).
+       * Base matches body width — no wider faceted skirt that reads as extra sides.
+       */
+      const params = new URLSearchParams(location.search);
+      const shot = params.get('shot') || 'hero';
+      const SIZE = Number(params.get('size') || 1400);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = SIZE;
+      canvas.height = SIZE;
+      document.body.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+
+      const FLOOR = '#f0ebe4';
+      const PRINT = '#eadfd6';
+      const PRINT_L = '#f4eee8';
+      const PRINT_R = '#ddd4ca';
+      const PRINT_BASE = '#e2d6cc';
+      const SOIL = '#2a2420';
+
+      /** Regular hex vertices, flat centered on +Y (canvas down = camera forward). */
+      function hexXZ(apothem, yRot = 0) {
+        const R = apothem / Math.cos(Math.PI / 6);
+        const pts = [];
+        for (let i = 0; i < 6; i++) {
+          const a = yRot + (i * Math.PI) / 3;
+          pts.push({
+            i,
+            x: Math.cos(a) * R,
+            z: Math.sin(a) * R,
+            a,
+          });
+        }
+        return pts;
+      }
+
+      function drawFace(c, S) {
+        const cx = S / 2;
+        const cy = S / 2;
+        const r = S * 0.42;
+        const g = c.createRadialGradient(cx - r * 0.2, cy - r * 0.25, r * 0.1, cx, cy + r * 0.1, r);
+        g.addColorStop(0, '#a8c4a6');
+        g.addColorStop(0.55, '#8faf96');
+        g.addColorStop(1, '#7a9a82');
+        c.fillStyle = g;
+        c.beginPath();
+        c.arc(cx, cy, r, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = '#1e2820';
+        c.lineCap = 'round';
+        c.lineWidth = S * 0.055;
+        const eyeY = cy - S * 0.04;
+        for (const ex of [cx - S * 0.16, cx + S * 0.16]) {
+          c.beginPath();
+          c.moveTo(ex - S * 0.07, eyeY + S * 0.015);
+          c.quadraticCurveTo(ex, eyeY - S * 0.06, ex + S * 0.07, eyeY + S * 0.015);
+          c.stroke();
+        }
+        c.lineWidth = S * 0.05;
+        c.beginPath();
+        c.moveTo(cx - S * 0.11, cy + S * 0.14);
+        c.quadraticCurveTo(cx, cy + S * 0.2, cx + S * 0.11, cy + S * 0.14);
+        c.stroke();
+      }
+
+      function drawPlant(c, cx, topY, scale) {
+        const leaves = [
+          { dx: 0, dy: -scale * 0.55, ang: -0.15, len: scale * 0.55, tint: '#3f8f4a' },
+          { dx: scale * 0.22, dy: -scale * 0.35, ang: 0.65, len: scale * 0.48, tint: '#4ca058' },
+          { dx: -scale * 0.25, dy: -scale * 0.38, ang: -0.8, len: scale * 0.5, tint: '#3a7f45' },
+          { dx: scale * 0.08, dy: -scale * 0.2, ang: 0.25, len: scale * 0.4, tint: '#56a862' },
+          { dx: -scale * 0.1, dy: -scale * 0.18, ang: -0.35, len: scale * 0.36, tint: '#458b50' },
+        ];
+        for (const L of leaves) {
+          c.strokeStyle = '#2f5c34';
+          c.lineWidth = Math.max(1.5, scale * 0.03);
+          c.beginPath();
+          c.moveTo(cx, topY + scale * 0.02);
+          c.lineTo(cx + L.dx, topY + L.dy);
+          c.stroke();
+          c.save();
+          c.translate(cx + L.dx, topY + L.dy);
+          c.rotate(L.ang);
+          c.fillStyle = L.tint;
+          c.beginPath();
+          c.ellipse(0, 0, L.len * 0.38, L.len * 0.18, 0, 0, Math.PI * 2);
+          c.fill();
+          c.restore();
+        }
+      }
+
+      function paintElevation({ yaw = 0, showScreen = false }) {
+        ctx.fillStyle = FLOOR;
+        ctx.fillRect(0, 0, SIZE, SIZE);
+
+        const cx = SIZE * 0.5;
+        const groundY = SIZE * 0.78;
+        const bodyH = SIZE * 0.30;
+        const baseH = SIZE * 0.055;
+        const ap = SIZE * 0.22;
+
+        ctx.fillStyle = 'rgba(60,50,40,0.11)';
+        ctx.beginPath();
+        ctx.ellipse(cx, groundY + 6, ap * 1.05, ap * 0.16, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const persp = 0.96;
+        const bodyBotY = groundY - baseH;
+        const bodyTopY = bodyBotY - bodyH;
+        const baseTopY = groundY - baseH;
+
+        // vertex0 at 60°+yaw so a flat faces +Y (camera) when yaw=0
+        const yRot = Math.PI / 3 + yaw;
+
+        function rim(apothem, y, scale = 1) {
+          return hexXZ(apothem * scale, yRot).map((p) => ({
+            ...p,
+            sx: cx + p.x,
+            sy: y,
+          }));
+        }
+
+        const top = rim(ap, bodyTopY, persp);
+        const bot = rim(ap, bodyBotY, 1);
+        const baseBot = rim(ap, groundY, 1);
+        const baseTop = rim(ap, baseTopY, 1);
+
+        function frontEdges(pts) {
+          const edges = [];
+          for (let i = 0; i < 6; i++) {
+            const a = pts[i];
+            const b = pts[(i + 1) % 6];
+            const mz = (a.z + b.z) / 2;
+            if (mz > ap * 0.2) edges.push({ i, a, b, mz });
+          }
+          edges.sort((u, v) => u.mz - v.mz);
+          return edges;
+        }
+
+        const vis = frontEdges(top);
+        window.__FACE_COUNT__ = vis.length;
+
+        for (const e of frontEdges(baseTop)) {
+          const i = e.i;
+          const aT = baseTop[i];
+          const bT = baseTop[(i + 1) % 6];
+          const aB = baseBot[i];
+          const bB = baseBot[(i + 1) % 6];
+          ctx.beginPath();
+          ctx.moveTo(aT.sx, aT.sy);
+          ctx.lineTo(bT.sx, bT.sy);
+          ctx.lineTo(bB.sx, bB.sy);
+          ctx.lineTo(aB.sx, aB.sy);
+          ctx.closePath();
+          ctx.fillStyle = PRINT_BASE;
+          ctx.fill();
+        }
+
+        for (const e of vis) {
+          const i = e.i;
+          const aT = top[i];
+          const bT = top[(i + 1) % 6];
+          const aB = bot[i];
+          const bB = bot[(i + 1) % 6];
+          const mx = (aT.x + bT.x) / 2;
+          let col = PRINT;
+          if (e.mz > ap * 0.7) col = PRINT_L;
+          else if (mx < 0) col = PRINT_R;
+          else col = PRINT;
+          ctx.beginPath();
+          ctx.moveTo(aT.sx, aT.sy);
+          ctx.lineTo(bT.sx, bT.sy);
+          ctx.lineTo(bB.sx, bB.sy);
+          ctx.lineTo(aB.sx, aB.sy);
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(90,78,68,0.14)';
+          ctx.lineWidth = Math.max(1, SIZE * 0.0012);
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(top[0].sx, top[0].sy);
+        for (let i = 1; i < 6; i++) ctx.lineTo(top[i].sx, top[i].sy);
+        ctx.closePath();
+        ctx.fillStyle = PRINT;
+        ctx.fill();
+
+        const soil = rim(ap * 0.78, bodyTopY + 1, persp);
+        ctx.beginPath();
+        ctx.moveTo(soil[0].sx, soil[0].sy);
+        for (let i = 1; i < 6; i++) ctx.lineTo(soil[i].sx, soil[i].sy);
+        ctx.closePath();
+        ctx.fillStyle = SOIL;
+        ctx.fill();
+
+        if (showScreen) {
+          let front = vis[0];
+          for (const e of vis) if (e.mz > front.mz) front = e;
+          const midX = (front.a.sx + front.b.sx) / 2;
+          const faceW = Math.abs(front.b.sx - front.a.sx);
+          const scrD = Math.min(faceW * 0.7, bodyH * 0.44);
+          const scrY = bodyTopY + bodyH * 0.48;
+          ctx.beginPath();
+          ctx.arc(midX, scrY, scrD / 2 + SIZE * 0.005, 0, Math.PI * 2);
+          ctx.fillStyle = '#1a1c1e';
+          ctx.fill();
+          const off = document.createElement('canvas');
+          off.width = 256;
+          off.height = 256;
+          drawFace(off.getContext('2d'), 256);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(midX, scrY, scrD / 2, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(off, midX - scrD / 2, scrY - scrD / 2, scrD, scrD);
+          ctx.restore();
+        }
+
+        drawPlant(ctx, cx, bodyTopY + SIZE * 0.008, SIZE * 0.11);
+        window.__SIDE_COUNT__ = 6;
+        window.__VERT_COUNT__ = 6;
+      }
+
+      function paintTopDown() {
+        ctx.fillStyle = FLOOR;
+        ctx.fillRect(0, 0, SIZE, SIZE);
+        const cx = SIZE / 2;
+        const cy = SIZE / 2;
+        const ap = SIZE * 0.28;
+
+        ctx.fillStyle = 'rgba(60,50,40,0.09)';
+        ctx.beginPath();
+        ctx.ellipse(cx + 6, cy + 8, ap * 1.05, ap * 0.95, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const R = ap / Math.cos(Math.PI / 6);
+        const verts = [];
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3;
+          verts.push([cx + Math.cos(a) * R, cy + Math.sin(a) * R]);
+        }
+        ctx.beginPath();
+        ctx.moveTo(verts[0][0], verts[0][1]);
+        for (let i = 1; i < 6; i++) ctx.lineTo(verts[i][0], verts[i][1]);
+        ctx.closePath();
+        ctx.fillStyle = PRINT;
+        ctx.fill();
+
+        const soilR = R * 0.78;
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3;
+          const x = cx + Math.cos(a) * soilR;
+          const y = cy + Math.sin(a) * soilR;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = SOIL;
+        ctx.fill();
+
+        drawPlant(ctx, cx, cy + SIZE * 0.02, SIZE * 0.1);
+        window.__SIDE_COUNT__ = 6;
+        window.__VERT_COUNT__ = 6;
+        window.__FACE_COUNT__ = 6;
+      }
+
+      ctx.fillStyle = FLOOR;
+      ctx.fillRect(0, 0, SIZE, SIZE);
+
+      if (shot === 'top') paintTopDown();
+      else if (shot === 'screen') paintElevation({ yaw: 0, showScreen: true });
+      else if (shot === 'tq') paintElevation({ yaw: 0.28, showScreen: false });
+      else if (shot === 'detail') paintElevation({ yaw: 0.06, showScreen: false });
+      else paintElevation({ yaw: 0.12, showScreen: false });
+
+      document.title = 'READY:' + shot + ':sides=6:faces=' + (window.__FACE_COUNT__ ?? '?');
+      window.__SHOT_DONE__ = true;
+    </script>
+  </body>
+</html>

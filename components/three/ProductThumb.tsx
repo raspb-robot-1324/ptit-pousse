@@ -15,8 +15,9 @@ function FrameCamera({ screen }: { screen: boolean }) {
   const { camera } = useThree();
   useLayoutEffect(() => {
     const env = prototypeEnvelope({ plant: true });
+    // Screen: dead-on to the display flat. Core: three-quarter.
     // Pull back + look slightly low so foliage doesn't clip the top of cart tiles.
-    camera.position.set(screen ? 0.34 : 0.38, env.cy + 0.06, screen ? 0.56 : 0.54);
+    camera.position.set(screen ? 0.02 : 0.38, env.cy + 0.05, screen ? 0.64 : 0.54);
     camera.lookAt(0, env.cy * 0.55, 0);
     camera.updateProjectionMatrix();
   }, [camera, screen]);
@@ -25,14 +26,15 @@ function FrameCamera({ screen }: { screen: boolean }) {
 
 function ThumbScene({ screen, lite }: { screen: boolean; lite: boolean }) {
   const still = prefersReducedMotion();
+  const sway = still || lite ? (screen ? 0.02 : 0.12) : screen ? 0.06 : 0.55;
   return (
     <>
       <color attach="background" args={['#f7f7f7']} />
       <WarmRoomLights ground={lite ? 0.09 : 0.11} neutral lite={lite} />
       <FrameCamera screen={screen} />
       <Suspense fallback={null}>
-        <PrototypeSway base={still || lite ? 0.12 : screen ? 0.25 : 0.55}>
-          <PrototypeMesh plant screen={screen} screenScale={1.1} explode={0} />
+        <PrototypeSway base={sway} faceScreen={screen}>
+          <PrototypeMesh plant screen={screen} screenScale={1.35} explode={0} />
         </PrototypeSway>
       </Suspense>
     </>

@@ -14,8 +14,9 @@ import type { ModuleKey } from '@/components/three/pot-geometry';
 
 const DIRS: Partial<Record<ModuleKey, [number, number, number]>> = {
   core: [0.45, 0.3, 0.68],
-  screen: [0.08, 0.2, 0.92],
-};
+  // Head-on to the Screen flat — not corner-forward.
+  screen: [0.04, 0.16, 0.96],
+}
 
 /**
  * Two modules, one pinned frame. Each module owns half of the scroll: the
