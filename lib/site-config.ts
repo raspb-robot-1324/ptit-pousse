@@ -100,6 +100,8 @@ export const siteConfig = {
     email: 'ptit.pousse.official@gmail.com',
     instagram: 'https://www.instagram.com/ptit_pousse_official/',
     linkedin: 'https://www.linkedin.com/company/p-tit-pousse',
+    /** Stripe Climate membership — public carbon-removal commitment page. */
+    climate: 'https://climate.stripe.com/lPVNId',
   },
 } as const;
 

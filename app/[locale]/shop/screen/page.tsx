@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import ContentHeader from '@/components/content/ContentHeader';
 import AddToCartButton from '@/components/content/AddToCartButton';
+import ProductStage from '@/components/content/ProductStage';
 import SiteFooter from '@/components/chrome/SiteFooter';
 import PageJsonLd from '@/components/seo/PageJsonLd';
 import { product } from '@/lib/product-data';
@@ -60,13 +60,9 @@ export default function ScreenProductPage({ params }: { params: { locale: string
 
         <div className="wrap product-page-grid">
           <figure className="product-page-media">
-            <Image
-              src={siteConfig.plates.screen}
-              alt="P’tit Pousse Screen — modular planter with companion face"
-              width={900}
-              height={900}
-              sizes="(min-width: 900px) 48vw, 100vw"
-              priority
+            <ProductStage
+              variant="B"
+              label="P’tit Pousse Screen — modular planter with companion face"
             />
           </figure>
 

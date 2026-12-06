@@ -56,6 +56,9 @@ export default function SiteFooter() {
           <a href={siteConfig.links.linkedin} target="_blank" rel="noreferrer">
             LinkedIn <ArrowIcon dir="ne" className="footer-arrow" />
           </a>
+          <a href={siteConfig.links.climate} target="_blank" rel="noreferrer">
+            {ui.footerClimate} <ArrowIcon dir="ne" className="footer-arrow" />
+          </a>
           <a href={`${hashBase}#top`}>{ui.footerTop} <ArrowIcon dir="n" className="footer-arrow" /></a>
         </div>
       </div>

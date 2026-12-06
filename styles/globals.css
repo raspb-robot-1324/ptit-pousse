@@ -58,7 +58,7 @@ body {
 ::selection { background: var(--ink); color: var(--light); }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
-img { display: block; max-width: 100%; }
+img { display: block; max-width: 100%; height: auto; }
 button { font: inherit; color: inherit; }
 a { color: inherit; text-decoration: none; }
 ul, ol { list-style: none; margin: 0; padding: 0; }
@@ -884,7 +884,9 @@ body:has(.mobile-menu) .bottom-bar { visibility: hidden; pointer-events: none; }
 .cart-body { flex: 1; overflow-y: auto; padding: 1rem 1.5rem; }
 .cart-line { display: flex; gap: 0.85rem; align-items: flex-start; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid rgba(0,0,0,0.14); }
 .cart-line-media { flex: 0 0 4.25rem; width: 4.25rem; height: 4.25rem; border-radius: 0.35rem; overflow: hidden; background: #f7f7f7; }
-.cart-line-media img { width: 100%; height: 100%; object-fit: contain; object-position: center; display: block; }
+.cart-line-media img,
+.cart-line-media canvas { width: 100%; height: 100%; display: block; }
+.cart-line-media img { object-fit: contain; object-position: center; }
 .cart-line-copy { flex: 1; min-width: 0; }
 .cart-line h3 { font-size: 1.05rem; letter-spacing: -0.02em; margin: 0; }
 .cart-line .sub { font-size: 0.75rem; opacity: 0.55; margin: 0.2rem 0 0; }
@@ -1408,6 +1410,7 @@ body:has(.mobile-menu) .bottom-bar { visibility: hidden; pointer-events: none; }
 .content-body li { margin: 0.35rem 0; padding-left: 0.2rem; }
 .content-aside { position: sticky; top: calc(var(--nav-h) + 1.5rem); }
 .content-figure { margin: 0; }
+.content-figure img { width: 100%; height: auto; }
 .content-figure figcaption { margin-top: 0.65rem; opacity: 0.5; }
 .content-facts {
   margin: 1.75rem 0 0;
@@ -1467,8 +1470,11 @@ body:has(.mobile-menu) .bottom-bar { visibility: hidden; pointer-events: none; }
   margin: 0;
   background: #f7f7f7;
   border: 1px solid var(--ink);
+  aspect-ratio: 1 / 0.92;
+  overflow: hidden;
 }
 .product-page-media img { object-fit: contain; width: 100%; height: auto; }
+.product-page-thumb { width: 100%; height: 100%; }
 .product-page-buy { padding-top: 0.25rem; }
 .product-page-price {
   font-size: clamp(1.4rem, 2.4vw, 1.85rem);

@@ -257,7 +257,7 @@ export const productFr: ProductCatalog = {
     {
       id: 'material',
       q: 'De quoi est-il fait ?',
-      a: 'PLA éco-responsable, fait à Montréal. Aucune électronique dans la terre — la batterie USB-C du Screen reste au sec derrière la paroi avant.',
+      a: 'PLA éco-responsable, fait à Montréal. Aucune électronique dans la terre — la batterie USB-C du Screen reste au sec derrière la paroi avant. Nous versons aussi 1 % de nos revenus à l’élimination du carbone en tant que membre Stripe Climate.',
     },
     {
       id: 'preorder',

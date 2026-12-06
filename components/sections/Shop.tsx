@@ -1,13 +1,15 @@
 'use client';
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import SplitText from '@/components/ui/SplitText';
-import ProductPhoto from '@/components/content/ProductPhoto';
 import { useStore } from '@/components/store/StoreProvider';
 import { useProduct, useUi, useLocale } from '@/lib/i18n/LocaleProvider';
 import { localePath } from '@/lib/i18n/paths';
 import type { Locale } from '@/lib/i18n/ui';
+
+const ProductThumb = dynamic(() => import('@/components/three/ProductThumb'), { ssr: false });
 
 function productHref(locale: Locale, id: string) {
   return localePath(locale, id === 'A' ? '/shop/core/' : '/shop/screen/');
@@ -80,11 +82,10 @@ function ProductCard({ variantId, index }: { variantId: string; index: number })
   return (
     <li className="product" data-reveal="up" style={{ '--i': index } as React.CSSProperties}>
       <div className="product-frame">
-        <ProductPhoto
+        <ProductThumb
           variant={v.id}
           className="product-thumb"
           label={`${v.name} — P’tit Pousse modular planter`}
-          sizes="(min-width: 860px) 28vw, 80vw"
         />
         {waitlist && <span className="preorder-badge">{ui.waitlistBadge}</span>}
       </div>
