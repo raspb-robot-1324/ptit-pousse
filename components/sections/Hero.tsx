@@ -40,12 +40,26 @@ export default function Hero() {
 
     const touch = isTouchUi();
     const slot = scope.querySelector<HTMLElement>('.hero-slot')!;
+    const stage = scope.querySelector<HTMLElement>('.hero-stage');
+    /**
+     * Keep the pot centered while the hero pin is on screen. Once the slot
+     * leaves the viewport, return identity — otherwise a jump past the hero
+     * (e.g. header → #environment) freezes a huge translateY and the model
+     * parks over the FAQ.
+     */
     const centre = () => {
       const r = slot.getBoundingClientRect();
+      const vh = window.innerHeight;
+      if (r.bottom < vh * 0.08 || r.top > vh * 0.92) {
+        return { x: 0, y: 0 };
+      }
       return {
         x: window.innerWidth / 2 - (r.left + r.width / 2),
-        y: window.innerHeight * 0.5 - (r.top + r.height / 2),
+        y: vh * 0.5 - (r.top + r.height / 2),
       };
+    };
+    const parkHome = () => {
+      if (stage) gsap.set(stage, { x: 0, y: 0, scale: 1 });
     };
 
     const scrub = touch ? 0.35 : true;
@@ -59,6 +73,8 @@ export default function Hero() {
         scrub,
         invalidateOnRefresh: true,
         onUpdate: (self) => { signals.hero.p = self.progress; },
+        onLeave: parkHome,
+        onLeaveBack: parkHome,
       },
     });
 
@@ -83,7 +99,8 @@ export default function Hero() {
         .fromTo('.hero-dims', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1 }, 0.48)
         .fromTo('.dim-rule', { scaleX: 0 }, { scaleX: 1, duration: 0.2, stagger: 0.05, ease: 'power2.out' }, 0.5)
         .fromTo('.dim .wm .w', { yPercent: 110 }, { yPercent: 0, duration: 0.18, stagger: 0.02, ease: 'power3.out' }, 0.54)
-        .to({}, { duration: 0.28 });
+        .to('.hero-stage', { y: 0, scale: 1, duration: 0.18, ease: 'power2.in' }, 0.82)
+        .to({}, { duration: 0.12 });
     } else {
       tl.fromTo('.hero-out', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -28, duration: 0.16 }, 0)
         .fromTo('.hero-title .line-out', { yPercent: 0 }, { yPercent: -112, duration: 0.28, stagger: 0.06, ease: 'power2.in' }, 0.02)
@@ -100,7 +117,9 @@ export default function Hero() {
         .fromTo('.hero-dims', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.5)
         .fromTo('.dim-rule', { scaleX: 0 }, { scaleX: 1, duration: 0.2, stagger: 0.06, ease: 'power2.out' }, 0.52)
         .fromTo('.dim .wm .w', { yPercent: 110 }, { yPercent: 0, duration: 0.18, stagger: 0.02, ease: 'power3.out' }, 0.56)
-        .to('.hero-dims', { autoAlpha: 0, y: -40, duration: 0.12, ease: 'power1.in' }, 0.9);
+        .to('.hero-dims', { autoAlpha: 0, y: -40, duration: 0.12, ease: 'power1.in' }, 0.9)
+        // Release the centre-chase so a jump past hero cannot park the pot on FAQ.
+        .to('.hero-stage', { x: 0, y: 0, scale: 1, duration: 0.1, ease: 'power1.in' }, 0.92);
     }
 
     // The object rises into its box on load, behind the scissor, like a line
