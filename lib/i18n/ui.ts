@@ -13,7 +13,7 @@ export const LOCALE_HTML: Record<Locale, string> = {
 };
 
 export interface UiCopy {
-  nav: { pot: string; rail: string; screen: string; buy: string; faq: string };
+  nav: { pot: string; rail: string; screen: string; buy: string; faq: string; environment: string };
   cart: string;
   cartAria: (count: number) => string;
   menu: string;
@@ -52,7 +52,14 @@ export interface UiCopy {
 
 export const ui: Record<Locale, UiCopy> = {
   en: {
-    nav: { pot: 'the pot', rail: 'the rail', screen: 'the screen', buy: 'buy', faq: 'faq' },
+    nav: {
+      pot: 'the pot',
+      rail: 'the rail',
+      screen: 'the screen',
+      buy: 'buy',
+      faq: 'faq',
+      environment: 'environment',
+    },
     cart: 'cart',
     cartAria: (n) => `Open cart, ${n} item${n === 1 ? '' : 's'}`,
     menu: 'menu',
@@ -90,7 +97,14 @@ export const ui: Record<Locale, UiCopy> = {
     joinWaitlist: 'Join waitlist',
   },
   fr: {
-    nav: { pot: 'le pot', rail: 'le rail', screen: 'l’écran', buy: 'acheter', faq: 'faq' },
+    nav: {
+      pot: 'le pot',
+      rail: 'le rail',
+      screen: 'l’écran',
+      buy: 'acheter',
+      faq: 'faq',
+      environment: 'environnement',
+    },
     cart: 'panier',
     cartAria: (n) => `Ouvrir le panier, ${n} article${n === 1 ? '' : 's'}`,
     menu: 'menu',

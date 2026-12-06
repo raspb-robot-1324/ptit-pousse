@@ -1,4 +1,5 @@
 import type { ProductCatalog } from '@/lib/product-data';
+import { siteConfig } from '@/lib/site-config';
 
 /** French catalog — same structure and prices as English. */
 export const productFr: ProductCatalog = {
@@ -233,6 +234,13 @@ export const productFr: ProductCatalog = {
       id: 'what',
       q: 'Qu’est-ce que P’tit Pousse ?',
       a: 'P’tit Pousse est un pot de plantes modulaire éco-responsable de Montréal. Les pods s’assemblent côte à côte sur des connecteurs latéraux. Chacun a un compartiment d’eau à visser et une mèche en coton — eau indépendante, disposition horizontale seulement.',
+    },
+    {
+      id: 'environment',
+      q: 'En quoi est-ce éco-responsable ?',
+      a: 'Chaque module est en PLA éco-responsable, fait à Montréal — conçu pour durer sur un rebord, pas pour finir en plastique à usage unique. Nous sommes aussi membre Stripe Climate : 1 % de nos revenus va à l’élimination permanente du carbone, pour que chaque achat aide les technologies de nouvelle génération à croître.',
+      linkHref: siteConfig.links.climate,
+      linkLabel: 'Voir notre engagement Stripe Climate',
     },
     {
       id: 'spelling',

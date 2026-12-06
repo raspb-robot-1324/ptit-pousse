@@ -9,6 +9,7 @@ import { signals } from '@/lib/signals';
 import { useScene } from '@/lib/use-scene';
 import { isTouchUi } from '@/lib/scroll';
 import { useProduct } from '@/lib/i18n/LocaleProvider';
+import ClimateBadge from '@/components/chrome/ClimateBadge';
 
 /**
  * Room one. The headline is set, then taken apart by the scroll: each line
@@ -117,6 +118,7 @@ export default function Hero() {
       data-chapter={product.chapters.intro}
     >
       <div className="pin-sticky hero-sticky">
+        <ClimateBadge className="hero-climate" />
         <div className="hero-grid">
           <div className="hero-copy">
             <h1 className="d1 hero-title" aria-label={lines.join(' ')}>
