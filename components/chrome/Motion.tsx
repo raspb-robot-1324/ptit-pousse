@@ -136,6 +136,9 @@ export default function Motion() {
             return;
           }
 
+          // Header hash links (and other scrollTo) already own the scroll.
+          if (engine.isScrolling === 'smooth') return;
+
           const view = window.innerHeight;
           const scroll = engine.scroll;
 
@@ -155,6 +158,13 @@ export default function Motion() {
             if (scroll < shopTop() - view * 0.9) shopGate = 'above';
             else if (shopGate === 'settled' && scroll > target + 48) shopGate = 'below';
             else if (shopGate === 'below' && scroll <= target + 12) shopGate = 'settled';
+          }
+
+          // Anchor / scrollTo (e.g. header → #environment past #shop) must not
+          // be yanked back into the shop snap. Wheel-into-shop still catches.
+          if (shopGate === 'above' && instance.isScrolling === 'smooth') {
+            if (scroll > target + 2) shopGate = 'below';
+            return;
           }
 
           if (shopGate === 'above' && scroll > target + 2) catchShop();

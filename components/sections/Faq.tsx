@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import SplitText from '@/components/ui/SplitText';
 import SectionCta from '@/components/ui/SectionCta';
 import { useProduct } from '@/lib/i18n/LocaleProvider';
+import { scrollToY } from '@/lib/lenis';
 
 export default function Faq() {
   const product = useProduct();
@@ -16,9 +17,13 @@ export default function Faq() {
       if (!id) return;
       if (product.faq.some((item) => item.id === id)) {
         setOpen(id);
-        // Wait a tick so layout (and Lenis) can settle before scrolling.
+        // Wait a frame so the answer opens and layout grows, then scroll via
+        // Lenis (native scrollIntoView fights the shop snap + Lenis anchors).
         window.requestAnimationFrame(() => {
-          document.getElementById(id)?.scrollIntoView({ block: 'center' });
+          const el = document.getElementById(id);
+          if (!el) return;
+          const y = el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.28;
+          scrollToY(Math.max(0, y), false, 1.1);
         });
       }
     };
