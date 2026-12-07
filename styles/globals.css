@@ -384,7 +384,10 @@ body:has(.mobile-menu) .bottom-bar { visibility: hidden; pointer-events: none; }
 /* ================================================================= hero */
 
 .hero-pin { height: 200svh; background: var(--light); }
-.hero-sticky { min-height: 36rem; position: relative; }
+/* Keep sticky from `.pin-sticky` — `position: relative` here unpinned the
+   dimensions beat and left the pot parked above the viewport. Sticky already
+   contains the absolutely positioned Climate badge. */
+.hero-sticky { min-height: 36rem; }
 
 .hero-climate {
   position: absolute;
