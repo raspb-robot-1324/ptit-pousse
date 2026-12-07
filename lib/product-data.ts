@@ -225,7 +225,7 @@ export const product: ProductCatalog = {
     },
   },
 
-  /** Prototype B3 facts — mark unmeasured numbers as placeholder. */
+  /** Prototype B7 facts — mark unmeasured numbers as placeholder. */
   specs: [
     { id: 'layout', label: 'Layout', value: 'Horizontal pods only' },
     { id: 'join', label: 'Join', value: 'Side connectors' },
@@ -234,7 +234,7 @@ export const product: ProductCatalog = {
     { id: 'sharedWater', label: 'Shared water', value: 'None between pods' },
     { id: 'stacking', label: 'Stacking', value: 'None — horizontal only' },
     { id: 'printedIn', label: 'Material', value: 'Eco-friendly PLA' },
-    { id: 'prototype', label: 'Prototype', value: 'PP_draft_B3', placeholder: true },
+    { id: 'prototype', label: 'Prototype', value: 'B7 · B8 (Screen)', placeholder: true },
   ] as Spec[],
 
   modules: [

@@ -23,7 +23,7 @@ export const DEFAULT_DESCRIPTION =
   "P'tit Pousse (spelled P'tit, not Petit) is an eco-friendly modular planter made in Montréal. Pods dock side by side with screw-on water bases and cotton wicks.";
 
 export const OG_IMAGE = {
-  url: `${SITE_URL}/images/ptit-pousse-b3-lifestyle-windowsill.webp`,
+  url: `${SITE_URL}/images/ptit-pousse-b8-lifestyle-windowsill.webp`,
   width: 1536,
   height: 936,
   alt: "P'tit Pousse modular planter with a green plant on a sunlit windowsill",
@@ -122,7 +122,7 @@ export function organizationLd() {
     description: DEFAULT_DESCRIPTION,
     url: SITE_URL,
     email: siteConfig.links.email,
-    logo: absoluteUrl('/images/ptit-pousse-b3-lifestyle-windowsill.webp'),
+    logo: absoluteUrl('/images/ptit-pousse-b8-lifestyle-windowsill.webp'),
     address: {
       '@type': 'PostalAddress',
       addressLocality: 'Montréal',

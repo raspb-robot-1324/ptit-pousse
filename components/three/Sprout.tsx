@@ -8,7 +8,7 @@ import { pothosGeometry, soilGeometry, type SoilProfile } from '@/components/thr
 import { signals } from '@/lib/signals';
 
 /**
- * Potted pothos for the B3 mouth: 3D leaf shells + petioles planted in a
+ * Potted pothos for the pot mouth: 3D leaf shells + petioles planted in a
  * soil surface that follows the pot's measured inner wall.
  *
  * Group origin = soil surface on the pot axis (see `PlantInMouth`).

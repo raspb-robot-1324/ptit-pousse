@@ -53,13 +53,13 @@ export const placeholders: PlaceholderEntry[] = [
   {
     id: 'feature-specs',
     kind: 'spec',
-    shows: 'Feature figures (wick, screw-on base) — confirm volumes once B3 is measured.',
+    shows: 'Feature figures (wick, screw-on base) — confirm volumes once B7 is measured.',
     replaceIn: 'lib/product-data.ts → features[].figure',
   },
   {
     id: 'lifestyle-photos',
     kind: 'photography',
-    shows: 'Studio + lifestyle B3 photos and transparent cutouts under public/images and public/downloads.',
+    shows: 'Studio + lifestyle B7 · B8 renders and transparent cutouts under public/images and public/downloads.',
     replaceIn: 'lib/site-config.ts → images / downloads',
   },
   {
@@ -83,14 +83,14 @@ export const placeholders: PlaceholderEntry[] = [
   {
     id: 'modular-model',
     kind: 'model',
-    shows: 'PP_draft_B3.stl in the hero / anatomy / architecture stages (procedural Screen fallback remains).',
+    shows: 'B7 pot + B6 reservoir (Core) and B8 LiPo pot + faceplate (Screen) in the live 3D stages.',
     replaceIn: 'lib/site-config.ts → models.* (kind: "gltf" when final exports land)',
   },
   {
     id: 'b3-dims',
     kind: 'spec',
-    shows: 'Qualitative B3 specs (screw reservoir, wick, horizontal only) — outer mm and ml still settling.',
-    replaceIn: 'lib/product-data.ts → specs[] once measured from PP_draft_B3',
+    shows: 'Qualitative B7 specs (screw reservoir, wick, horizontal only) — outer mm and ml still settling.',
+    replaceIn: 'lib/product-data.ts → specs[] once measured from PP_B7',
   },
   {
     id: 'reviews',

@@ -107,7 +107,7 @@ export const productFr: ProductCatalog = {
     { id: 'sharedWater', label: 'Eau partagée', value: 'Aucune entre pods' },
     { id: 'stacking', label: 'Empilement', value: 'Aucun — horizontal seulement' },
     { id: 'printedIn', label: 'Matière', value: 'PLA éco-responsable' },
-    { id: 'prototype', label: 'Prototype', value: 'PP_draft_B3', placeholder: true },
+    { id: 'prototype', label: 'Prototype', value: 'B7 · B8 (Screen)', placeholder: true },
   ],
 
   modules: [

@@ -34,14 +34,14 @@ function ThumbScene({ screen, lite }: { screen: boolean; lite: boolean }) {
       <FrameCamera screen={screen} />
       <Suspense fallback={null}>
         <PrototypeSway base={sway} faceScreen={screen}>
-          <PrototypeMesh plant screen={screen} screenScale={1.35} explode={0} />
+          <PrototypeMesh plant screen={screen} explode={0} />
         </PrototypeSway>
       </Suspense>
     </>
   );
 }
 
-/** Compact live B3 preview for shop cards and cart lines. */
+/** Compact live B7 / B8 preview for shop cards and cart lines. */
 export default function ProductThumb({
   variant,
   className,

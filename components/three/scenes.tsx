@@ -19,7 +19,6 @@ function PrototypeStage({
   explode = 0,
   plant = false,
   screen = false,
-  screenScale = 1.35,
   showWicks = false,
   water = 0,
   shot,
@@ -32,7 +31,6 @@ function PrototypeStage({
   explode?: number | (() => number);
   plant?: boolean;
   screen?: boolean;
-  screenScale?: number;
   showWicks?: boolean;
   water?: number | (() => number);
   shot: (o: Shot) => void;
@@ -55,7 +53,6 @@ function PrototypeStage({
             explode={explode}
             plant={plant}
             screen={screen}
-            screenScale={screenScale}
             showWicks={showWicks}
             water={water}
           />
@@ -189,7 +186,6 @@ export function CarouselScene({
               <PrototypeMesh
                 plant={slot.plant || slot.model === 'screen' || slot.model === 'core'}
                 screen={showScreen}
-                screenScale={1.35}
                 showWicks={slot.showWicks ?? slot.model === 'core'}
                 water={() => {
                   // Core: water appears as the pot lifts — hands off to 02 refill.
@@ -320,7 +316,6 @@ export function CompanionScene() {
       dark
       plant
       screen
-      screenScale={1.35}
       ground={0.12}
       shot={shot}
       swayBase={0.08}

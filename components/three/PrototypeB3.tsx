@@ -9,15 +9,26 @@ import { TEX, prepMap } from '@/components/three/studio-textures';
 import Sprout from '@/components/three/Sprout';
 import StudioShadow, { GROUND_CASTER } from '@/components/three/StudioShadow';
 import { measureSoilProfile } from '@/components/three/pothos';
+import { siteConfig } from '@/lib/site-config';
 
-export const STL_SRC = '/models/PP_draft_B3.stl';
+const stlSrc = (m: { kind: string; src?: string }) => (m.kind === 'stl' && m.src ? m.src : '');
+/** B6 reservoir + B7 pot (Core) / B8 LiPo pot with faceplate (Screen). */
+export const STL_SRC = {
+  reservoir: stlSrc(siteConfig.models.reservoir),
+  core: stlSrc(siteConfig.models.core),
+  screen: stlSrc(siteConfig.models.screen),
+} as const;
+export type PotVariant = 'core' | 'screen';
 
-/** Mid-gap in metres after Z-up → Y-up bake (base below, pot above). */
-const SPLIT_Y = -0.108;
+/** B7/B8 soil floor top (z 56.3 mm + 7.8 mm seat on the reservoir). */
+const SOIL_FLOOR_Y = 0.0641;
+/**
+ * B8 screen: GC9A01 window (Ø33) on the front face (−X), centre z 55.2 mm + seat.
+ * Faceplate outer face is at x = −67.45 mm; the glass sits just behind it.
+ */
+const SCREEN_ANCHOR = { x: -0.0662, y: 0.063, z: 0, yaw: -Math.PI / 2, forwardYaw: Math.PI / 2 };
 /** Soil surface below the rim lip — the studio photo shows ≈1.5 cm of wall. */
 const SOIL_BELOW_RIM = 0.0145;
-/** Thread engagement when closed — enough to read as one object on screen. */
-const SCREW_OVERLAP = 0.01;
 /** Floor wick holes (XZ) — left–right on shared front Z so both ropes read. */
 const WICK_HOLES: [number, number][] = [
   [-0.016, 0.0],
@@ -115,56 +126,23 @@ function applyPrintUVs(geo: THREE.BufferGeometry) {
   geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
 }
 
-function splitAssembled(source: THREE.BufferGeometry) {
-  const rotated = source.clone();
-  rotated.rotateX(-Math.PI / 2);
-  rotated.computeVertexNormals();
-
-  const pos = rotated.attributes.position as THREE.BufferAttribute;
-  const baseIdx: number[] = [];
-  const upperIdx: number[] = [];
-  for (let i = 0; i < pos.count; i += 3) {
-    const cy = (pos.getY(i) + pos.getY(i + 1) + pos.getY(i + 2)) / 3;
-    const bucket = cy < SPLIT_Y ? baseIdx : upperIdx;
-    bucket.push(i, i + 1, i + 2);
-  }
-
-  const take = (indices: number[]) => {
-    const g = new THREE.BufferGeometry();
-    const arr = new Float32Array(indices.length * 3);
-    for (let k = 0; k < indices.length; k++) {
-      const i = indices[k];
-      arr[k * 3] = pos.getX(i);
-      arr[k * 3 + 1] = pos.getY(i);
-      arr[k * 3 + 2] = pos.getZ(i);
-    }
-    g.setAttribute('position', new THREE.BufferAttribute(arr, 3));
-    g.computeVertexNormals();
-    g.computeBoundingBox();
-    return g;
+/**
+ * The STLs are exported assembled (pot seated on the reservoir) and centred on the
+ * thread axis, so they only need Z-up → Y-up. Front face (Screen) stays on −X.
+ */
+function prepareParts(potSrc: THREE.BufferGeometry, resSrc: THREE.BufferGeometry, variant: PotVariant) {
+  const prep = (g: THREE.BufferGeometry) => {
+    const out = g.clone();
+    out.rotateX(-Math.PI / 2);
+    out.computeVertexNormals();
+    return out;
   };
-
-  const base = take(baseIdx);
-  const upper = take(upperIdx);
-  const ub = bboxOf(upper);
-  const bb = bboxOf(base);
-
-  const ucx = (ub.min.x + ub.max.x) / 2;
-  const ucz = (ub.min.z + ub.max.z) / 2;
-  const bcx = (bb.min.x + bb.max.x) / 2;
-  const bcz = (bb.min.z + bb.max.z) / 2;
-
-  const mateDx = ucx - bcx;
-  const mateDz = ucz - bcz;
-  const closedLift = ub.min.y - bb.max.y + SCREW_OVERLAP;
-
-  base.translate(mateDx, closedLift, mateDz);
-
-  const merged = new THREE.Box3().union(bboxOf(base)).union(bboxOf(upper));
-  const cx = (merged.min.x + merged.max.x) / 2;
-  const cz = (merged.min.z + merged.max.z) / 2;
-  base.translate(-cx, -merged.min.y, -cz);
-  upper.translate(-cx, -merged.min.y, -cz);
+  const base = prep(resSrc);
+  const upper = prep(potSrc);
+  const minY = Math.min(bboxOf(base).min.y, bboxOf(upper).min.y);
+  base.translate(0, -minY, 0);
+  upper.translate(0, -minY, 0);
+  const closedLift = bboxOf(upper).min.y;
 
   base.computeBoundingBox();
   upper.computeBoundingBox();
@@ -174,11 +152,8 @@ function splitAssembled(source: THREE.BufferGeometry) {
   upper.computeBoundingSphere();
 
   const assembled = new THREE.Box3().union(base.boundingBox!).union(upper.boundingBox!);
-  const mouth = {
-    x: (upper.boundingBox!.min.x + upper.boundingBox!.max.x) / 2,
-    y: upper.boundingBox!.max.y - 0.012,
-    z: (upper.boundingBox!.min.z + upper.boundingBox!.max.z) / 2,
-  };
+  // Side tabs make the bbox lopsided — the mouth is on the thread axis.
+  const mouth = { x: 0, y: upper.boundingBox!.max.y - 0.012, z: 0 };
   // Inner mouth opening from rim vertices (NOT outer wall — soil must stay inside).
   const upPos = upper.attributes.position as THREE.BufferAttribute;
   const yLip = upper.boundingBox!.max.y;
@@ -193,15 +168,12 @@ function splitAssembled(source: THREE.BufferGeometry) {
   const mouthInnerRadius = rimRs.length
     ? rimRs[Math.floor(rimRs.length * 0.05)]
     : 0.055;
-  const floorY = upper.boundingBox!.min.y + 0.028;
+  const floorY = SOIL_FLOOR_Y - minY;
   const soilY = yLip - SOIL_BELOW_RIM;
   // Clear radius of the inner wall per angle, from just under the soil line to
   // just above it — the soil surface is shaped to this, so it can't touch the wall.
   const soil = measureSoilProfile(upper, mouth, soilY - 0.012, soilY + 0.004);
-  const screenY = (upper.boundingBox!.min.y + upper.boundingBox!.max.y) * 0.52;
-  // B3 is corner-forward in the STL (+Z hits a vertical edge). Put the Screen
-  // on the nearest flat face and expose the yaw that turns that face to camera.
-  const screen = findFlatScreenAnchor(upper, mouth, screenY);
+  const screen: ScreenAnchor = { ...SCREEN_ANCHOR, y: SCREEN_ANCHOR.y - minY };
 
   return {
     base,
@@ -214,6 +186,7 @@ function splitAssembled(source: THREE.BufferGeometry) {
     soil,
     floorY,
     screen,
+    variant,
     baseHeight: base.boundingBox!.max.y - base.boundingBox!.min.y,
     height: assembled.max.y - assembled.min.y,
     radius: assembled.getBoundingSphere(new THREE.Sphere()).radius,
@@ -232,106 +205,19 @@ export type ScreenAnchor = {
   forwardYaw: number;
 };
 
-/**
- * Pick a recessed docking-channel FLAT for the Screen (never a polygon edge,
- * never a proud rail). Cluster mid-body wall triangles by outward normal, keep
- * large face clusters, prefer low-r channel flats, choose the one nearest +Z.
- */
-function findFlatScreenAnchor(
-  upper: THREE.BufferGeometry,
-  mouth: { x: number; z: number },
-  screenY: number,
-): ScreenAnchor {
-  if (!upper.getAttribute('normal')) upper.computeVertexNormals();
-  const pos = upper.attributes.position as THREE.BufferAttribute;
-  const nor = upper.attributes.normal as THREE.BufferAttribute;
+type Parts = ReturnType<typeof prepareParts>;
+const partsCache = new WeakMap<THREE.BufferGeometry, Parts>();
 
-  type Tri = { ang: number; r: number };
-  const tris: Tri[] = [];
-  for (let i = 0; i < pos.count; i += 3) {
-    const cy = (pos.getY(i) + pos.getY(i + 1) + pos.getY(i + 2)) / 3;
-    if (Math.abs(cy - screenY) > 0.02) continue;
-    const nx = (nor.getX(i) + nor.getX(i + 1) + nor.getX(i + 2)) / 3;
-    const ny = (nor.getY(i) + nor.getY(i + 1) + nor.getY(i + 2)) / 3;
-    const nz = (nor.getZ(i) + nor.getZ(i + 1) + nor.getZ(i + 2)) / 3;
-    if (Math.abs(ny) > 0.35) continue;
-    const cx = (pos.getX(i) + pos.getX(i + 1) + pos.getX(i + 2)) / 3;
-    const cz = (pos.getZ(i) + pos.getZ(i + 1) + pos.getZ(i + 2)) / 3;
-    const r = Math.hypot(cx - mouth.x, cz - mouth.z);
-    if (r < 0.045) continue;
-    const nLen = Math.hypot(nx, nz);
-    if (nLen < 0.5) continue;
-    tris.push({ ang: Math.atan2(nz / nLen, nx / nLen), r });
-  }
-
-  const bins = new Map<number, Tri[]>();
-  for (const t of tris) {
-    const key = Math.round(((t.ang * 180) / Math.PI) / 10) * 10;
-    const deg = ((key + 180) % 360) - 180;
-    const list = bins.get(deg);
-    if (list) list.push(t);
-    else bins.set(deg, [t]);
-  }
-
-  const clusters = [...bins.entries()]
-    .map(([deg, list]) => {
-      const r = list.reduce((s, t) => s + t.r, 0) / list.length;
-      const ang = list.reduce((s, t) => s + t.ang, 0) / list.length;
-      return { deg, count: list.length, r, ang };
-    })
-    .filter((c) => c.count >= 18);
-
-  // Fallback: hex flats at 60° steps if normals are too sparse.
-  const faces =
-    clusters.length >= 3
-      ? clusters
-      : [0, 60, 120, 180, -120, -60].map((deg) => ({
-          deg,
-          count: 24,
-          r: 0.065,
-          ang: (deg * Math.PI) / 180,
-        }));
-
-  // B3 alternates recessed docking channels (low r) and proud rails (high r).
-  // The Screen belongs on a CHANNEL FLAT — a real flat wall with a bay — never on
-  // a rail (reads as a corner pillar) and never on a polygon edge.
-  const ranked = [...faces].sort((a, b) => a.r - b.r);
-  const lowR = ranked[0]?.r ?? 0.06;
-  const channels = ranked.filter((f) => f.r <= lowR * 1.02);
-  const pool = channels.length ? channels : ranked;
-  const distToFront = (ang: number) => {
-    const deg = (ang * 180) / Math.PI;
-    return Math.abs(((deg - 90 + 540) % 360) - 180);
-  };
-  const best = pool.reduce((a, b) => (distToFront(a.ang) <= distToFront(b.ang) ? a : b));
-
-  const faceAng = best.ang;
-  // Sit proud of the channel opening so the bezel isn't buried behind the lips.
-  const outerR = Math.max(...faces.map((f) => f.r));
-  const r = Math.max(best.r + 0.01, outerR * 0.96);
-  // Three.js +Y rotation: direction α → α − θ.
-  // ScreenCue discs face local +Z; yaw ψ aims that normal at (π/2 − ψ).
-  return {
-    x: mouth.x + Math.cos(faceAng) * r,
-    y: screenY,
-    z: mouth.z + Math.sin(faceAng) * r,
-    yaw: Math.PI / 2 - faceAng,
-    forwardYaw: faceAng - Math.PI / 2,
-  };
-}
-
-const partsCache = new WeakMap<THREE.BufferGeometry, ReturnType<typeof splitAssembled>>();
-
-export function usePrototypeParts() {
-  const geom = useLoader(STLLoader, STL_SRC);
+export function usePrototypeParts(variant: PotVariant = 'core') {
+  const [pot, res] = useLoader(STLLoader, [STL_SRC[variant], STL_SRC.reservoir]);
   return useMemo(() => {
-    let parts = partsCache.get(geom);
+    let parts = partsCache.get(pot);
     if (!parts) {
-      parts = splitAssembled(geom);
-      partsCache.set(geom, parts);
+      parts = prepareParts(pot, res, variant);
+      partsCache.set(pot, parts);
     }
     return parts;
-  }, [geom]);
+  }, [pot, res, variant]);
 }
 
 /** Plant crown top above the table (m) — tallest leaf tip ≈ 9 cm over the soil. */
@@ -351,7 +237,7 @@ export function prototypeEnvelope(opts: { open?: boolean; plant?: boolean } = {}
   };
 }
 
-function PlantInMouth({ parts }: { parts: ReturnType<typeof splitAssembled> }) {
+function PlantInMouth({ parts }: { parts: Parts }) {
   return (
     <group position={[parts.mouth.x, parts.soilY, parts.mouth.z]}>
       <Sprout profile={parts.soil} />
@@ -401,48 +287,50 @@ function companionFaceTexture() {
   return tex;
 }
 
-/** Soft toy bezel for Screen module demos — discs face local +Z (outward after yaw). */
+/**
+ * GC9A01 1.28" round LCD seen through the B8 faceplate window (Ø33, active Ø32.4):
+ * black bezel ring, lit companion face, glossy cover glass. Discs face local +Z.
+ */
 export function ScreenCue({
   position,
-  scale = 1,
 }: {
   position: Pick<ScreenAnchor, 'x' | 'y' | 'z' | 'yaw'>;
-  scale?: number;
 }) {
   const faceMap = useMemo(() => companionFaceTexture(), []);
   useLayoutEffect(() => () => faceMap.dispose(), [faceMap]);
   return (
-    <group position={[position.x, position.y, position.z]} rotation={[0, position.yaw, 0]} scale={scale}>
-      {/* dark rim — slight thickness via stacked discs, all facing local +Z */}
-      <mesh position={[0, 0, -0.001]}>
-        <circleGeometry args={[0.022, 48]} />
-        <meshStandardMaterial color="#1a1c1e" roughness={0.55} metalness={0.08} side={THREE.DoubleSide} />
+    <group position={[position.x, position.y, position.z]} rotation={[0, position.yaw, 0]}>
+      {/* module PCB / black mask behind the window */}
+      <mesh position={[0, 0, -0.0012]}>
+        <circleGeometry args={[0.0175, 64]} />
+        <meshStandardMaterial color="#0c0d0e" roughness={0.6} metalness={0.1} side={THREE.DoubleSide} />
       </mesh>
-      <mesh position={[0, 0, 0.0005]}>
-        <circleGeometry args={[0.02, 48]} />
-        <meshStandardMaterial color="#16181a" roughness={0.45} metalness={0.1} side={THREE.DoubleSide} />
-      </mesh>
-      {/* cool sage emissive ring */}
-      <mesh position={[0, 0, 0.0018]}>
-        <ringGeometry args={[0.0152, 0.0192, 48]} />
+      {/* lit panel */}
+      <mesh position={[0, 0, -0.0006]}>
+        <circleGeometry args={[0.0162, 64]} />
         <meshStandardMaterial
-          color="#2a322c"
-          emissive="#8faf96"
-          emissiveIntensity={0.45}
-          roughness={0.4}
+          map={faceMap}
+          emissiveMap={faceMap}
+          emissive="#ffffff"
+          emissiveIntensity={0.55}
+          color="#ffffff"
+          roughness={0.5}
+          metalness={0}
           side={THREE.DoubleSide}
         />
       </mesh>
-      {/* live companion face */}
-      <mesh position={[0, 0, 0.0026]}>
-        <circleGeometry args={[0.015, 48]} />
-        <meshStandardMaterial
-          map={faceMap}
+      {/* cover glass — catches the softbox */}
+      <mesh position={[0, 0, 0]}>
+        <circleGeometry args={[0.0165, 64]} />
+        <meshPhysicalMaterial
           color="#ffffff"
-          emissive="#8faf96"
-          emissiveIntensity={0.22}
-          roughness={0.35}
+          transparent
+          opacity={0.12}
+          roughness={0.05}
           metalness={0}
+          clearcoat={1}
+          clearcoatRoughness={0.04}
+          depthWrite={false}
           side={THREE.DoubleSide}
         />
       </mesh>
@@ -565,20 +453,19 @@ export function PrototypeMesh({
   explode = 0,
   plant = false,
   screen = false,
-  screenScale = 1.35,
   showWicks = false,
   water = 0,
 }: {
   explode?: number | (() => number);
   /** Potted pothos — rides with the pot when it lifts / unscrews. */
   plant?: boolean;
+  /** B8 Screen pot (faceplate + live display) instead of the B7 Core pot. */
   screen?: boolean;
-  screenScale?: number;
   showWicks?: boolean;
   /** 0..1 water level in the reservoir. */
   water?: number | (() => number);
 }) {
-  const parts = usePrototypeParts();
+  const parts = usePrototypeParts(screen ? 'screen' : 'core');
   const bodyMat = usePrintMaterial(PRINT_BODY);
   const baseMat = usePrintMaterial(PRINT_BASE);
   const upperRef = useRef<THREE.Group>(null);
@@ -630,7 +517,7 @@ export function PrototypeMesh({
       </group>
       <group ref={upperRef}>
         <mesh geometry={parts.upper} material={bodyMat} layers={GROUND_CASTER} castShadow receiveShadow />
-        {screen ? <ScreenCue position={parts.screen} scale={screenScale} /> : null}
+        {screen ? <ScreenCue position={parts.screen} /> : null}
         {plant ? <PlantInMouth parts={parts} /> : null}
       </group>
     </group>

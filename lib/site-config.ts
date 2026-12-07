@@ -26,18 +26,23 @@ export const siteConfig = {
     city: 'Montréal',
   },
 
-  /** PP_draft_B3 is the live prototype; procedural modules remain as fallbacks. */
+  /**
+   * Live prototype meshes (metres, Z-up, already assembled on the reservoir axis).
+   * Core = B7 pot, Screen = B8 LiPo pot with its faceplate seated; both screw onto
+   * the B6 reservoir. Rebuild with scripts/prep-models-blender.py.
+   */
   models: {
-    hero: { kind: 'stl', src: '/models/PP_draft_B3.stl' } as ModelSource,
-    core: { kind: 'stl', src: '/models/PP_draft_B3.stl' } as ModelSource,
+    hero: { kind: 'stl', src: '/models/pp-pot-b7.stl' } as ModelSource,
+    core: { kind: 'stl', src: '/models/pp-pot-b7.stl' } as ModelSource,
+    reservoir: { kind: 'stl', src: '/models/pp-reservoir-b6.stl' } as ModelSource,
     tower: { kind: 'procedural' } as ModelSource,
-    screen: { kind: 'procedural' } as ModelSource,
+    screen: { kind: 'stl', src: '/models/pp-pot-b8-lipo.stl' } as ModelSource,
     puck: { kind: 'procedural' } as ModelSource,
   },
 
   /**
    * Shop / cart / SEO product stills. Live hero / anatomy / features stay on
-   * the interactive PP_draft_B3 mesh.
+   * the interactive B7 / B8 meshes.
    */
   plates: {
     core: '/images/ptit-pousse-photoshoot-hero.webp',
@@ -45,19 +50,19 @@ export const siteConfig = {
   } as const,
 
   /**
-   * Product + lifestyle photography of assembled PP_draft_B3 with a living plant.
+   * Product + lifestyle photography of B7 (Core) and B8 LiPo (Screen) on the B6 reservoir, rendered in Blender.
    * Studio stills under photoshoot*; room scenes under the scene keys.
    * Transparent cutouts live under `downloads` (lifestyle download hrefs reuse
    * the same `/images/` files — no duplicate copies).
    */
   images: {
-    sill: '/images/ptit-pousse-b3-lifestyle-windowsill.webp',
-    desk: '/images/ptit-pousse-b3-lifestyle-desk.webp',
-    kitchen: '/images/ptit-pousse-b3-lifestyle-kitchen.webp',
+    sill: '/images/ptit-pousse-b8-lifestyle-windowsill.webp',
+    desk: '/images/ptit-pousse-b8-lifestyle-desk.webp',
+    kitchen: '/images/ptit-pousse-b8-lifestyle-kitchen.webp',
     macro: '/images/ptit-pousse-photoshoot-detail.webp',
-    bedside: '/images/ptit-pousse-b3-lifestyle-bedside.webp',
-    room: '/images/ptit-pousse-b3-lifestyle-living-room.webp',
-    shelf: '/images/ptit-pousse-b3-lifestyle-shelf.webp',
+    bedside: '/images/ptit-pousse-b8-lifestyle-bedside.webp',
+    room: '/images/ptit-pousse-b8-lifestyle-living-room.webp',
+    shelf: '/images/ptit-pousse-b8-lifestyle-shelf.webp',
     photoshootHero: '/images/ptit-pousse-photoshoot-hero.webp',
     photoshootThreeQuarter: '/images/ptit-pousse-photoshoot-three-quarter.webp',
     photoshootDetail: '/images/ptit-pousse-photoshoot-detail.webp',
@@ -65,15 +70,15 @@ export const siteConfig = {
 
   /** Press kit: PNG cutouts. Lifestyle download hrefs point at `images`. */
   downloads: {
-    cutoutHero: '/downloads/ptit-pousse-b3-cutout-hero.png',
-    cutoutThreeQuarter: '/downloads/ptit-pousse-b3-cutout-three-quarter.png',
-    cutoutDetail: '/downloads/ptit-pousse-b3-cutout-detail.png',
-    lifestyleSill: '/images/ptit-pousse-b3-lifestyle-windowsill.webp',
-    lifestyleDesk: '/images/ptit-pousse-b3-lifestyle-desk.webp',
-    lifestyleKitchen: '/images/ptit-pousse-b3-lifestyle-kitchen.webp',
-    lifestyleShelf: '/images/ptit-pousse-b3-lifestyle-shelf.webp',
-    lifestyleBedside: '/images/ptit-pousse-b3-lifestyle-bedside.webp',
-    lifestyleRoom: '/images/ptit-pousse-b3-lifestyle-living-room.webp',
+    cutoutHero: '/downloads/ptit-pousse-b7-cutout-hero.png',
+    cutoutThreeQuarter: '/downloads/ptit-pousse-b7-cutout-three-quarter.png',
+    cutoutDetail: '/downloads/ptit-pousse-b7-cutout-detail.png',
+    lifestyleSill: '/images/ptit-pousse-b8-lifestyle-windowsill.webp',
+    lifestyleDesk: '/images/ptit-pousse-b8-lifestyle-desk.webp',
+    lifestyleKitchen: '/images/ptit-pousse-b8-lifestyle-kitchen.webp',
+    lifestyleShelf: '/images/ptit-pousse-b8-lifestyle-shelf.webp',
+    lifestyleBedside: '/images/ptit-pousse-b8-lifestyle-bedside.webp',
+    lifestyleRoom: '/images/ptit-pousse-b8-lifestyle-living-room.webp',
   } as const,
 
   /** REPLACE: character art and voice are still undecided. */

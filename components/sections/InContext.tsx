@@ -10,20 +10,20 @@ import { siteConfig } from '@/lib/site-config';
 
 /**
  * Editorial gallery: wide sill hero, then desk / kitchen / shelf crops.
- * Uses B3 lifestyle plates from siteConfig.
+ * Uses B8 lifestyle renders from siteConfig.
  */
 const SCENES = {
   en: [
     {
       src: siteConfig.images.desk,
       label: 'On a desk',
-      alt: 'P’tit Pousse Core with a living plant on a pale desk',
+      alt: 'P’tit Pousse Screen with a living plant on an oak desk',
       speed: 10,
     },
     {
       src: siteConfig.images.kitchen,
       label: 'Kitchen sill',
-      alt: 'P’tit Pousse Core on a kitchen windowsill',
+      alt: 'P’tit Pousse Core on a kitchen counter',
       speed: -6,
     },
     {
@@ -37,13 +37,13 @@ const SCENES = {
     {
       src: siteConfig.images.desk,
       label: 'Sur un bureau',
-      alt: 'P’tit Pousse Core avec une plante vivante sur un bureau pâle',
+      alt: 'P’tit Pousse Screen avec une plante vivante sur un bureau en chêne',
       speed: 10,
     },
     {
       src: siteConfig.images.kitchen,
       label: 'Rebord de cuisine',
-      alt: 'P’tit Pousse Core sur un rebord de cuisine',
+      alt: 'P’tit Pousse Core sur un comptoir de cuisine',
       speed: -6,
     },
     {
@@ -95,7 +95,7 @@ export default function InContext() {
         <figure className="gallery-hero" data-reveal="fade">
           <Image
             src={siteConfig.images.sill}
-            alt="P’tit Pousse Core with a living plant on a sunlit windowsill"
+            alt="P’tit Pousse Screen with a living plant on a sunlit windowsill"
             width={1536}
             height={936}
             sizes="100vw"
