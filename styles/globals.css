@@ -384,7 +384,10 @@ body:has(.mobile-menu) .bottom-bar { visibility: hidden; pointer-events: none; }
 /* ================================================================= hero */
 
 .hero-pin { height: 200svh; background: var(--light); }
-.hero-sticky { min-height: 36rem; position: relative; }
+/* Keep sticky from `.pin-sticky` — `position: relative` here unpinned the
+   dimensions beat and left the pot parked above the viewport. Sticky already
+   contains the absolutely positioned Climate badge. */
+.hero-sticky { min-height: 36rem; }
 
 .hero-climate {
   position: absolute;
@@ -1089,8 +1092,9 @@ body:has(.mobile-menu) .bottom-bar { visibility: hidden; pointer-events: none; }
   .menu-btn { display: inline-flex; }
   .d1 { font-size: clamp(2.7rem, 13vw, 6.2rem); line-height: 0.95; }
 
-  /* Shorter pins — less empty scrub travel on a thumb fling. */
-  .hero-pin { height: 155svh; }
+  /* Shorter pins — less empty scrub travel on a thumb fling.
+     Hero keeps enough travel for the dims poster to read before release. */
+  .hero-pin { height: 170svh; }
   .context-pin { height: 220svh; }
   .anatomy-pin { height: 220svh; }
   .arch-pin { height: 220svh; }
@@ -1155,8 +1159,9 @@ body:has(.mobile-menu) .bottom-bar { visibility: hidden; pointer-events: none; }
   html[data-locale="fr"] .d1 { font-size: clamp(2.3rem, 11vw, 4.8rem); }
   html[data-locale="fr"] .d2 { font-size: clamp(1.7rem, 7.6vw, 2.5rem); }
   .hero-price { display: none; }
-  .dim-l { top: calc(var(--nav-h) + 1.5rem); right: auto; left: var(--pad); align-items: flex-start; text-align: left; transform: none; }
-  .dim-r { top: calc(var(--nav-h) + 1.5rem); left: auto; right: var(--pad); align-items: flex-end; text-align: right; transform: none; }
+  /* Sit under the header chrome; Climate badge fades for this beat on touch. */
+  .dim-l { top: calc(var(--nav-h) + 0.85rem); right: auto; left: var(--pad); align-items: flex-start; text-align: left; transform: none; }
+  .dim-r { top: calc(var(--nav-h) + 0.85rem); left: auto; right: var(--pad); align-items: flex-end; text-align: right; transform: none; }
   .dim-r .dim-rule { transform-origin: right; }
   .dim-l .dim-rule { transform-origin: left; }
   .dim-v { font-size: clamp(2.2rem, 11vw, 3.4rem); }
