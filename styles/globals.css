@@ -1122,16 +1122,26 @@ body:has(.mobile-menu) .bottom-bar { visibility: hidden; pointer-events: none; }
   .section-head, .gallery-head, .benefits-head, .shop-head, .arch-head { grid-template-columns: 1fr; gap: 1.2rem; }
   .head-lede, .gallery-lead, .benefits-intro, .shop-intro, .arch-intro { justify-self: start; }
 
-  /* Keep the Climate badge clear of the menu control on narrow viewports. */
-  .hero-climate { top: calc(var(--nav-h) + 0.35rem); padding: 0.3rem 0.55rem 0.3rem 0.35rem; }
-  .climate-badge-label { max-width: 9.5rem; overflow: hidden; text-overflow: ellipsis; }
+  /*
+   * Climate badge: own row under the nav, left-aligned — never over the H1.
+   * (Absolute top-right collides with the stacked headline on phones.)
+   */
+  .hero-climate {
+    top: calc(var(--nav-h) + 0.4rem);
+    left: var(--pad);
+    right: auto;
+    padding: 0.3rem 0.55rem 0.3rem 0.35rem;
+    max-width: calc(100% - (var(--pad) * 2));
+  }
+  .climate-badge-label { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
 
   /* hero: headline first; pot secondary below/aside — never covering the H1 */
   .hero-grid {
     grid-template-columns: 1fr;
     align-items: start;
     align-content: start;
-    padding-top: calc(var(--nav-h) + 0.5rem);
+    /* Clear the badge row under the nav before the title starts. */
+    padding-top: calc(var(--nav-h) + 3.4rem);
     padding-bottom: calc(var(--bar-h) + 1.8rem);
   }
   .hero-copy { z-index: 5; max-width: 100%; }
