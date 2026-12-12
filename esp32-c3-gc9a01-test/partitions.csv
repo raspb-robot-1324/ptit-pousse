@@ -1,6 +1,6 @@
 # Name,   Type, SubType, Offset,  Size, Flags
-# 4MB flash: ~1MB app + ~2.9MB LittleFS (for anim.bin)
+# 4MB flash: ~1.75MB app (NimBLE+WiFi) + ~2.1MB LittleFS
 nvs,      data, nvs,     0x9000,  0x5000,
 otadata,  data, ota,     0xe000,  0x2000,
-app0,     app,  ota_0,   0x10000, 0x100000,
-spiffs,   data, spiffs,  0x110000,0x2F0000,
+app0,     app,  ota_0,   0x10000, 0x1C0000,
+spiffs,   data, spiffs,  0x1D0000,0x230000,
