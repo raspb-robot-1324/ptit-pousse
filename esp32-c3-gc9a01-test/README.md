@@ -1,8 +1,10 @@
-# ESP32-C3 SuperMini + 1.28" GC9A01
+# FaceDisplay — ESP32-C3 + 1.28" GC9A01
 
-Round LCD test + **Rive animation player** (frame playback — the Rive runtime does not run on ESP32).
+App-controlled round display: **procedural mint face**, **clock**, **weather**, over **BLE + Wi‑Fi**.
 
-## GPIO wiring
+Companion app: [`../face-companion-app`](../face-companion-app).
+
+## Wiring
 
 | Display | ESP32-C3 SuperMini |
 |---------|-------------------|
@@ -14,70 +16,58 @@ Round LCD test + **Rive animation player** (frame playback — the Rive runtime 
 | DC | GPIO **5** |
 | CS | GPIO **7** |
 
-If the module has **BL**: tie to **3.3V**.
+If the module has **BL**, tie to 3.3V.
 
----
-
-## Play a Rive animation on the screen
-
-ESP32 plays **PNG frames** converted to `data/anim.bin` (Rive’s runtime does not run on the C3).
-
-### 1. Get frames (free Rive plan)
-
-Cloud PNG export is paid. Free plan: export a **`.riv`**, then capture frames locally.
-
-1. In Rive: **Export** → download your `.riv`
-2. From the project folder, serve the capture tool:
-
-```bash
-cd esp32-c3-gc9a01-test/tools/rive-capture
-python3 -m http.server 8765
-```
-
-3. Open [http://localhost:8765](http://localhost:8765)
-4. Choose your `.riv` → set FPS **12**, duration **~1.5–2 s** (≤ ~20 frames) → **Capture frames + download ZIP**
-5. Unzip into `esp32-c3-gc9a01-test/tools/frames/`
-
-If Preview shows state machine / animation names, paste the right name into the form if the default doesn’t play.
-
-**Flash budget (4MB SuperMini):** custom `partitions.csv` gives ~2.9 MB LittleFS. Prefer `--size 220` and ≤ **24** frames. If `uploadfs` says filesystem full, lower size/FPS or drop frames.
-
-### 2. Convert → `anim.bin`
+## Flash (PlatformIO / VS Code)
 
 ```bash
 cd esp32-c3-gc9a01-test
-pip3 install pillow
-python3 tools/frames_to_rgb565.py tools/frames --fps 12 --size 240
+# or: ~/.platformio/penv/bin/pio
+pio run -t upload
+pio device monitor -b 115200
 ```
 
-### 3. Flash filesystem + firmware
+Board: `adafruit_qtpy_esp32c3` (USB CDC). If upload fails: hold **BOOT**, tap **RST**, release **BOOT**, upload; then **RST** alone to run.
 
-In VS Code / PlatformIO (project folder open):
+BLE advertises as **`FaceDisplay`**.
 
-```bash
-pio run -t uploadfs    # uploads data/anim.bin to LittleFS
-pio run -t upload      # uploads the player sketch
+## Serial bench commands
+
+```
+help
+mode 0|1|2|3     # face | clock | weather | face+time
+expr 0..5        # idle blink happy sleepy talk surprised
+bright 0..100
+status
 ```
 
-Then tap **RST** (not BOOT). The animation should loop on the round display.
+## Modes
 
-Serial (115200) should print something like:
+| Mode | Behavior |
+|------|----------|
+| Face | Mint procedural expressions |
+| Clock | Large HH:MM + date (needs Wi‑Fi NTP) |
+| Weather | Temp + icon from Open-Meteo (needs Wi‑Fi + lat/lon) |
+| FacePeek | Face with small time chip |
 
-```text
-Rive→GC9A01 player
-Anim 240x240, 18 frames, 12 fps
-```
+## BLE protocol (v1)
 
-If you see `No /anim.bin`, you skipped `uploadfs`.
+Service `a1b2c3d0-e5f6-4a70-8c0d-00805f9b34fb`
 
----
+| Characteristic UUID (…d1–d9) | Payload |
+|------------------------------|---------|
+| mode | u8 0–3 |
+| expression | u8 0–5 |
+| brightness | u8 0–100 |
+| tz_offset | int16 LE minutes from UTC |
+| geo | float32 LE lat + float32 LE lon |
+| wifi_ssid / wifi_pass | UTF-8 (pass triggers connect) |
+| status | notify JSON |
+| temp_unit | u8 1=C 0=F |
 
-## Smoke test (colors only)
+Wi‑Fi SSID/password and settings persist in NVS.
 
-Previous color-cycle sketch was replaced by the player. To bring colors back, say so and we can restore it as a second env.
+## Notes
 
-## Upload tips
-
-- Close Serial Monitor before upload  
-- If stuck on `waiting for download`: release BOOT, tap RST  
-- Prefer a direct USB port (hubs are flaky with C3 CDC)  
+- Faces are **drawn in firmware** (not Rive frame packs) so multiple expressions fit in 4MB flash.
+- Legacy Rive export tools remain under `tools/` if you still want bitmap experiments.

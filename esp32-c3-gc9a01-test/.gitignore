@@ -3,3 +3,7 @@
 .vscode/c_cpp_properties.json
 .vscode/launch.json
 .vscode/ipch
+data/anim.bin
+tools/rive-export/node_modules/
+tools/frames/frame_*.png
+.DS_Store
