@@ -13,9 +13,13 @@ static void fireChange() {
   if (gOnChange) gOnChange();
 }
 
-// NimBLE-Arduino 1.4.x style callbacks (widely compatible with PlatformIO espressif32)
+static void startAdvertising() {
+  NimBLEDevice::startAdvertising();
+}
+
+// NimBLE-Arduino 2.x callbacks take NimBLEConnInfo&
 class ModeCallbacks : public NimBLECharacteristicCallbacks {
-  void onWrite(NimBLECharacteristic *c) override {
+  void onWrite(NimBLECharacteristic *c, NimBLEConnInfo & /*conn*/) override {
     std::string v = c->getValue();
     if (v.empty()) return;
     uint8_t m = (uint8_t)v[0];
@@ -26,7 +30,7 @@ class ModeCallbacks : public NimBLECharacteristicCallbacks {
 };
 
 class ExprCallbacks : public NimBLECharacteristicCallbacks {
-  void onWrite(NimBLECharacteristic *c) override {
+  void onWrite(NimBLECharacteristic *c, NimBLEConnInfo & /*conn*/) override {
     std::string v = c->getValue();
     if (v.empty()) return;
     uint8_t e = (uint8_t)v[0];
@@ -37,7 +41,7 @@ class ExprCallbacks : public NimBLECharacteristicCallbacks {
 };
 
 class BrightCallbacks : public NimBLECharacteristicCallbacks {
-  void onWrite(NimBLECharacteristic *c) override {
+  void onWrite(NimBLECharacteristic *c, NimBLEConnInfo & /*conn*/) override {
     std::string v = c->getValue();
     if (v.empty()) return;
     uint8_t b = (uint8_t)v[0];
@@ -48,7 +52,7 @@ class BrightCallbacks : public NimBLECharacteristicCallbacks {
 };
 
 class TzCallbacks : public NimBLECharacteristicCallbacks {
-  void onWrite(NimBLECharacteristic *c) override {
+  void onWrite(NimBLECharacteristic *c, NimBLEConnInfo & /*conn*/) override {
     std::string v = c->getValue();
     if (v.size() < 2) return;
     int16_t off = (int16_t)((uint8_t)v[0] | ((uint8_t)v[1] << 8));
@@ -59,7 +63,7 @@ class TzCallbacks : public NimBLECharacteristicCallbacks {
 };
 
 class GeoCallbacks : public NimBLECharacteristicCallbacks {
-  void onWrite(NimBLECharacteristic *c) override {
+  void onWrite(NimBLECharacteristic *c, NimBLEConnInfo & /*conn*/) override {
     std::string v = c->getValue();
     if (v.size() < 8) return;
     float lat, lon;
@@ -73,14 +77,14 @@ class GeoCallbacks : public NimBLECharacteristicCallbacks {
 };
 
 class SsidCallbacks : public NimBLECharacteristicCallbacks {
-  void onWrite(NimBLECharacteristic *c) override {
+  void onWrite(NimBLECharacteristic *c, NimBLEConnInfo & /*conn*/) override {
     gState.wifiSsid = String(c->getValue().c_str());
     Serial.printf("BLE SSID set (%u chars)\n", gState.wifiSsid.length());
   }
 };
 
 class PassCallbacks : public NimBLECharacteristicCallbacks {
-  void onWrite(NimBLECharacteristic *c) override {
+  void onWrite(NimBLECharacteristic *c, NimBLEConnInfo & /*conn*/) override {
     gState.wifiPass = String(c->getValue().c_str());
     gState.wifiConnectRequested = true;
     Serial.println("BLE WiFi pass set → connect");
@@ -89,7 +93,7 @@ class PassCallbacks : public NimBLECharacteristicCallbacks {
 };
 
 class TempUnitCallbacks : public NimBLECharacteristicCallbacks {
-  void onWrite(NimBLECharacteristic *c) override {
+  void onWrite(NimBLECharacteristic *c, NimBLEConnInfo & /*conn*/) override {
     std::string v = c->getValue();
     if (v.empty()) return;
     gState.useCelsius = (v[0] != 0);
@@ -99,10 +103,13 @@ class TempUnitCallbacks : public NimBLECharacteristicCallbacks {
 };
 
 class ServerCallbacks : public NimBLEServerCallbacks {
-  void onConnect(NimBLEServer * /*s*/) override { Serial.println("BLE connected"); }
-  void onDisconnect(NimBLEServer * /*s*/) override {
+  void onConnect(NimBLEServer * /*s*/, NimBLEConnInfo & /*conn*/) override {
+    Serial.println("BLE connected");
+  }
+  void onDisconnect(NimBLEServer * /*s*/, NimBLEConnInfo & /*conn*/,
+                    int /*reason*/) override {
     Serial.println("BLE disconnected — advertising");
-    NimBLEDevice::startAdvertising();
+    startAdvertising();
   }
 };
 
@@ -111,10 +118,12 @@ void BleService::begin(ModeCb onChange) {
   gOnChange = onChange;
 
   NimBLEDevice::init(DEVICE_NAME);
-  NimBLEDevice::setPower(ESP_PWR_LVL_P9);
+  // 2.x: power is dBm integer, not esp_power_level_t
+  NimBLEDevice::setPower(9);
 
   NimBLEServer *server = NimBLEDevice::createServer();
   server->setCallbacks(new ServerCallbacks());
+  server->advertiseOnDisconnect(true);
 
   NimBLEService *svc = server->createService(BLE_SERVICE_UUID);
 
@@ -168,13 +177,13 @@ void BleService::begin(ModeCb onChange) {
       BLE_CHAR_STATUS, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::NOTIFY);
   statusChar->setValue("{}");
 
-  svc->start();
+  // Services start with the server in NimBLE 2.x — no svc->start() needed.
 
   NimBLEAdvertising *adv = NimBLEDevice::getAdvertising();
   adv->setName(DEVICE_NAME);
   adv->addServiceUUID(BLE_SERVICE_UUID);
-  adv->setScanResponse(true);
-  NimBLEDevice::startAdvertising();
+  adv->enableScanResponse(true);
+  startAdvertising();
   Serial.println("BLE advertising as FaceDisplay");
 }
 
