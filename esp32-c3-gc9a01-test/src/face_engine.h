@@ -51,6 +51,7 @@ class FaceEngine {
   int8_t findClip(Expression e) const;
   void selectClip(Expression e, bool resetFrame = true);
   void blitFrame(uint16_t index);
+  void applyBrightnessToLine(uint16_t *line, uint16_t count) const;
   void drawFallback();
   void scheduleNextIdleBlink();
 };

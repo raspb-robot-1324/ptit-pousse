@@ -168,6 +168,25 @@ void FaceEngine::drawFallback() {
   tft_->print("uploadfs faces.bin");
 }
 
+void FaceEngine::applyBrightnessToLine(uint16_t *line, uint16_t count) const {
+  // Scale RGB565 toward black. Image blits ignore COLOR_* so this is how
+  // the app brightness slider actually affects the face.
+  uint8_t b = gState.brightness;
+  if (b >= 100) return;
+  if (b < 5) b = 5;  // keep a faint glow instead of full blackout
+  for (uint16_t i = 0; i < count; i++) {
+    uint16_t c = line[i];
+    if (c == 0) continue;
+    uint8_t r = (c >> 11) & 0x1F;
+    uint8_t g = (c >> 5) & 0x3F;
+    uint8_t bl = c & 0x1F;
+    r = (uint8_t)((r * b) / 100);
+    g = (uint8_t)((g * b) / 100);
+    bl = (uint8_t)((bl * b) / 100);
+    line[i] = (uint16_t)((r << 11) | (g << 5) | bl);
+  }
+}
+
 void FaceEngine::blitFrame(uint16_t index) {
   if (!tft_ || !lineBuf_ || !ready_ || !animFile_ || clipIndex_ < 0) return;
   const Clip &clip = clips_[clipIndex_];
@@ -185,6 +204,7 @@ void FaceEngine::blitFrame(uint16_t index) {
     size_t got =
         animFile_.read((uint8_t *)lineBuf_, width_ * sizeof(uint16_t));
     if (got != width_ * sizeof(uint16_t)) break;
+    applyBrightnessToLine(lineBuf_, width_);
     tft_->setAddrWindow(x0, y0 + row, width_, 1);
     tft_->writePixels(lineBuf_, width_);
   }
