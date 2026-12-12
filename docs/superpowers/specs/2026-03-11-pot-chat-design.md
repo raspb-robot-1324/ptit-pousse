@@ -5,7 +5,7 @@ Users converse with P’tit Pousse from the Flutter app; short replies appear as
 
 ## Architecture
 1. Flutter chat (text + dictate) → `POST https://www.ptit-pousse.com/api/pot-chat`
-2. Vercel route → OpenRouter **free** model (`OPENROUTER_MODEL`, default `meta-llama/llama-3.2-3b-instruct:free`)
+2. Vercel route → OpenRouter **free** model (`OPENROUTER_MODEL`, default `openrouter/free`)
 3. Reply (≤80 chars) returned to app → BLE write to pot → bubble overlay ~6s
 
 API key: `OPENROUTER_API_KEY` on Vercel only.
