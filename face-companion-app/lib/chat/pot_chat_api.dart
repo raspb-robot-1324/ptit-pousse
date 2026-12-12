@@ -32,7 +32,8 @@ class PotChatApi {
     required String deviceId,
     String? locale,
   }) async {
-    final uri = Uri.parse('$baseUrl/api/pot-chat');
+    // Site uses Next.js trailingSlash: true — avoid 308 that drops POST body
+    final uri = Uri.parse('$baseUrl/api/pot-chat/');
     try {
       final res = await http
           .post(

@@ -13,7 +13,8 @@ import { consumeDailyQuota } from '@/lib/pot-chat/quota';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-const DEFAULT_MODEL = 'meta-llama/llama-3.2-3b-instruct:free';
+// openrouter/free auto-picks an available free chat model
+const DEFAULT_MODEL = 'openrouter/free';
 
 type Body = {
   message?: unknown;
