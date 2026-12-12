@@ -37,6 +37,7 @@ void FaceEngine::begin(Adafruit_GC9A01A *tft) {
   } else {
     Serial.printf("FaceEngine: %ux%u, %u clips\n", width_, height_, clipCount_);
     selectClip(expr_);
+    scheduleNextIdleBlink();
     blitFrame(0);
     didBlit_ = true;
   }
@@ -75,7 +76,7 @@ bool FaceEngine::openPack() {
     clipCount_ = (uint8_t)hdr.clipCount;
     frameBytes_ = (size_t)width_ * height_ * 2;
 
-    uint32_t cursor = 4 + 6;  // after pack header
+    uint32_t cursor = 4 + 6;
     for (uint8_t i = 0; i < clipCount_; i++) {
       if (!animFile_.seek(cursor)) {
         animFile_.close();
@@ -93,7 +94,6 @@ bool FaceEngine::openPack() {
       cursor = clips_[i].dataOffset + (uint32_t)ch.frameCount * frameBytes_;
     }
   } else if (memcmp(magic, "R565", 4) == 0) {
-    // Legacy single-clip anim.bin → treat as idle only
     LegacyAnimHeader hdr{};
     memcpy(hdr.magic, magic, 4);
     if (animFile_.read((uint8_t *)&hdr.width, 8) != 8) {
@@ -125,26 +125,32 @@ int8_t FaceEngine::findClip(Expression e) const {
   for (uint8_t i = 0; i < clipCount_; i++) {
     if (clips_[i].exprId == (uint8_t)e) return (int8_t)i;
   }
-  // fallback idle
   for (uint8_t i = 0; i < clipCount_; i++) {
     if (clips_[i].exprId == EXPR_IDLE) return (int8_t)i;
   }
   return clipCount_ ? 0 : -1;
 }
 
-void FaceEngine::selectClip(Expression e) {
+void FaceEngine::selectClip(Expression e, bool resetFrame) {
   int8_t idx = findClip(e);
   if (idx < 0) return;
   clipIndex_ = idx;
-  frameIndex_ = 0;
+  if (resetFrame) frameIndex_ = 0;
   uint8_t fps = clips_[idx].fps ? clips_[idx].fps : 10;
   frameDelayMs_ = 1000UL / fps;
+}
+
+void FaceEngine::scheduleNextIdleBlink() {
+  // Natural blink every ~4.5–7.5s
+  nextAutoBlinkAt_ = millis() + 4500 + (millis() % 3000);
 }
 
 void FaceEngine::setExpression(Expression e) {
   if (e >= EXPR_COUNT) e = EXPR_IDLE;
   expr_ = e;
+  autoBlinking_ = false;
   selectClip(e);
+  if (e == EXPR_IDLE) scheduleNextIdleBlink();
   forceRedraw();
 }
 
@@ -190,6 +196,18 @@ void FaceEngine::tick() {
   if (!tft_ || !ready_ || clipIndex_ < 0) return;
 
   uint32_t now = millis();
+  if (now < holdUntil_) return;
+
+  // While idle (and not manually on Blink), insert a rare natural blink.
+  if (expr_ == EXPR_IDLE && !autoBlinking_ && now >= nextAutoBlinkAt_) {
+    if (findClip(EXPR_BLINK) >= 0) {
+      autoBlinking_ = true;
+      selectClip(EXPR_BLINK, true);
+    } else {
+      scheduleNextIdleBlink();
+    }
+  }
+
   if (lastFrameAt_ != 0 && now - lastFrameAt_ < frameDelayMs_) return;
   lastFrameAt_ = now;
 
@@ -197,5 +215,20 @@ void FaceEngine::tick() {
   blitFrame(frameIndex_);
   didBlit_ = true;
   frameIndex_++;
-  if (frameIndex_ >= clip.frameCount) frameIndex_ = 0;
+
+  if (frameIndex_ >= clip.frameCount) {
+    frameIndex_ = 0;
+    if (autoBlinking_) {
+      // Finished one blink — back to calm idle
+      autoBlinking_ = false;
+      selectClip(EXPR_IDLE, true);
+      scheduleNextIdleBlink();
+    } else if (expr_ == EXPR_BLINK) {
+      // Manual blink: hold open eyes ~2s before the next blink
+      frameIndex_ = clip.frameCount > 0 ? clip.frameCount - 1 : 0;
+      blitFrame(frameIndex_);
+      didBlit_ = true;
+      holdUntil_ = now + 2000;
+    }
+  }
 }

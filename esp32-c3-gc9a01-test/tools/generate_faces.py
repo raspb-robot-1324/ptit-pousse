@@ -22,7 +22,8 @@ OUT_DIR = ROOT / "tools" / "generated_faces"
 OUT_BIN = ROOT / "data" / "faces.bin"
 
 SIZE = 160
-FPS = 10
+# Default pack FPS; per-clip overrides keep motion calm
+FPS = 6
 MINT = (151, 221, 139, 255)
 MINT_SOFT = (182, 215, 176, 255)
 MINT_DIM = (113, 166, 104, 255)
@@ -95,28 +96,25 @@ def face_geometry(expr: str, t: float) -> Image.Image:
     mouth_y = cy + 34
 
     if expr == "idle":
-        # soft open ovals; blink shut briefly mid-loop
-        shut = 0.0
-        if 0.55 <= t < 0.62:
-            shut = (t - 0.55) / 0.07
-        elif 0.62 <= t < 0.70:
-            shut = 1.0 - (t - 0.62) / 0.08
-        open_amt = 1.0 - shut
-        ry = 6 + 16 * open_amt
-        draw_pill(draw, left, eye_y, 44, ry * 2)
-        draw_pill(draw, right, eye_y, 44, ry * 2)
-        # mouth dot breathes slightly
-        mr = 7 + 0.8 * math.sin(t * math.tau)
+        # Calm open eyes — no blink here (firmware inserts rare blinks)
+        breathe = 0.4 * math.sin(t * math.tau)  # ~sub-pixel soft pulse
+        ry = 22 + breathe
+        draw_pill(draw, left, eye_y, 44, ry)
+        draw_pill(draw, right, eye_y, 44, ry)
+        mr = 7 + 0.25 * math.sin(t * math.tau)
         draw.ellipse([cx - mr, mouth_y - mr, cx + mr, mouth_y + mr], fill=MINT)
 
     elif expr == "blink":
-        # full close / open cycle
-        if t < 0.35:
-            shut = t / 0.35
-        elif t < 0.55:
+        # Slow ease-in / short hold / ease-out (natural single blink)
+        if t < 0.28:
+            # ease-in close
+            u = t / 0.28
+            shut = u * u
+        elif t < 0.42:
             shut = 1.0
         else:
-            shut = max(0.0, 1.0 - (t - 0.55) / 0.45)
+            u = (t - 0.42) / 0.58
+            shut = max(0.0, 1.0 - u * u)
         open_amt = 1.0 - shut
         ry = 4 + 18 * open_amt
         draw_pill(draw, left, eye_y, 46, max(4, ry * 2))
@@ -124,32 +122,30 @@ def face_geometry(expr: str, t: float) -> Image.Image:
         draw.ellipse([cx - 7, mouth_y - 7, cx + 7, mouth_y + 7], fill=MINT)
 
     elif expr == "happy":
-        # crescent lids + smile
-        bounce = 1.0 + 0.04 * math.sin(t * math.tau)
-        draw_pill(draw, left, eye_y + 2, 46 * bounce, 12)
-        draw_pill(draw, right, eye_y + 2, 46 * bounce, 12)
+        # Soft smile — eyes static, mouth barely shifts
+        draw_pill(draw, left, eye_y + 2, 46, 12)
+        draw_pill(draw, right, eye_y + 2, 46, 12)
         draw_pill(draw, left, eye_y - 8, 32, 5, MINT_SOFT)
         draw_pill(draw, right, eye_y - 8, 32, 5, MINT_SOFT)
-        # smile arc
+        mouth_nudge = 0.4 * math.sin(t * math.tau)  # was ±2px
         for i in range(-22, 23):
-            y = mouth_y - 0.028 * (i * i) + 2 * math.sin(t * math.tau)
+            y = mouth_y - 0.028 * (i * i) + mouth_nudge
             draw.ellipse([cx + i - 2, y - 2, cx + i + 2, y + 2], fill=MINT)
 
     elif expr == "sleepy":
-        bob = 2 * math.sin(t * math.tau)
+        bob = 0.4 * math.sin(t * math.tau)  # was ±2px
         draw_pill(draw, left, eye_y + 8 + bob, 48, 7)
         draw_pill(draw, right, eye_y + 8 + bob, 48, 7)
-        # tiny floating zzz bars
         for k, ox in enumerate((38, 48, 56)):
-            oy = eye_y - 28 - k * 8 + 2 * math.sin(t * math.tau + k)
+            oy = eye_y - 28 - k * 8 + 0.5 * math.sin(t * math.tau + k)
             draw_pill(draw, cx + ox, oy, 10 - k, 3, MINT_DIM)
         draw_pill(draw, cx, mouth_y + 6, 18, 5)
 
     elif expr == "talk":
         draw_pill(draw, left, eye_y, 42, 34)
         draw_pill(draw, right, eye_y, 42, 34)
-        # mouth open/close
-        open_h = 8 + 16 * abs(math.sin(t * math.tau * 2))
+        # Slower, smaller mouth motion
+        open_h = 10 + 8 * abs(math.sin(t * math.tau))
         draw.rounded_rectangle(
             [cx - 12, mouth_y - open_h / 2, cx + 12, mouth_y + open_h / 2],
             radius=8,
@@ -157,11 +153,10 @@ def face_geometry(expr: str, t: float) -> Image.Image:
         )
 
     elif expr == "surprised":
-        r = 24 + 2 * math.sin(t * math.tau)
+        r = 24 + 0.6 * math.sin(t * math.tau)
         draw_ring_eye(draw, left, eye_y, r, thickness=5)
         draw_ring_eye(draw, right, eye_y, r, thickness=5)
-        # O mouth
-        orad = 11 + abs(math.sin(t * math.tau))
+        orad = 11 + 0.4 * abs(math.sin(t * math.tau))
         draw.ellipse(
             [cx - orad, mouth_y - orad, cx + orad, mouth_y + orad],
             outline=MINT,
@@ -169,8 +164,6 @@ def face_geometry(expr: str, t: float) -> Image.Image:
         )
 
     elif expr == "refill":
-        # worried brows + downturned mouth + empty droplet badge
-        # brows angled down-in (concern)
         for side, sign in ((left, -1), (right, 1)):
             bx = side
             by = eye_y - 22
@@ -179,17 +172,14 @@ def face_geometry(expr: str, t: float) -> Image.Image:
                 fill=MINT,
                 width=5,
             )
-        # half-lidded worried eyes
         draw_pill(draw, left, eye_y + 2, 40, 14)
         draw_pill(draw, right, eye_y + 2, 40, 14)
-        # sad mouth
         for i in range(-16, 17):
             y = mouth_y + 0.04 * (i * i) - 4
             draw.ellipse([cx + i - 2, y - 2, cx + i + 2, y + 2], fill=MINT)
 
-        # empty water droplet (outline) under face — "reservoir empty"
         dx, dy = cx, cy + 70
-        pulse = 0.85 + 0.15 * abs(math.sin(t * math.tau))
+        pulse = 0.95 + 0.05 * abs(math.sin(t * math.tau))
         drop = [
             (dx, dy - 18 * pulse),
             (dx + 14 * pulse, dy - 2),
@@ -197,7 +187,6 @@ def face_geometry(expr: str, t: float) -> Image.Image:
             (dx - 14 * pulse, dy - 2),
         ]
         draw.polygon(drop, outline=MINT_DIM)
-        # dashed empty fill hint
         draw.arc(
             [dx - 8, dy - 2, dx + 8, dy + 10],
             start=200,
@@ -239,15 +228,24 @@ def main() -> None:
     (ROOT / "data").mkdir(parents=True, exist_ok=True)
 
     # More frames for idle loop; shorter for one-shots
-    # Keep pack under ~2MB for LittleFS on 4MB SuperMini
+    # Keep pack under ~2.5MB for LittleFS; slower fps = calmer motion
     frame_counts = {
         "idle": 8,
-        "blink": 6,
+        "blink": 8,
         "happy": 6,
         "sleepy": 6,
         "talk": 8,
         "surprised": 6,
-        "refill": 8,
+        "refill": 6,
+    }
+    clip_fps = {
+        "idle": 5,  # slow breathe
+        "blink": 12,  # one natural blink plays through quickly once
+        "happy": 4,
+        "sleepy": 3,
+        "talk": 6,
+        "surprised": 4,
+        "refill": 4,
     }
 
     payload = bytearray()
@@ -257,14 +255,15 @@ def main() -> None:
     total_bytes = 12
     for idx, expr in enumerate(EXPRESSIONS):
         n = frame_counts[expr]
+        fps = clip_fps.get(expr, FPS)
         frames = render_clip(expr, n)
         clip_dir = OUT_DIR / expr
         clip_dir.mkdir(parents=True, exist_ok=True)
         for fi, fr in enumerate(frames):
             fr.save(clip_dir / f"frame_{fi + 1:04d}.png")
 
-        # clip header: exprId, fps, frameCount, reserved
-        payload += struct.pack("<BBH", idx, FPS, n)
+        # clip header: exprId, fps, frameCount
+        payload += struct.pack("<BBH", idx, fps, n)
         for fr in frames:
             blob = frame_to_rgb565(fr)
             assert len(blob) == SIZE * SIZE * 2
