@@ -31,3 +31,13 @@ tmp/
 
 # Python bytecode from scripts/
 __pycache__/
+
+# ESP32 / Flutter companion
+esp32-c3-gc9a01-test/.pio/
+esp32-c3-gc9a01-test/data/anim.bin
+esp32-c3-gc9a01-test/tools/rive-export/node_modules/
+face-companion-app/.dart_tool/
+face-companion-app/build/
+face-companion-app/.flutter-plugins
+face-companion-app/.flutter-plugins-dependencies
+

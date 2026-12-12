@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rive → PNG frames (free plan)</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: #12141a;
+      color: #e8ecf4;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    h1 { font-size: 1.25rem; margin: 0 0 4px; }
+    p.sub { color: #9aa3b5; margin: 0 0 20px; }
+    .layout {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: minmax(260px, 360px) 1fr;
+      max-width: 980px;
+    }
+    @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+    .panel {
+      background: #1c2030;
+      border: 1px solid #2a3145;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    label { display: block; font-size: 0.8rem; color: #9aa3b5; margin: 12px 0 6px; }
+    input, select, button { width: 100%; font: inherit; }
+    input, select {
+      background: #10131c;
+      color: #e8ecf4;
+      border: 1px solid #2a3145;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    button {
+      margin-top: 14px;
+      background: #3d6df0;
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.secondary { background: #2a3145; margin-top: 8px; }
+    .stage { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .canvas-wrap {
+      padding: 12px;
+      background: #333;
+      border-radius: 50%;
+      line-height: 0;
+    }
+    canvas {
+      width: 240px;
+      height: 240px;
+      background: #111;
+      border-radius: 50%;
+    }
+    #status { font-size: 0.9rem; color: #9aa3b5; min-height: 1.4em; text-align: center; }
+    #status.ok { color: #3ecf8e; }
+    #status.err { color: #ff6b6b; }
+    .hint { font-size: 0.8rem; color: #9aa3b5; line-height: 1.45; margin-top: 14px; }
+    code { color: #c7d2fe; }
+    #meta { font-size: 0.8rem; color: #9aa3b5; white-space: pre-wrap; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Rive → PNG frames</h1>
+  <p class="sub">Free plan: load a <code>.riv</code>, verify you see the animation, then capture.</p>
+
+  <div class="layout">
+    <div class="panel">
+      <label>Rive file (.riv)</label>
+      <input id="file" type="file" accept=".riv,application/octet-stream" />
+
+      <label>State machine</label>
+      <select id="sm"><option value="">(none / auto)</option></select>
+
+      <label>Animation (timeline)</label>
+      <select id="anim"><option value="">(none / auto)</option></select>
+
+      <label>Background fill (matte)</label>
+      <input id="bg" type="color" value="#000000" />
+
+      <label>Capture FPS</label>
+      <input id="fps" type="number" min="1" max="24" value="12" />
+
+      <label>Duration (seconds)</label>
+      <input id="seconds" type="number" min="0.5" max="8" step="0.5" value="2" />
+
+      <label>Size (px)</label>
+      <input id="size" type="number" min="128" max="480" value="240" />
+
+      <button id="preview" disabled>Load + preview</button>
+      <button id="capture" disabled>Capture ZIP (only if preview looks right)</button>
+
+      <div id="meta"></div>
+      <p class="hint">
+        If the preview circle is blank, pick the correct state machine / animation above and hit preview again.
+        Keep fps × seconds ≤ ~20 for the ESP32 flash.
+      </p>
+    </div>
+
+    <div class="panel stage">
+      <div class="canvas-wrap"><canvas id="canvas" width="240" height="240"></canvas></div>
+      <div id="status">Choose a .riv file</div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/@rive-app/canvas@2.31.5/rive.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const canvas = $("canvas");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    let buffer = null;
+    let riveInst = null;
+
+    function setStatus(msg, kind) {
+      $("status").textContent = msg;
+      $("status").className = kind || "";
+    }
+
+    function sleep(ms) {
+      return new Promise((r) => setTimeout(r, ms));
+    }
+
+    function resizeCanvas() {
+      const size = Number($("size").value) || 240;
+      canvas.width = size;
+      canvas.height = size;
+      canvas.style.width = "240px";
+      canvas.style.height = "240px";
+    }
+
+    function fillMatte() {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = $("bg").value || "#000000";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+    }
+
+    function destroyRive() {
+      if (riveInst) {
+        try { riveInst.cleanup(); } catch (_) {}
+        riveInst = null;
+      }
+    }
+
+    function fillSelect(sel, names, preferred) {
+      sel.innerHTML = '<option value="">(none / auto)</option>';
+      for (const n of names) {
+        const opt = document.createElement("option");
+        opt.value = n;
+        opt.textContent = n;
+        if (n === preferred) opt.selected = true;
+        sel.appendChild(opt);
+      }
+    }
+
+    function isCanvasBlank() {
+      const { width, height } = canvas;
+      const data = ctx.getImageData(0, 0, width, height).data;
+      // sample every 16th pixel for speed
+      let lit = 0;
+      for (let i = 0; i < data.length; i += 64) {
+        if (data[i] > 8 || data[i + 1] > 8 || data[i + 2] > 8) lit++;
+      }
+      return lit < 4;
+    }
+
+    function createRive({ autoplay }) {
+      return new Promise((resolve, reject) => {
+        destroyRive();
+        resizeCanvas();
+        fillMatte();
+
+        const sm = $("sm").value.trim();
+        const anim = $("anim").value.trim();
+        const opts = {
+          buffer,
+          canvas,
+          autoplay,
+          layout: new rive.Layout({
+            fit: rive.Fit.Contain,
+            alignment: rive.Alignment.Center,
+          }),
+          onLoad: () => {
+            try {
+              riveInst.resizeDrawingSurfaceToCanvas();
+            } catch (_) {}
+            resolve(riveInst);
+          },
+          onLoadError: (e) => reject(e || new Error("Rive load failed")),
+        };
+
+        // Prefer explicit state machine; else explicit animation; else let runtime default
+        if (sm) opts.stateMachine = sm;
+        else if (anim) opts.animations = anim;
+
+        riveInst = new rive.Rive(opts);
+      });
+    }
+
+    async function loadAndProbe() {
+      const inst = await createRive({ autoplay: true });
+      await sleep(150);
+
+      const sms = inst.stateMachineNames || [];
+      const anims = inst.animationNames || [];
+      fillSelect($("sm"), sms, sms[0] || "");
+      fillSelect($("anim"), anims, (!sms.length && anims[0]) || "");
+
+      $("meta").textContent =
+        `stateMachines: ${sms.join(", ") || "(none)"}\n` +
+        `animations: ${anims.join(", ") || "(none)"}`;
+
+      // If blank, retry with first discovered clip
+      if (isCanvasBlank()) {
+        if (sms[0]) {
+          $("sm").value = sms[0];
+          $("anim").value = "";
+          await createRive({ autoplay: true });
+          await sleep(200);
+        } else if (anims[0]) {
+          $("sm").value = "";
+          $("anim").value = anims[0];
+          await createRive({ autoplay: true });
+          await sleep(200);
+        }
+      }
+
+      if (isCanvasBlank()) {
+        setStatus("Loaded but canvas is blank — pick SM/animation and preview again", "err");
+      } else {
+        setStatus("Preview OK — you should see the animation in the circle", "ok");
+      }
+      $("capture").disabled = false;
+      return inst;
+    }
+
+    $("file").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      buffer = await file.arrayBuffer();
+      $("preview").disabled = false;
+      $("capture").disabled = true;
+      setStatus(`Loaded ${file.name}. Click “Load + preview”.`);
+    });
+
+    $("preview").addEventListener("click", async () => {
+      if (!buffer) return;
+      $("preview").disabled = true;
+      setStatus("Loading…");
+      try {
+        await loadAndProbe();
+      } catch (err) {
+        setStatus("Error: " + err, "err");
+      }
+      $("preview").disabled = false;
+    });
+
+    $("capture").addEventListener("click", async () => {
+      if (!buffer) return;
+      $("capture").disabled = true;
+      $("preview").disabled = true;
+
+      const fps = Math.max(1, Number($("fps").value) || 12);
+      const seconds = Math.max(0.5, Number($("seconds").value) || 2);
+      const total = Math.min(30, Math.round(fps * seconds));
+      const dt = 1000 / fps;
+
+      try {
+        // Fresh instance, playing, then sample the live canvas
+        await createRive({ autoplay: true });
+        await sleep(250);
+        if (isCanvasBlank()) {
+          throw new Error("Canvas still blank — fix preview first (choose SM/animation)");
+        }
+
+        const zip = new JSZip();
+        const folder = zip.folder("frames");
+        let blankFrames = 0;
+
+        for (let i = 0; i < total; i++) {
+          await sleep(dt);
+          // Keep Rive's own render loop; just snapshot
+          if (isCanvasBlank()) blankFrames++;
+          const dataUrl = canvas.toDataURL("image/png");
+          folder.file(
+            `frame_${String(i + 1).padStart(4, "0")}.png`,
+            dataUrl.split(",")[1],
+            { base64: true }
+          );
+          setStatus(`Capturing ${i + 1}/${total}…`);
+        }
+
+        if (blankFrames > total / 2) {
+          throw new Error(
+            `Most frames were blank (${blankFrames}/${total}). Pick the right state machine and preview first.`
+          );
+        }
+
+        const blob = await zip.generateAsync({ type: "blob" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "rive-frames.zip";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        setStatus(`Downloaded ${total} frames (${blankFrames} blank-ish). Unzip → tools/frames/`, "ok");
+      } catch (err) {
+        setStatus(String(err.message || err), "err");
+      }
+
+      $("capture").disabled = false;
+      $("preview").disabled = false;
+    });
+  </script>
+</body>
+</html>

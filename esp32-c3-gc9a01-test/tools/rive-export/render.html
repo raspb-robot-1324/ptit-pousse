@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Rive low-level renderer</title>
+  <style>
+    html, body { margin: 0; background: #300; }
+    canvas { display: block; background: #300; }
+  </style>
+</head>
+<body>
+  <canvas id="c" width="240" height="240"></canvas>
+  <script type="module">
+    // Rive Renderer (matches editor) — needed for newer graphics features
+    import RiveModule from "https://unpkg.com/@rive-app/webgl2-advanced@2.59.0/webgl2_advanced.mjs";
+
+    const canvas = document.getElementById("c");
+    const params = new URLSearchParams(location.search);
+    const rivUrl = params.get("riv") || "./untitled.riv";
+    const size = Number(params.get("size") || 240);
+    canvas.width = size;
+    canvas.height = size;
+
+    window.__ready = false;
+    window.__error = null;
+    window.__meta = null;
+
+    let rive, renderer, file, artboard, stateMachine, animation;
+
+    function errToString(e) {
+      if (e == null) return "unknown";
+      if (typeof e === "string") return e;
+      if (e?.message) return e.message;
+      try { return JSON.stringify(e); } catch (_) { return String(e); }
+    }
+
+    try {
+      rive = await RiveModule({
+        locateFile: () =>
+          "https://unpkg.com/@rive-app/webgl2-advanced@2.59.0/rive.wasm",
+      });
+
+      renderer = rive.makeRenderer(canvas);
+
+      const bytes = new Uint8Array(await (await fetch(rivUrl)).arrayBuffer());
+      file = await rive.load(bytes);
+      artboard = file.defaultArtboard();
+      if (!artboard) throw new Error("No default artboard");
+
+      const bounds = artboard.bounds;
+      const smCount = artboard.stateMachineCount();
+      const animCount = artboard.animationCount();
+
+      const sms = [];
+      for (let i = 0; i < smCount; i++) sms.push(artboard.stateMachineByIndex(i).name);
+      const anims = [];
+      for (let i = 0; i < animCount; i++) {
+        const a = artboard.animationByIndex(i);
+        anims.push({ name: a.name, duration: a.duration, fps: a.fps });
+      }
+
+      // Use BOTH: drive with linear animation (has duration 360?), keep SM if present
+      if (animCount > 0) {
+        animation = new rive.LinearAnimationInstance(
+          artboard.animationByIndex(0),
+          artboard
+        );
+      }
+      if (smCount > 0) {
+        stateMachine = new rive.StateMachineInstance(
+          artboard.stateMachineByIndex(0),
+          artboard
+        );
+      }
+
+      window.__meta = {
+        artboard: artboard.name,
+        bounds: {
+          minX: bounds.minX,
+          minY: bounds.minY,
+          maxX: bounds.maxX,
+          maxY: bounds.maxY,
+        },
+        stateMachines: sms,
+        animations: anims,
+        size,
+      };
+      console.log("meta", JSON.stringify(window.__meta));
+
+      window.__advance = async function (dtSec) {
+        const dt = Number(dtSec) || 0;
+        renderer.clear();
+
+        // Prefer linear animation scrubbing by accumulating time
+        if (animation) {
+          animation.advance(dt);
+          animation.apply(1);
+        } else if (stateMachine) {
+          stateMachine.advance(dt);
+        }
+        artboard.advance(dt);
+
+        renderer.save();
+        renderer.align(
+          rive.Fit.contain,
+          rive.Alignment.center,
+          { minX: 0, minY: 0, maxX: canvas.width, maxY: canvas.height },
+          artboard.bounds
+        );
+        artboard.draw(renderer);
+        renderer.restore();
+        renderer.flush();
+        return true;
+      };
+
+      // Probe via 2d copy of webgl canvas after flush
+      window.__isBlank = function () {
+        const probe = document.createElement("canvas");
+        probe.width = canvas.width;
+        probe.height = canvas.height;
+        const ctx = probe.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(canvas, 0, 0);
+        const data = ctx.getImageData(0, 0, probe.width, probe.height).data;
+        let lit = 0;
+        for (let i = 0; i < data.length; i += 16) {
+          if (data[i] > 8 || data[i + 1] > 8 || data[i + 2] > 8) lit++;
+        }
+        return lit < 20;
+      };
+
+      // Draw a few frames worth immediately so first screenshot isn't empty
+      for (let i = 0; i < 5; i++) await window.__advance(1 / 60);
+      window.__ready = true;
+    } catch (e) {
+      console.error(e);
+      window.__error = errToString(e);
+      window.__ready = true;
+    }
+  </script>
+</body>
+</html>
