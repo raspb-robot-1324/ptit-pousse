@@ -198,12 +198,17 @@ void FaceEngine::blitFrame(uint16_t index) {
 
   const int16_t x0 = (240 - (int16_t)width_) / 2;
   const int16_t y0 = (240 - (int16_t)height_) / 2;
+  const bool bubbleUp =
+      gState.chatBubble[0] && millis() <= gState.chatBubbleUntilMs;
+  const int16_t skipUntilY = bubbleUp ? CHAT_BUBBLE_RESERVE_Y : 0;
 
   tft_->startWrite();
   for (uint16_t row = 0; row < height_; row++) {
     size_t got =
         animFile_.read((uint8_t *)lineBuf_, width_ * sizeof(uint16_t));
     if (got != width_ * sizeof(uint16_t)) break;
+    // Leave the speech-bubble band alone so the face never covers it
+    if (y0 + (int16_t)row < skipUntilY) continue;
     applyBrightnessToLine(lineBuf_, width_);
     tft_->setAddrWindow(x0, y0 + row, width_, 1);
     tft_->writePixels(lineBuf_, width_);

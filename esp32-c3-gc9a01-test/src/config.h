@@ -54,3 +54,5 @@ enum Expression : uint8_t {
 
 #define CHAT_BUBBLE_MAX 80
 #define CHAT_BUBBLE_MS 6000
+// Face frames leave this many top pixels alone while a bubble is up
+#define CHAT_BUBBLE_RESERVE_Y 56
