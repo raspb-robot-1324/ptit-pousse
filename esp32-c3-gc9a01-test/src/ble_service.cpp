@@ -116,6 +116,7 @@ class ChatCallbacks : public NimBLECharacteristicCallbacks {
       if (ch < 32 || ch == 127) gState.chatBubble[i] = ' ';
     }
     gState.chatBubbleUntilMs = millis() + CHAT_BUBBLE_MS;
+    gState.chatBubbleFresh = true;
     gState.expression = EXPR_TALK;
     gState.mode = MODE_FACE;
     fireChange();

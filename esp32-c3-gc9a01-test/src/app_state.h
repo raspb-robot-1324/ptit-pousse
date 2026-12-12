@@ -31,6 +31,7 @@ struct AppState {
   // Speech bubble from pot-chat (UTF-8 / ASCII, shown above the face)
   char chatBubble[CHAT_BUBBLE_MAX + 1] = {0};
   uint32_t chatBubbleUntilMs = 0;
+  bool chatBubbleFresh = false;  // clear screen + stamp bubble ASAP
 };
 
 extern AppState gState;

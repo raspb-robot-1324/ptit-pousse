@@ -114,6 +114,7 @@ void handleSerial() {
     memcpy(gState.chatBubble, msg.c_str(), n);
     gState.chatBubble[n] = '\0';
     gState.chatBubbleUntilMs = millis() + CHAT_BUBBLE_MS;
+    gState.chatBubbleFresh = true;
     gState.expression = EXPR_TALK;
     gState.mode = MODE_FACE;
     gState.dirtyUi = true;
@@ -167,13 +168,25 @@ void loop() {
   wifiWeather.loop();
   ble.loop();
 
+  // New chat: wipe clock/weather so nothing shows through, stamp bubble on top
+  if (gState.chatBubbleFresh) {
+    gState.chatBubbleFresh = false;
+    tft.fillScreen(COLOR_BG);
+    gState.mode = MODE_FACE;
+    gState.dirtyUi = true;
+    applyUiFromState();
+    gState.dirtyUi = false;
+    widgets.drawChatBubble();
+    face.forceRedraw();
+  }
+
   if (gState.mode == MODE_FACE || gState.mode == MODE_FACE_PEEK) {
     if (gState.dirtyUi) {
       applyUiFromState();
       gState.dirtyUi = false;
     }
     face.tick();
-    // Full-frame face blits wipe the overlay — restamp bubble after each blit
+    // Face blits skip the bubble band; restamp bubble after each frame
     if (face.didBlit()) {
       if (gState.mode == MODE_FACE_PEEK) {
         widgets.drawFacePeekChip(true);

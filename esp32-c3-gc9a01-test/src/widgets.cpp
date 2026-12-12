@@ -208,18 +208,22 @@ void Widgets::drawChatBubble() {
     lines[lineCount][col] = '\0';
   }
   if (col > 0 && lineCount < maxLines) lineCount++;
+  if (lineCount < 1) lineCount = 1;
 
   const int16_t pad = 6;
   const int16_t lineH = 10;
   const int16_t boxH = pad * 2 + lineCount * lineH;
   const int16_t boxW = 200;
   const int16_t boxX = (240 - boxW) / 2;
-  const int16_t boxY = 12;
+  const int16_t boxY = 10;
 
-  uint16_t fill = dim565(COLOR_FACE);
+  // Opaque backdrop so clock/weather never shows through the bubble band
+  tft_->fillRect(0, 0, 240, CHAT_BUBBLE_RESERVE_Y, COLOR_BG);
+
+  // Full-bright mint so the bubble stays readable over the face
+  uint16_t fill = COLOR_FACE;
   uint16_t ink = COLOR_BG;
   tft_->fillRoundRect(boxX, boxY, boxW, boxH, 10, fill);
-  // little tail toward the face
   tft_->fillTriangle(110, boxY + boxH, 130, boxY + boxH, 120, boxY + boxH + 8,
                      fill);
 
