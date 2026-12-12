@@ -65,6 +65,7 @@ void handleSerial() {
     Serial.println("  mode <0-4>   face|clock|weather|peek|weather+clock");
     Serial.println("  expr <0-6>   idle|blink|happy|sleepy|talk|surprised|refill");
     Serial.println("  bright <0-100>");
+    Serial.println("  chat <text> show speech bubble on face");
     Serial.println("  status");
     return;
   }
@@ -103,6 +104,20 @@ void handleSerial() {
     gState.dirtyUi = true;
     face.forceRedraw();
     Serial.printf("bright=%d\n", v);
+    return;
+  }
+  if (line.startsWith("chat ")) {
+    String msg = line.substring(5);
+    msg.trim();
+    size_t n = msg.length();
+    if (n > CHAT_BUBBLE_MAX) n = CHAT_BUBBLE_MAX;
+    memcpy(gState.chatBubble, msg.c_str(), n);
+    gState.chatBubble[n] = '\0';
+    gState.chatBubbleUntilMs = millis() + CHAT_BUBBLE_MS;
+    gState.expression = EXPR_TALK;
+    gState.mode = MODE_FACE;
+    gState.dirtyUi = true;
+    Serial.printf("chat (%u chars)\n", (unsigned)n);
     return;
   }
   Serial.println("Unknown. Type help");
@@ -158,9 +173,12 @@ void loop() {
       gState.dirtyUi = false;
     }
     face.tick();
-    // Re-stamp time after each full-frame blit (frame covers the chip area)
-    if (gState.mode == MODE_FACE_PEEK && face.didBlit()) {
-      widgets.drawFacePeekChip(true);
+    // Full-frame face blits wipe the overlay — restamp bubble after each blit
+    if (face.didBlit()) {
+      if (gState.mode == MODE_FACE_PEEK) {
+        widgets.drawFacePeekChip(true);
+      }
+      widgets.drawChatBubble();
     }
   } else {
     widgets.tick();

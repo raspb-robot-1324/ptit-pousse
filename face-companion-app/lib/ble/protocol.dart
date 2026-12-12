@@ -13,6 +13,7 @@ class FaceBleIds {
   static const wifiPass = 'a1b2c3d7-e5f6-4a70-8c0d-00805f9b34fb';
   static const status = 'a1b2c3d8-e5f6-4a70-8c0d-00805f9b34fb';
   static const tempUnit = 'a1b2c3d9-e5f6-4a70-8c0d-00805f9b34fb';
+  static const chat = 'a1b2c3da-e5f6-4a70-8c0d-00805f9b34fb';
 }
 
 enum DisplayMode {

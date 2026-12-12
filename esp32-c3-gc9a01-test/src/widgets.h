@@ -10,6 +10,7 @@ class Widgets {
   void drawWeather();
   void drawWeatherClock();
   void drawFacePeekChip(bool force = false);
+  void drawChatBubble();  // mint speech bubble above the face
   void tick();
 
  private:

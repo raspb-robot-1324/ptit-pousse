@@ -202,6 +202,25 @@ class FaceBleController extends ChangeNotifier {
   Future<void> setUseCelsius(bool celsius) =>
       writeU8(FaceBleIds.tempUnit, celsius ? 1 : 0);
 
+  /// Show [text] as a speech bubble on the pot LCD (UTF-8, ≤80 chars).
+  Future<void> sendChatBubble(String text) async {
+    final c = _c(FaceBleIds.chat);
+    if (c == null) return;
+    var t = text.trim();
+    if (t.isEmpty) return;
+    if (t.length > 80) t = '${t.substring(0, 79)}…';
+    await c.write(utf8.encode(t), withoutResponse: false);
+  }
+
+  /// Stable id for daily chat quota — prefers the connected pot's BLE id.
+  String get deviceId {
+    final id = device?.remoteId.str;
+    if (id != null && id.isNotEmpty) {
+      return id.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+    }
+    return 'phone';
+  }
+
   @override
   void dispose() {
     _scanSub?.cancel();

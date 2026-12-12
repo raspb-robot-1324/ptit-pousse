@@ -27,6 +27,10 @@ struct AppState {
 
   WeatherCache weather;
   bool dirtyUi = true;
+
+  // Speech bubble from pot-chat (UTF-8 / ASCII, shown above the face)
+  char chatBubble[CHAT_BUBBLE_MAX + 1] = {0};
+  uint32_t chatBubbleUntilMs = 0;
 };
 
 extern AppState gState;
