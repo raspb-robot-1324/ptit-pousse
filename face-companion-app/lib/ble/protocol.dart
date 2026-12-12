@@ -36,7 +36,8 @@ enum FaceExpression {
   happy(2, 'Happy'),
   sleepy(3, 'Sleepy'),
   talk(4, 'Talk'),
-  surprised(5, 'Surprised');
+  surprised(5, 'Surprised'),
+  refill(6, 'Needs refill');
 
   const FaceExpression(this.value, this.label);
   final int value;

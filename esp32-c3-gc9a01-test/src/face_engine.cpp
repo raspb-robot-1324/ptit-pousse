@@ -4,9 +4,23 @@
 #include <LittleFS.h>
 #include <cstring>
 
-static const char *kAnimPath = "/anim.bin";
+static const char *kFacesPath = "/faces.bin";
+static const char *kLegacyAnimPath = "/anim.bin";
 
-struct __attribute__((packed)) AnimHeader {
+struct __attribute__((packed)) PackHeader {
+  char magic[4];
+  uint16_t width;
+  uint16_t height;
+  uint16_t clipCount;
+};
+
+struct __attribute__((packed)) ClipHeader {
+  uint8_t exprId;
+  uint8_t fps;
+  uint16_t frameCount;
+};
+
+struct __attribute__((packed)) LegacyAnimHeader {
   char magic[4];
   uint16_t width;
   uint16_t height;
@@ -16,42 +30,88 @@ struct __attribute__((packed)) AnimHeader {
 
 void FaceEngine::begin(Adafruit_GC9A01A *tft) {
   tft_ = tft;
-  ready_ = openAnim();
+  ready_ = openPack();
   if (!ready_) {
-    Serial.println("FaceEngine: no /anim.bin — procedural fallback");
+    Serial.println("FaceEngine: no /faces.bin (or legacy anim) — fallback");
     drawFallback();
   } else {
-    Serial.printf("FaceEngine: %ux%u, %u frames @ %u fps\n", width_, height_,
-                  frameCount_, fps_);
+    Serial.printf("FaceEngine: %ux%u, %u clips\n", width_, height_, clipCount_);
+    selectClip(expr_);
     blitFrame(0);
     didBlit_ = true;
   }
   forceRedraw();
 }
 
-bool FaceEngine::openAnim() {
-  if (!LittleFS.exists(kAnimPath)) return false;
+bool FaceEngine::openPack() {
+  const char *path = nullptr;
+  if (LittleFS.exists(kFacesPath)) path = kFacesPath;
+  else if (LittleFS.exists(kLegacyAnimPath)) path = kLegacyAnimPath;
+  else return false;
 
-  animFile_ = LittleFS.open(kAnimPath, "r");
+  animFile_ = LittleFS.open(path, "r");
   if (!animFile_) return false;
 
-  AnimHeader hdr{};
-  if (animFile_.read((uint8_t *)&hdr, sizeof(hdr)) != sizeof(hdr)) {
-    animFile_.close();
-    return false;
-  }
-  if (memcmp(hdr.magic, "R565", 4) != 0 || hdr.width == 0 || hdr.height == 0 ||
-      hdr.frameCount == 0) {
+  char magic[4];
+  if (animFile_.read((uint8_t *)magic, 4) != 4) {
     animFile_.close();
     return false;
   }
 
-  width_ = hdr.width;
-  height_ = hdr.height;
-  frameCount_ = hdr.frameCount;
-  fps_ = hdr.fps ? hdr.fps : 12;
-  frameDelayMs_ = 1000UL / fps_;
-  frameBytes_ = (size_t)width_ * height_ * sizeof(uint16_t);
+  if (memcmp(magic, "F565", 4) == 0) {
+    PackHeader hdr{};
+    memcpy(hdr.magic, magic, 4);
+    if (animFile_.read((uint8_t *)&hdr.width, 6) != 6) {
+      animFile_.close();
+      return false;
+    }
+    if (hdr.width == 0 || hdr.height == 0 || hdr.clipCount == 0 ||
+        hdr.clipCount > kMaxClips) {
+      animFile_.close();
+      return false;
+    }
+    width_ = hdr.width;
+    height_ = hdr.height;
+    clipCount_ = (uint8_t)hdr.clipCount;
+    frameBytes_ = (size_t)width_ * height_ * 2;
+
+    uint32_t cursor = 4 + 6;  // after pack header
+    for (uint8_t i = 0; i < clipCount_; i++) {
+      if (!animFile_.seek(cursor)) {
+        animFile_.close();
+        return false;
+      }
+      ClipHeader ch{};
+      if (animFile_.read((uint8_t *)&ch, sizeof(ch)) != sizeof(ch)) {
+        animFile_.close();
+        return false;
+      }
+      clips_[i].exprId = ch.exprId;
+      clips_[i].fps = ch.fps ? ch.fps : 10;
+      clips_[i].frameCount = ch.frameCount;
+      clips_[i].dataOffset = cursor + sizeof(ch);
+      cursor = clips_[i].dataOffset + (uint32_t)ch.frameCount * frameBytes_;
+    }
+  } else if (memcmp(magic, "R565", 4) == 0) {
+    // Legacy single-clip anim.bin → treat as idle only
+    LegacyAnimHeader hdr{};
+    memcpy(hdr.magic, magic, 4);
+    if (animFile_.read((uint8_t *)&hdr.width, 8) != 8) {
+      animFile_.close();
+      return false;
+    }
+    width_ = hdr.width;
+    height_ = hdr.height;
+    frameBytes_ = (size_t)width_ * height_ * 2;
+    clipCount_ = 1;
+    clips_[0].exprId = EXPR_IDLE;
+    clips_[0].fps = hdr.fps ? hdr.fps : 12;
+    clips_[0].frameCount = hdr.frameCount;
+    clips_[0].dataOffset = sizeof(LegacyAnimHeader);
+  } else {
+    animFile_.close();
+    return false;
+  }
 
   if (lineBuf_) {
     free(lineBuf_);
@@ -61,12 +121,30 @@ bool FaceEngine::openAnim() {
   return lineBuf_ != nullptr;
 }
 
+int8_t FaceEngine::findClip(Expression e) const {
+  for (uint8_t i = 0; i < clipCount_; i++) {
+    if (clips_[i].exprId == (uint8_t)e) return (int8_t)i;
+  }
+  // fallback idle
+  for (uint8_t i = 0; i < clipCount_; i++) {
+    if (clips_[i].exprId == EXPR_IDLE) return (int8_t)i;
+  }
+  return clipCount_ ? 0 : -1;
+}
+
+void FaceEngine::selectClip(Expression e) {
+  int8_t idx = findClip(e);
+  if (idx < 0) return;
+  clipIndex_ = idx;
+  frameIndex_ = 0;
+  uint8_t fps = clips_[idx].fps ? clips_[idx].fps : 10;
+  frameDelayMs_ = 1000UL / fps;
+}
+
 void FaceEngine::setExpression(Expression e) {
   if (e >= EXPR_COUNT) e = EXPR_IDLE;
   expr_ = e;
-  if (e == EXPR_HAPPY || e == EXPR_SURPRISED || e == EXPR_BLINK) {
-    frameIndex_ = 0;
-  }
+  selectClip(e);
   forceRedraw();
 }
 
@@ -80,15 +158,17 @@ void FaceEngine::drawFallback() {
   tft_->fillCircle(120, 150, 8, COLOR_FACE);
   tft_->setTextColor(COLOR_MUTED);
   tft_->setTextSize(1);
-  tft_->setCursor(55, 200);
-  tft_->print("uploadfs anim.bin");
+  tft_->setCursor(50, 200);
+  tft_->print("uploadfs faces.bin");
 }
 
 void FaceEngine::blitFrame(uint16_t index) {
-  if (!tft_ || !lineBuf_ || !ready_ || !animFile_) return;
-  if (index >= frameCount_) index = 0;
+  if (!tft_ || !lineBuf_ || !ready_ || !animFile_ || clipIndex_ < 0) return;
+  const Clip &clip = clips_[clipIndex_];
+  if (clip.frameCount == 0) return;
+  if (index >= clip.frameCount) index = 0;
 
-  size_t offset = sizeof(AnimHeader) + (size_t)index * frameBytes_;
+  size_t offset = clip.dataOffset + (size_t)index * frameBytes_;
   if (!animFile_.seek(offset)) return;
 
   const int16_t x0 = (240 - (int16_t)width_) / 2;
@@ -107,18 +187,15 @@ void FaceEngine::blitFrame(uint16_t index) {
 
 void FaceEngine::tick() {
   didBlit_ = false;
-  if (!tft_ || !ready_) return;
+  if (!tft_ || !ready_ || clipIndex_ < 0) return;
 
   uint32_t now = millis();
-  uint32_t delayMs = frameDelayMs_;
-  if (expr_ == EXPR_SLEEPY) delayMs = frameDelayMs_ * 2;
-  if (expr_ == EXPR_TALK) delayMs = (frameDelayMs_ * 3) / 4;
-
-  if (lastFrameAt_ != 0 && now - lastFrameAt_ < delayMs) return;
+  if (lastFrameAt_ != 0 && now - lastFrameAt_ < frameDelayMs_) return;
   lastFrameAt_ = now;
 
+  const Clip &clip = clips_[clipIndex_];
   blitFrame(frameIndex_);
   didBlit_ = true;
   frameIndex_++;
-  if (frameIndex_ >= frameCount_) frameIndex_ = 0;
+  if (frameIndex_ >= clip.frameCount) frameIndex_ = 0;
 }

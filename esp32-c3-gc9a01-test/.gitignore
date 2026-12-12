@@ -6,4 +6,7 @@
 data/anim.bin
 tools/rive-export/node_modules/
 tools/frames/frame_*.png
+# PNG previews are regenerable; keep data/faces.bin in git for uploadfs
+# tools/generated_faces/ is large — ignore PNGs, regenerate via script
+tools/generated_faces/**/*.png
 .DS_Store

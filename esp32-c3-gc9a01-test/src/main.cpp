@@ -58,7 +58,7 @@ void handleSerial() {
   if (line.equalsIgnoreCase("help")) {
     Serial.println("Commands:");
     Serial.println("  mode <0-4>   face|clock|weather|peek|weather+clock");
-    Serial.println("  expr <0-5>   idle|blink|happy|sleepy|talk|surprised");
+    Serial.println("  expr <0-6>   idle|blink|happy|sleepy|talk|surprised|refill");
     Serial.println("  bright <0-100>");
     Serial.println("  status");
     return;

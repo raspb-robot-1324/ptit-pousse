@@ -35,7 +35,8 @@ enum Expression : uint8_t {
   EXPR_SLEEPY = 3,
   EXPR_TALK = 4,
   EXPR_SURPRISED = 5,
-  EXPR_COUNT = 6,
+  EXPR_REFILL = 6,  // reservoir needs refilling
+  EXPR_COUNT = 7,
 };
 
 // BLE UUIDs (128-bit custom, hex only)

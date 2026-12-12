@@ -22,7 +22,7 @@ If the module has **BL**, tie to 3.3V.
 
 ```bash
 cd esp32-c3-gc9a01-test
-# Face frames live on LittleFS — flash filesystem once (or after regenerating anim.bin)
+# Face clips live on LittleFS — flash filesystem when faces.bin changes
 pio run -t uploadfs
 pio run -t upload
 pio device monitor -b 115200
@@ -30,7 +30,12 @@ pio device monitor -b 115200
 
 Board: `adafruit_qtpy_esp32c3` (USB CDC). If upload fails: hold **BOOT**, tap **RST**, release **BOOT**, upload; then **RST** alone to run.
 
-Rebuild frames from PNGs: `python3 tools/frames_to_rgb565.py tools/frames` then `pio run -t uploadfs`.
+Regenerate expression clips (idle/blink/happy/sleepy/talk/surprised/refill):
+
+```bash
+python3 tools/generate_faces.py   # writes data/faces.bin
+pio run -t uploadfs
+```
 
 BLE advertises as **`FaceDisplay`**.
 
@@ -39,7 +44,7 @@ BLE advertises as **`FaceDisplay`**.
 ```
 help
 mode 0|1|2|3|4  # face | clock | weather | face+time | weather+clock
-expr 0..5        # idle blink happy sleepy talk surprised
+expr 0..6        # idle blink happy sleepy talk surprised refill
 bright 0..100
 status
 ```
@@ -48,7 +53,7 @@ status
 
 | Mode | Behavior |
 |------|----------|
-| Face | Mint procedural expressions |
+| Face | Image clips per expression (`faces.bin`) |
 | Clock | Large HH:MM + date (needs Wi‑Fi NTP) |
 | Weather | Temp + icon from Open-Meteo (needs Wi‑Fi + lat/lon) |
 | FacePeek | Face with time chip |
@@ -61,7 +66,7 @@ Service `a1b2c3d0-e5f6-4a70-8c0d-00805f9b34fb`
 | Characteristic UUID (…d1–d9) | Payload |
 |------------------------------|---------|
 | mode | u8 0–4 |
-| expression | u8 0–5 |
+| expression | u8 0–6 (6 = needs refill) |
 | brightness | u8 0–100 |
 | tz_offset | int16 LE minutes from UTC |
 | geo | float32 LE lat + float32 LE lon |
@@ -73,5 +78,5 @@ Wi‑Fi SSID/password and settings persist in NVS.
 
 ## Notes
 
-- Faces are **drawn in firmware** (not Rive frame packs) so multiple expressions fit in 4MB flash.
-- Legacy Rive export tools remain under `tools/` if you still want bitmap experiments.
+- Expression clips are mint-on-black image sequences in `data/faces.bin` (generate with `tools/generate_faces.py`).
+- Legacy Rive export tools remain under `tools/` if you want to replace clips with Rive captures.
