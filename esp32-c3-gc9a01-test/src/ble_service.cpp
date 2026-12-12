@@ -23,7 +23,7 @@ class ModeCallbacks : public NimBLECharacteristicCallbacks {
     std::string v = c->getValue();
     if (v.empty()) return;
     uint8_t m = (uint8_t)v[0];
-    if (m > MODE_FACE_PEEK) m = MODE_FACE;
+    if (m >= MODE_COUNT) m = MODE_FACE;
     gState.mode = (DisplayMode)m;
     fireChange();
   }

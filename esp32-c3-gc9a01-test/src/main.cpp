@@ -1,8 +1,7 @@
 /*
  * FaceDisplay — GC9A01 companion
- * Modes: Face / Clock / Weather / FacePeek
+ * Modes: Face (anim.bin) / Clock / Weather / FacePeek / WeatherClock
  * Control: BLE (FaceDisplay) + Wi-Fi (NTP + Open-Meteo)
- * Serial bench: mode N | expr N | bright N | help
  */
 
 #include "app_state.h"
@@ -13,6 +12,7 @@
 #include "wifi_weather.h"
 
 #include <Adafruit_GC9A01A.h>
+#include <LittleFS.h>
 #include <SPI.h>
 
 Adafruit_GC9A01A tft(TFT_CS, TFT_DC, TFT_RST);
@@ -37,6 +37,9 @@ void applyUiFromState() {
     } else if (gState.mode == MODE_WEATHER) {
       widgets.drawWeather();
       gState.dirtyUi = false;
+    } else if (gState.mode == MODE_WEATHER_CLOCK) {
+      widgets.drawWeatherClock();
+      gState.dirtyUi = false;
     }
   }
   if ((gState.mode == MODE_FACE || gState.mode == MODE_FACE_PEEK) &&
@@ -54,21 +57,22 @@ void handleSerial() {
 
   if (line.equalsIgnoreCase("help")) {
     Serial.println("Commands:");
-    Serial.println("  mode <0-3>   face|clock|weather|peek");
+    Serial.println("  mode <0-4>   face|clock|weather|peek|weather+clock");
     Serial.println("  expr <0-5>   idle|blink|happy|sleepy|talk|surprised");
     Serial.println("  bright <0-100>");
     Serial.println("  status");
     return;
   }
   if (line.equalsIgnoreCase("status")) {
-    Serial.printf("mode=%u expr=%u bright=%u wifi=%d time=%d\n",
+    Serial.printf("mode=%u expr=%u bright=%u wifi=%d time=%d anim=%d\n",
                   (unsigned)gState.mode, (unsigned)gState.expression,
-                  gState.brightness, gState.wifiConnected, gState.timeSynced);
+                  gState.brightness, gState.wifiConnected, gState.timeSynced,
+                  face.ready());
     return;
   }
   if (line.startsWith("mode ")) {
     int v = line.substring(5).toInt();
-    if (v >= 0 && v <= 3) {
+    if (v >= 0 && v < MODE_COUNT) {
       gState.mode = (DisplayMode)v;
       gState.dirtyUi = true;
       applyUiFromState();
@@ -115,6 +119,13 @@ void setup() {
   tft.setRotation(0);
   tft.fillScreen(COLOR_BG);
 
+  if (!LittleFS.begin(false)) {
+    Serial.println("LittleFS mount failed, formatting...");
+    if (!LittleFS.begin(true)) {
+      Serial.println("LittleFS format failed");
+    }
+  }
+
   wifiWeather.begin();
   face.begin(&tft);
   widgets.begin(&tft);
@@ -142,8 +153,9 @@ void loop() {
       gState.dirtyUi = false;
     }
     face.tick();
-    if (gState.mode == MODE_FACE_PEEK) {
-      widgets.drawFacePeekChip();
+    // Re-stamp time after each full-frame blit (frame covers the chip area)
+    if (gState.mode == MODE_FACE_PEEK && face.didBlit()) {
+      widgets.drawFacePeekChip(true);
     }
   } else {
     widgets.tick();

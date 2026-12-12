@@ -2,7 +2,10 @@
 
 #include "config.h"
 #include <Adafruit_GC9A01A.h>
+#include <FS.h>
 
+// Plays /anim.bin from LittleFS (R565 RGB565 frames) with writePixels —
+// same smooth full-frame path as the original Rive player.
 class FaceEngine {
  public:
   void begin(Adafruit_GC9A01A *tft);
@@ -10,22 +13,27 @@ class FaceEngine {
   Expression expression() const { return expr_; }
   void tick();
   void forceRedraw();
+  bool ready() const { return ready_; }
+  // True if tick() blitted a new frame this call (for FacePeek overlay).
+  bool didBlit() const { return didBlit_; }
 
  private:
   Adafruit_GC9A01A *tft_ = nullptr;
+  File animFile_;
   Expression expr_ = EXPR_IDLE;
-  uint32_t animStart_ = 0;
-  uint32_t lastDraw_ = 0;
-  uint32_t blinkStart_ = 0;
-  uint32_t nextBlinkAt_ = 0;
-  bool blinking_ = false;
+  bool ready_ = false;
+  bool didBlit_ = false;
+  uint16_t width_ = 0;
+  uint16_t height_ = 0;
+  uint16_t frameCount_ = 0;
+  uint16_t fps_ = 12;
+  uint32_t frameDelayMs_ = 83;
+  uint32_t lastFrameAt_ = 0;
+  uint16_t frameIndex_ = 0;
+  uint16_t *lineBuf_ = nullptr;
+  size_t frameBytes_ = 0;
 
-  void drawFrame(float t);
-  void drawPill(int16_t cx, int16_t cy, int16_t w, int16_t h, uint16_t color);
-  void drawOpenEye(int16_t cx, int16_t cy, int16_t rx, int16_t ry,
-                   uint16_t color);
-  void drawRingEye(int16_t cx, int16_t cy, int16_t r, uint16_t color);
-  void drawSmile(int16_t cx, int16_t cy, int16_t halfW, uint16_t color);
-  uint16_t faceColor() const;
-  float blinkAmount() const;
+  bool openAnim();
+  void blitFrame(uint16_t index);
+  void drawFallback();
 };

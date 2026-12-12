@@ -1,6 +1,6 @@
 # FaceDisplay — ESP32-C3 + 1.28" GC9A01
 
-App-controlled round display: **procedural mint face**, **clock**, **weather**, over **BLE + Wi‑Fi**.
+App-controlled round display: **Rive face frames** (`anim.bin` on LittleFS), **clock**, **weather**, over **BLE + Wi‑Fi**.
 
 Companion app: [`../face-companion-app`](../face-companion-app).
 
@@ -22,12 +22,15 @@ If the module has **BL**, tie to 3.3V.
 
 ```bash
 cd esp32-c3-gc9a01-test
-# or: ~/.platformio/penv/bin/pio
+# Face frames live on LittleFS — flash filesystem once (or after regenerating anim.bin)
+pio run -t uploadfs
 pio run -t upload
 pio device monitor -b 115200
 ```
 
 Board: `adafruit_qtpy_esp32c3` (USB CDC). If upload fails: hold **BOOT**, tap **RST**, release **BOOT**, upload; then **RST** alone to run.
+
+Rebuild frames from PNGs: `python3 tools/frames_to_rgb565.py tools/frames` then `pio run -t uploadfs`.
 
 BLE advertises as **`FaceDisplay`**.
 
@@ -35,7 +38,7 @@ BLE advertises as **`FaceDisplay`**.
 
 ```
 help
-mode 0|1|2|3     # face | clock | weather | face+time
+mode 0|1|2|3|4  # face | clock | weather | face+time | weather+clock
 expr 0..5        # idle blink happy sleepy talk surprised
 bright 0..100
 status
@@ -48,7 +51,8 @@ status
 | Face | Mint procedural expressions |
 | Clock | Large HH:MM + date (needs Wi‑Fi NTP) |
 | Weather | Temp + icon from Open-Meteo (needs Wi‑Fi + lat/lon) |
-| FacePeek | Face with small time chip |
+| FacePeek | Face with time chip |
+| WeatherClock | Large time + weather temp/icon |
 
 ## BLE protocol (v1)
 
@@ -56,7 +60,7 @@ Service `a1b2c3d0-e5f6-4a70-8c0d-00805f9b34fb`
 
 | Characteristic UUID (…d1–d9) | Payload |
 |------------------------------|---------|
-| mode | u8 0–3 |
+| mode | u8 0–4 |
 | expression | u8 0–5 |
 | brightness | u8 0–100 |
 | tz_offset | int16 LE minutes from UTC |
