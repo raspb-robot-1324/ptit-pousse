@@ -19,7 +19,8 @@ enum DisplayMode {
   face(0, 'Face'),
   clock(1, 'Clock'),
   weather(2, 'Weather'),
-  facePeek(3, 'Face + time');
+  facePeek(3, 'Face + time'),
+  weatherClock(4, 'Weather + clock');
 
   const DisplayMode(this.value, this.label);
   final int value;

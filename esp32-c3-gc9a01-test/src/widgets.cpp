@@ -124,15 +124,53 @@ void Widgets::drawWeather() {
   centeredText(weatherLabel(gState.weather.weatherCode), 178, 2, COLOR_MUTED);
 }
 
-void Widgets::drawFacePeekChip() {
-  if (!tft_ || !gState.timeSynced) return;
+void Widgets::drawWeatherClock() {
+  if (!tft_) return;
+  tft_->fillScreen(COLOR_BG);
+
   time_t now = time(nullptr);
   struct tm tmInfo;
   localtime_r(&now, &tmInfo);
   char hhmm[8];
   snprintf(hhmm, sizeof(hhmm), "%02d:%02d", tmInfo.tm_hour, tmInfo.tm_min);
 
-  // Clear a strip under the face so the clock doesn't smear
+  // Big clock on top half
+  centeredText(hhmm, 48, 5, COLOR_TEXT);
+
+  if (!gState.weather.valid) {
+    centeredText(gState.wifiConnected ? "weather..." : "need Wi-Fi", 140, 2,
+                 COLOR_MUTED);
+  } else {
+    drawWeatherIcon(gState.weather.weatherCode, 120, 118);
+
+    float t = gState.weather.tempC;
+    if (!gState.useCelsius) t = t * 9.0f / 5.0f + 32.0f;
+    char tempBuf[16];
+    snprintf(tempBuf, sizeof(tempBuf), "%.0f %c", t,
+             gState.useCelsius ? 'C' : 'F');
+    centeredText(tempBuf, 160, 3, COLOR_TEXT);
+    centeredText(weatherLabel(gState.weather.weatherCode), 200, 2, COLOR_MUTED);
+  }
+
+  if (!gState.timeSynced) {
+    centeredText("syncing...", 28, 1, COLOR_MUTED);
+  }
+
+  lastMinute_ = tmInfo.tm_min;
+  lastClockDraw_ = millis();
+}
+
+void Widgets::drawFacePeekChip(bool force) {
+  if (!tft_ || !gState.timeSynced) return;
+  time_t now = time(nullptr);
+  struct tm tmInfo;
+  localtime_r(&now, &tmInfo);
+  if (!force && tmInfo.tm_min == lastPeekMinute_) return;
+  lastPeekMinute_ = tmInfo.tm_min;
+
+  char hhmm[8];
+  snprintf(hhmm, sizeof(hhmm), "%02d:%02d", tmInfo.tm_hour, tmInfo.tm_min);
+
   tft_->fillRect(40, 190, 160, 36, COLOR_BG);
   tft_->setTextSize(3);
   tft_->setTextColor(COLOR_TEXT);
@@ -157,6 +195,15 @@ void Widgets::tick() {
   } else if (gState.mode == MODE_WEATHER) {
     if (gState.dirtyUi) {
       drawWeather();
+      gState.dirtyUi = false;
+    }
+  } else if (gState.mode == MODE_WEATHER_CLOCK) {
+    time_t now = time(nullptr);
+    struct tm tmInfo;
+    localtime_r(&now, &tmInfo);
+    if (gState.dirtyUi || tmInfo.tm_min != lastMinute_ ||
+        millis() - lastClockDraw_ > 30000) {
+      drawWeatherClock();
       gState.dirtyUi = false;
     }
   }

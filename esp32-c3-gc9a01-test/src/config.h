@@ -24,6 +24,8 @@ enum DisplayMode : uint8_t {
   MODE_CLOCK = 1,
   MODE_WEATHER = 2,
   MODE_FACE_PEEK = 3,
+  MODE_WEATHER_CLOCK = 4,
+  MODE_COUNT = 5,
 };
 
 enum Expression : uint8_t {
