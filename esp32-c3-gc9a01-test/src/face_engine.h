@@ -20,7 +20,7 @@ class FaceEngine {
   static constexpr uint8_t kMaxClips = 8;
 
   struct Clip {
-    uint32_t dataOffset = 0;  // first pixel byte in file
+    uint32_t dataOffset = 0;
     uint16_t frameCount = 0;
     uint8_t fps = 10;
     uint8_t exprId = 0;
@@ -35,16 +35,22 @@ class FaceEngine {
   uint16_t height_ = 0;
   uint8_t clipCount_ = 0;
   Clip clips_[kMaxClips]{};
-  int8_t clipIndex_ = -1;  // active clip
+  int8_t clipIndex_ = -1;
   uint32_t frameDelayMs_ = 100;
   uint32_t lastFrameAt_ = 0;
   uint16_t frameIndex_ = 0;
   uint16_t *lineBuf_ = nullptr;
   size_t frameBytes_ = 0;
 
+  // Idle: rare natural blink (play blink clip once, then resume idle)
+  bool autoBlinking_ = false;
+  uint32_t nextAutoBlinkAt_ = 0;
+  uint32_t holdUntil_ = 0;  // pause playback (manual blink open hold)
+
   bool openPack();
   int8_t findClip(Expression e) const;
-  void selectClip(Expression e);
+  void selectClip(Expression e, bool resetFrame = true);
   void blitFrame(uint16_t index);
   void drawFallback();
+  void scheduleNextIdleBlink();
 };
