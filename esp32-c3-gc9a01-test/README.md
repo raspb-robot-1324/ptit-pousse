@@ -73,7 +73,7 @@ Service `a1b2c3d0-e5f6-4a70-8c0d-00805f9b34fb`
 | wifi_ssid / wifi_pass | UTF-8 (pass triggers connect) |
 | status | notify JSON |
 | temp_unit | u8 1=C 0=F |
-| chat (`…c3da`) | UTF-8 speech bubble (≤80 chars, ~6s overlay) |
+| chat (`…c3da`) | UTF-8 speech bubble (≤80 chars, ~20s overlay on top of face) |
 
 Wi‑Fi SSID/password and settings persist in NVS.
 

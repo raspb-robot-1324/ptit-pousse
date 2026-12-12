@@ -163,12 +163,16 @@ void setup() {
   Serial.println("Ready. BLE name: FaceDisplay — type help");
 }
 
+static bool chatBubbleActive() {
+  return gState.chatBubble[0] && millis() <= gState.chatBubbleUntilMs;
+}
+
 void loop() {
   handleSerial();
   wifiWeather.loop();
   ble.loop();
 
-  // New chat: wipe clock/weather so nothing shows through, stamp bubble on top
+  // New chat: wipe clock/weather, show one talk frame, stamp bubble on top
   if (gState.chatBubbleFresh) {
     gState.chatBubbleFresh = false;
     tft.fillScreen(COLOR_BG);
@@ -176,8 +180,9 @@ void loop() {
     gState.dirtyUi = true;
     applyUiFromState();
     gState.dirtyUi = false;
-    widgets.drawChatBubble();
     face.forceRedraw();
+    face.tick();  // one frame under the bubble (top band skipped)
+    widgets.drawChatBubble();
   }
 
   if (gState.mode == MODE_FACE || gState.mode == MODE_FACE_PEEK) {
@@ -185,13 +190,27 @@ void loop() {
       applyUiFromState();
       gState.dirtyUi = false;
     }
-    face.tick();
-    // Face blits skip the bubble band; restamp bubble after each frame
-    if (face.didBlit()) {
-      if (gState.mode == MODE_FACE_PEEK) {
-        widgets.drawFacePeekChip(true);
+
+    if (chatBubbleActive()) {
+      // Freeze face animation while the bubble is up so new frames
+      // cannot paint over the message. Bubble stays the top layer.
+      static uint32_t lastBubblePaintMs = 0;
+      if (millis() - lastBubblePaintMs >= 200) {
+        widgets.drawChatBubble();
+        lastBubblePaintMs = millis();
       }
-      widgets.drawChatBubble();
+    } else {
+      if (gState.chatBubble[0]) {
+        // Just expired — clear stale text so the next blit can reclaim the band
+        gState.chatBubble[0] = '\0';
+        face.forceRedraw();
+      }
+      face.tick();
+      if (face.didBlit()) {
+        if (gState.mode == MODE_FACE_PEEK) {
+          widgets.drawFacePeekChip(true);
+        }
+      }
     }
   } else {
     widgets.tick();
