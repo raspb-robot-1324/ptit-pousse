@@ -3,6 +3,7 @@ import {
   DAILY_LIMIT,
   MAX_INPUT_CHARS,
   POT_SYSTEM_PROMPT,
+  extractAssistantText,
   looksLikeInjection,
   sanitizeModelReply,
   sanitizeUserText,
@@ -13,8 +14,9 @@ import { consumeDailyQuota } from '@/lib/pot-chat/quota';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-// openrouter/free auto-picks an available free chat model
-const DEFAULT_MODEL = 'openrouter/free';
+// Concrete free chat model (openrouter/free often routes to reasoning
+// models that spend the whole max_tokens budget and return empty content).
+const DEFAULT_MODEL = 'google/gemma-4-31b-it:free';
 
 type Body = {
   message?: unknown;
@@ -94,8 +96,8 @@ export async function POST(req: NextRequest) {
     },
     body: JSON.stringify({
       model,
-      temperature: 0.6,
-      max_tokens: 60,
+      temperature: 0.7,
+      max_tokens: 120,
       messages: [
         { role: 'system', content: POT_SYSTEM_PROMPT },
         { role: 'user', content: wrapUserData(message) },
@@ -110,9 +112,18 @@ export async function POST(req: NextRequest) {
   }
 
   const data = (await orRes.json()) as {
-    choices?: { message?: { content?: string } }[];
+    model?: string;
+    choices?: { message?: unknown; finish_reason?: string }[];
   };
-  const raw = data.choices?.[0]?.message?.content ?? '';
+  const raw = extractAssistantText(data.choices?.[0]?.message);
+  if (!raw.trim()) {
+    console.error(
+      '[pot-chat empty]',
+      data.model ?? model,
+      data.choices?.[0]?.finish_reason,
+      JSON.stringify(data.choices?.[0]?.message ?? null).slice(0, 400),
+    );
+  }
   const reply = sanitizeModelReply(raw);
 
   return NextResponse.json({
