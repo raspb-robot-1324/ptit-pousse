@@ -5,6 +5,7 @@ import {
   POT_SYSTEM_PROMPT,
   extractAssistantText,
   looksLikeInjection,
+  looksLikeMetaLeak,
   sanitizeModelReply,
   sanitizeUserText,
   wrapUserData,
@@ -14,12 +15,12 @@ import { consumeDailyQuota } from '@/lib/pot-chat/quota';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-// Prefer a small free chat model; free Google pools rate-limit hard.
-const DEFAULT_MODEL = 'liquid/lfm-3-1.7b:free';
+// Free chat models — try stronger ones first; skip weak models that leak planning text.
+const DEFAULT_MODEL = 'recursive/flint-v1.1:free';
 const FALLBACK_MODELS = [
   'google/gemma-4-26b-a4b-it:free',
   'google/gemma-4-31b-it:free',
-  'recursive/flint-v1.1:free',
+  'liquid/lfm-3-1.7b:free',
 ];
 
 type Body = {
@@ -71,6 +72,10 @@ async function callOpenRouter(opts: {
       JSON.stringify(data.choices?.[0]?.message ?? null).slice(0, 400),
     );
     return { ok: false, status: 502, detail: 'empty_content' };
+  }
+  if (looksLikeMetaLeak(raw)) {
+    console.error('[pot-chat meta]', data.model ?? opts.model, raw.slice(0, 200));
+    return { ok: false, status: 502, detail: 'meta_leak' };
   }
   return { ok: true, raw, model: data.model ?? opts.model };
 }
