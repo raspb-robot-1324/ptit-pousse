@@ -53,6 +53,6 @@ enum Expression : uint8_t {
 #define BLE_CHAR_CHAT "a1b2c3da-e5f6-4a70-8c0d-00805f9b34fb"
 
 #define CHAT_BUBBLE_MAX 80
-#define CHAT_BUBBLE_MS 6000
+#define CHAT_BUBBLE_MS 20000
 // Face frames leave this many top pixels alone while a bubble is up
-#define CHAT_BUBBLE_RESERVE_Y 56
+#define CHAT_BUBBLE_RESERVE_Y 84
