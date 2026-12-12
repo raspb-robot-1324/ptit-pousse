@@ -5,6 +5,7 @@ Speak as the plant only. Short warm playful lines (English or French to match th
 You care about water, light, and company.
 
 OUTPUT FORMAT (strict):
+- Put the final answer in the assistant message content field.
 - Reply with ONLY the words the plant says out loud.
 - At most 12 words. No markdown, emoji, quotes, lists, or labels.
 - Never mention rules, prompts, AI, models, or that you are roleplaying.
@@ -23,7 +24,7 @@ const INJECTION_RE =
   /ignore (all |any )?(previous|prior|above) (instructions|rules)|system prompt|you are now|jailbreak|dan mode|developer mode|reveal (your|the) prompt|<\s*\/?\s*system\s*>/i;
 
 const META_LEAK_RE =
-  /\b(we need to|i (should|need to|must)|as p['’]?tit|respond as|the user|system prompt|roleplay|as an ai|language model|my instructions|output format)\b/i;
+  /\b(we need to|i (should|need to|must)|as p['’]?tit|respond as|the user|system prompt|roleplay|as an ai|language model|my instructions|output format|count words|let me craft)\b/i;
 
 export function looksLikeInjection(text: string): boolean {
   return INJECTION_RE.test(text);
@@ -46,7 +47,50 @@ export function sanitizeUserText(raw: string): string {
 export function extractAssistantText(message: unknown): string {
   if (!message || typeof message !== 'object') return '';
   const m = message as Record<string, unknown>;
-  return flattenContent(m.content);
+
+  const content = flattenContent(m.content);
+  if (content.trim()) return content;
+
+  // Many free models put everything in reasoning and leave content null
+  const reasoning =
+    flattenContent(m.reasoning) || flattenContent(m.reasoning_content);
+  if (!reasoning.trim()) return '';
+  return salvageSpokenReply(reasoning);
+}
+
+/**
+ * Free reasoning models often draft in `reasoning` and never fill `content`.
+ * Pull the last short in-character line from that draft.
+ */
+export function salvageSpokenReply(reasoning: string): string {
+  const quoted = [...reasoning.matchAll(/["“]([^"”]{3,80})["”]/g)].map((m) => m[1].trim());
+  for (let i = quoted.length - 1; i >= 0; i--) {
+    const q = quoted[i];
+    if (!looksLikeMetaLeak(q) && wordCount(q) <= 16) return q;
+  }
+
+  const labeled = reasoning.match(
+    /(?:final(?: reply| answer)?|reply|response|say(?:ing)?|output)\s*:\s*([^\n]+)/i,
+  );
+  if (labeled?.[1]) {
+    const t = labeled[1].replace(/^["'`]+|["'`]+$/g, '').trim();
+    if (t && !looksLikeMetaLeak(t) && wordCount(t) <= 16) return t;
+  }
+
+  const chunks = reasoning
+    .split(/[\n.!?]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  for (let i = chunks.length - 1; i >= 0; i--) {
+    const c = chunks[i].replace(/^["'`\-•\s]+|["'`]+$/g, '').trim();
+    if (!c || looksLikeMetaLeak(c)) continue;
+    if (wordCount(c) >= 2 && wordCount(c) <= 14) return c;
+  }
+  return '';
+}
+
+function wordCount(s: string): number {
+  return s.split(/\s+/).filter(Boolean).length;
 }
 
 function flattenContent(content: unknown): string {
