@@ -47,6 +47,7 @@ class BrightCallbacks : public NimBLECharacteristicCallbacks {
     uint8_t b = (uint8_t)v[0];
     if (b > 100) b = 100;
     gState.brightness = b;
+    gState.dirtyUi = true;
     fireChange();
   }
 };

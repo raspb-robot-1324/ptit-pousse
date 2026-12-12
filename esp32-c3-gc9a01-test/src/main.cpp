@@ -47,6 +47,11 @@ void applyUiFromState() {
     lastExpr = gState.expression;
     face.setExpression(gState.expression);
   }
+  // Brightness changes must force a face redraw even if expression is unchanged
+  if (gState.dirtyUi &&
+      (gState.mode == MODE_FACE || gState.mode == MODE_FACE_PEEK)) {
+    face.forceRedraw();
+  }
 }
 
 void handleSerial() {

@@ -6,10 +6,23 @@
 
 void Widgets::begin(Adafruit_GC9A01A *tft) { tft_ = tft; }
 
+static uint16_t dim565(uint16_t c) {
+  uint8_t b = gState.brightness;
+  if (b >= 100) return c;
+  if (b < 5) b = 5;
+  uint8_t r = (c >> 11) & 0x1F;
+  uint8_t g = (c >> 5) & 0x3F;
+  uint8_t bl = c & 0x1F;
+  r = (uint8_t)((r * b) / 100);
+  g = (uint8_t)((g * b) / 100);
+  bl = (uint8_t)((bl * b) / 100);
+  return (uint16_t)((r << 11) | (g << 5) | bl);
+}
+
 void Widgets::centeredText(const char *msg, int16_t y, uint8_t size,
                            uint16_t color) {
   tft_->setTextSize(size);
-  tft_->setTextColor(color);
+  tft_->setTextColor(dim565(color));
   int16_t x1, y1;
   uint16_t w, h;
   tft_->getTextBounds(msg, 0, 0, &x1, &y1, &w, &h);
@@ -53,7 +66,7 @@ const char *Widgets::weatherLabel(int code) const {
 }
 
 void Widgets::drawWeatherIcon(int code, int16_t cx, int16_t cy) {
-  uint16_t c = COLOR_FACE;
+  uint16_t c = dim565(COLOR_FACE);
   if (code == 0) {
     tft_->fillCircle(cx, cy, 16, c);
     for (int a = 0; a < 8; a++) {
@@ -173,7 +186,7 @@ void Widgets::drawFacePeekChip(bool force) {
 
   tft_->fillRect(40, 190, 160, 36, COLOR_BG);
   tft_->setTextSize(3);
-  tft_->setTextColor(COLOR_TEXT);
+  tft_->setTextColor(dim565(COLOR_TEXT));
   int16_t x1, y1;
   uint16_t w, h;
   tft_->getTextBounds(hhmm, 0, 0, &x1, &y1, &w, &h);
