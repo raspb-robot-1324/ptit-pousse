@@ -2,7 +2,7 @@
 
 iOS + Android app for the ESP32-C3 **FaceDisplay** round LCD.
 
-Controls expressions, display mode, brightness, Wi‑Fi provisioning, timezone, and location over **BLE**.
+Controls expressions, display mode, brightness, Wi‑Fi provisioning, timezone, location, and **pot chat** (text + dictate → cloud reply → LCD speech bubble) over **BLE**.
 
 ## First-time setup
 
@@ -32,7 +32,9 @@ flutter run
 
 ## UI
 
-Mint-on-black to match the LCD face. Screens: Scan, Home (modes + expressions + brightness), Setup, Status.
+Mint-on-black to match the LCD face. Screens: Scan, Home (modes + expressions + brightness), **Chat** (talk to the pot), Setup, Status.
+
+Pot chat calls `POST https://www.ptit-pousse.com/api/pot-chat` (OpenRouter on Vercel; 100 msgs/UTC day/device). Replies are written to BLE char `…c3da` so the pot shows a bubble.
 
 ## Protocol
 

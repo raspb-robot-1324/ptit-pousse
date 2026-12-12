@@ -103,6 +103,26 @@ class TempUnitCallbacks : public NimBLECharacteristicCallbacks {
   }
 };
 
+class ChatCallbacks : public NimBLECharacteristicCallbacks {
+  void onWrite(NimBLECharacteristic *c, NimBLEConnInfo & /*conn*/) override {
+    std::string v = c->getValue();
+    size_t n = v.size();
+    if (n > CHAT_BUBBLE_MAX) n = CHAT_BUBBLE_MAX;
+    memcpy(gState.chatBubble, v.data(), n);
+    gState.chatBubble[n] = '\0';
+    // Strip non-printable for the tiny font
+    for (size_t i = 0; i < n; i++) {
+      char ch = gState.chatBubble[i];
+      if (ch < 32 || ch == 127) gState.chatBubble[i] = ' ';
+    }
+    gState.chatBubbleUntilMs = millis() + CHAT_BUBBLE_MS;
+    gState.expression = EXPR_TALK;
+    gState.mode = MODE_FACE;
+    fireChange();
+    Serial.printf("Chat bubble (%u chars)\n", (unsigned)n);
+  }
+};
+
 class ServerCallbacks : public NimBLEServerCallbacks {
   void onConnect(NimBLEServer * /*s*/, NimBLEConnInfo & /*conn*/) override {
     Serial.println("BLE connected");
@@ -177,6 +197,10 @@ void BleService::begin(ModeCb onChange) {
   statusChar = svc->createCharacteristic(
       BLE_CHAR_STATUS, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::NOTIFY);
   statusChar->setValue("{}");
+
+  auto *chatChar =
+      svc->createCharacteristic(BLE_CHAR_CHAT, NIMBLE_PROPERTY::WRITE);
+  chatChar->setCallbacks(new ChatCallbacks());
 
   // Services start with the server in NimBLE 2.x — no svc->start() needed.
 

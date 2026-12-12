@@ -63,7 +63,7 @@ status
 
 Service `a1b2c3d0-e5f6-4a70-8c0d-00805f9b34fb`
 
-| Characteristic UUID (…d1–d9) | Payload |
+| Characteristic UUID (…d1–da) | Payload |
 |------------------------------|---------|
 | mode | u8 0–4 |
 | expression | u8 0–6 (6 = needs refill) |
@@ -73,6 +73,7 @@ Service `a1b2c3d0-e5f6-4a70-8c0d-00805f9b34fb`
 | wifi_ssid / wifi_pass | UTF-8 (pass triggers connect) |
 | status | notify JSON |
 | temp_unit | u8 1=C 0=F |
+| chat (`…c3da`) | UTF-8 speech bubble (≤80 chars, ~6s overlay) |
 
 Wi‑Fi SSID/password and settings persist in NVS.
 

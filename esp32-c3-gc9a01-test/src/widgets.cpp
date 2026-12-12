@@ -173,6 +173,67 @@ void Widgets::drawWeatherClock() {
   lastClockDraw_ = millis();
 }
 
+void Widgets::drawChatBubble() {
+  if (!tft_) return;
+  if (!gState.chatBubble[0] || millis() > gState.chatBubbleUntilMs) {
+    gState.chatBubble[0] = '\0';
+    return;
+  }
+
+  const char *msg = gState.chatBubble;
+  // Word-wrap into up to 3 lines of ~18 chars (text size 1 ≈ 6px wide)
+  const int maxCols = 18;
+  const int maxLines = 3;
+  char lines[maxLines][maxCols + 1];
+  int lineCount = 0;
+  int col = 0;
+  lines[0][0] = '\0';
+  for (const char *p = msg; *p && lineCount < maxLines; p++) {
+    if (*p == ' ' && col >= maxCols - 3) {
+      lines[lineCount][col] = '\0';
+      lineCount++;
+      col = 0;
+      if (lineCount >= maxLines) break;
+      lines[lineCount][0] = '\0';
+      continue;
+    }
+    if (col >= maxCols) {
+      lines[lineCount][col] = '\0';
+      lineCount++;
+      col = 0;
+      if (lineCount >= maxLines) break;
+      lines[lineCount][0] = '\0';
+    }
+    lines[lineCount][col++] = *p;
+    lines[lineCount][col] = '\0';
+  }
+  if (col > 0 && lineCount < maxLines) lineCount++;
+
+  const int16_t pad = 6;
+  const int16_t lineH = 10;
+  const int16_t boxH = pad * 2 + lineCount * lineH;
+  const int16_t boxW = 200;
+  const int16_t boxX = (240 - boxW) / 2;
+  const int16_t boxY = 12;
+
+  uint16_t fill = dim565(COLOR_FACE);
+  uint16_t ink = COLOR_BG;
+  tft_->fillRoundRect(boxX, boxY, boxW, boxH, 10, fill);
+  // little tail toward the face
+  tft_->fillTriangle(110, boxY + boxH, 130, boxY + boxH, 120, boxY + boxH + 8,
+                     fill);
+
+  tft_->setTextSize(1);
+  tft_->setTextColor(ink);
+  for (int i = 0; i < lineCount; i++) {
+    int16_t x1, y1;
+    uint16_t w, h;
+    tft_->getTextBounds(lines[i], 0, 0, &x1, &y1, &w, &h);
+    tft_->setCursor((240 - (int16_t)w) / 2, boxY + pad + i * lineH);
+    tft_->print(lines[i]);
+  }
+}
+
 void Widgets::drawFacePeekChip(bool force) {
   if (!tft_ || !gState.timeSynced) return;
   time_t now = time(nullptr);

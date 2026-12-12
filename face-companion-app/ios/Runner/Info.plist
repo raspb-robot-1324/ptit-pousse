@@ -26,6 +26,10 @@
 	<string>FaceDisplay uses Bluetooth to control your round LCD companion.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Location permission is required on some phones to scan for Bluetooth devices.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>FaceDisplay uses speech recognition so you can dictate messages to the pot.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>FaceDisplay needs the microphone to dictate messages to the pot.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

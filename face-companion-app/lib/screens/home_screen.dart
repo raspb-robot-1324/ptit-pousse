@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../ble/face_ble.dart';
 import '../ble/protocol.dart';
 import '../theme.dart';
+import 'chat_screen.dart';
 import 'setup_screen.dart';
 import 'status_screen.dart';
 
@@ -21,6 +22,17 @@ class HomeScreen extends StatelessWidget {
           appBar: AppBar(
             title: const Text('FaceDisplay'),
             actions: [
+              IconButton(
+                tooltip: 'Talk to pot',
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => ChatScreen(ble: ble),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.chat_bubble_outline),
+              ),
               IconButton(
                 tooltip: 'Setup',
                 onPressed: () {
@@ -49,6 +61,40 @@ class HomeScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
               _connectionBanner(context),
+              const SizedBox(height: 16),
+              Material(
+                color: FaceTheme.panel,
+                borderRadius: BorderRadius.circular(14),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => ChatScreen(ble: ble),
+                      ),
+                    );
+                  },
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    child: Row(
+                      children: [
+                        Icon(Icons.chat_bubble_outline, color: FaceTheme.mint),
+                        SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'Talk to P\'tit Pousse',
+                            style: TextStyle(
+                              color: FaceTheme.mint,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        Icon(Icons.chevron_right, color: FaceTheme.muted),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
               const SizedBox(height: 20),
               Text('Mode', style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 10),
