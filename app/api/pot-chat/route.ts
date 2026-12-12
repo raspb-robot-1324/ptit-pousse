@@ -14,15 +14,66 @@ import { consumeDailyQuota } from '@/lib/pot-chat/quota';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-// Concrete free chat model (openrouter/free often routes to reasoning
-// models that spend the whole max_tokens budget and return empty content).
-const DEFAULT_MODEL = 'google/gemma-4-31b-it:free';
+// Prefer a small free chat model; free Google pools rate-limit hard.
+const DEFAULT_MODEL = 'liquid/lfm-3-1.7b:free';
+const FALLBACK_MODELS = [
+  'google/gemma-4-26b-a4b-it:free',
+  'google/gemma-4-31b-it:free',
+  'recursive/flint-v1.1:free',
+];
 
 type Body = {
   message?: unknown;
   deviceId?: unknown;
   locale?: unknown;
 };
+
+async function callOpenRouter(opts: {
+  key: string;
+  model: string;
+  site: string;
+  message: string;
+}): Promise<{ ok: true; raw: string; model: string } | { ok: false; status: number; detail: string }> {
+  const orRes = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${opts.key}`,
+      'Content-Type': 'application/json',
+      'HTTP-Referer': opts.site,
+      'X-Title': 'Ptit Pousse Pot Chat',
+    },
+    body: JSON.stringify({
+      model: opts.model,
+      temperature: 0.7,
+      max_tokens: 120,
+      messages: [
+        { role: 'system', content: POT_SYSTEM_PROMPT },
+        { role: 'user', content: wrapUserData(opts.message) },
+      ],
+    }),
+  });
+
+  if (!orRes.ok) {
+    const detail = await orRes.text().catch(() => '');
+    return { ok: false, status: orRes.status, detail };
+  }
+
+  const data = (await orRes.json()) as {
+    model?: string;
+    choices?: { message?: unknown; finish_reason?: string }[];
+  };
+  const raw = extractAssistantText(data.choices?.[0]?.message);
+  if (!raw.trim()) {
+    console.error(
+      '[pot-chat empty]',
+      data.model ?? opts.model,
+      data.choices?.[0]?.finish_reason,
+      JSON.stringify(data.choices?.[0]?.message ?? null).slice(0, 400),
+    );
+    return { ok: false, status: 502, detail: 'empty_content' };
+  }
+  return { ok: true, raw, model: data.model ?? opts.model };
+}
 
 export async function POST(req: NextRequest) {
   const key = process.env.OPENROUTER_API_KEY;
@@ -83,53 +134,42 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const model = process.env.OPENROUTER_MODEL || DEFAULT_MODEL;
+  const preferred = process.env.OPENROUTER_MODEL || DEFAULT_MODEL;
+  const models = [preferred, ...FALLBACK_MODELS.filter((m) => m !== preferred)];
   const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.ptit-pousse.com';
 
-  const orRes = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${key}`,
-      'Content-Type': 'application/json',
-      'HTTP-Referer': site,
-      'X-Title': 'Ptit Pousse Pot Chat',
-    },
-    body: JSON.stringify({
+  let lastStatus = 502;
+  let lastDetail = '';
+  for (const model of models) {
+    const result = await callOpenRouter({ key, model, site, message });
+    if (result.ok) {
+      const reply = sanitizeModelReply(result.raw);
+      return NextResponse.json({
+        reply,
+        remaining: quota.remaining,
+        limit: DAILY_LIMIT,
+        limited: false,
+      });
+    }
+    lastStatus = result.status;
+    lastDetail = result.detail;
+    console.error(
+      '[pot-chat openrouter]',
       model,
-      temperature: 0.7,
-      max_tokens: 120,
-      messages: [
-        { role: 'system', content: POT_SYSTEM_PROMPT },
-        { role: 'user', content: wrapUserData(message) },
-      ],
-    }),
-  });
-
-  if (!orRes.ok) {
-    const detail = await orRes.text().catch(() => '');
-    console.error('[pot-chat openrouter]', orRes.status, detail.slice(0, 400));
-    return NextResponse.json({ error: 'The pot is quiet right now.' }, { status: 502 });
+      result.status,
+      result.detail.slice(0, 300),
+    );
+    // Only fall through on rate-limit / unavailable / empty; stop on auth errors
+    if (result.status === 401 || result.status === 403) break;
   }
 
-  const data = (await orRes.json()) as {
-    model?: string;
-    choices?: { message?: unknown; finish_reason?: string }[];
-  };
-  const raw = extractAssistantText(data.choices?.[0]?.message);
-  if (!raw.trim()) {
-    console.error(
-      '[pot-chat empty]',
-      data.model ?? model,
-      data.choices?.[0]?.finish_reason,
-      JSON.stringify(data.choices?.[0]?.message ?? null).slice(0, 400),
+  if (lastStatus === 429) {
+    return NextResponse.json(
+      { error: 'Too many leaf-chatters right now. Try again in a minute.' },
+      { status: 503 },
     );
   }
-  const reply = sanitizeModelReply(raw);
 
-  return NextResponse.json({
-    reply,
-    remaining: quota.remaining,
-    limit: DAILY_LIMIT,
-    limited: false,
-  });
+  console.error('[pot-chat exhausted]', lastStatus, lastDetail.slice(0, 300));
+  return NextResponse.json({ error: 'The pot is quiet right now.' }, { status: 502 });
 }
