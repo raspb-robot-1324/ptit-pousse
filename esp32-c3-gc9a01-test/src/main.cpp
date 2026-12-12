@@ -118,13 +118,6 @@ void setup() {
   wifiWeather.begin();
   face.begin(&tft);
   widgets.begin(&tft);
-  // FacePeek clock is composited into the same offscreen buffer as the face
-  // so it doesn't flash after each SPI blit.
-  face.setOverlay([](GFXcanvas16 *c) {
-    if (gState.mode == MODE_FACE_PEEK) {
-      Widgets::drawFacePeekOnCanvas(c);
-    }
-  });
 
   ble.begin([]() {
     applyUiFromState();
@@ -149,6 +142,9 @@ void loop() {
       gState.dirtyUi = false;
     }
     face.tick();
+    if (gState.mode == MODE_FACE_PEEK) {
+      widgets.drawFacePeekChip();
+    }
   } else {
     widgets.tick();
   }

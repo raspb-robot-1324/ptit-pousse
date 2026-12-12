@@ -40,8 +40,6 @@ void Widgets::drawClock() {
 }
 
 const char *Widgets::weatherLabel(int code) const {
-  // Open-Meteo WMO codes — ASCII only (GFX default font has no glyphs for
-  // degree/emoji; those show up as boxes).
   if (code == 0) return "Clear";
   if (code <= 3) return "Cloudy";
   if (code <= 48) return "Fog";
@@ -57,7 +55,6 @@ const char *Widgets::weatherLabel(int code) const {
 void Widgets::drawWeatherIcon(int code, int16_t cx, int16_t cy) {
   uint16_t c = COLOR_FACE;
   if (code == 0) {
-    // Sun: disc + short rays
     tft_->fillCircle(cx, cy, 16, c);
     for (int a = 0; a < 8; a++) {
       float rad = a * (3.14159f / 4.0f);
@@ -69,18 +66,15 @@ void Widgets::drawWeatherIcon(int code, int16_t cx, int16_t cy) {
       tft_->drawLine(x0 + 1, y0, x1 + 1, y1, c);
     }
   } else if (code <= 3) {
-    // Soft cloud
     tft_->fillCircle(cx - 14, cy + 4, 12, c);
     tft_->fillCircle(cx + 12, cy + 2, 14, c);
     tft_->fillCircle(cx - 2, cy - 8, 13, c);
     tft_->fillRoundRect(cx - 26, cy + 2, 52, 16, 8, c);
   } else if (code <= 48) {
-    // Fog bars
     for (int i = 0; i < 4; i++) {
       tft_->fillRoundRect(cx - 28, cy - 14 + i * 10, 56, 4, 2, c);
     }
   } else if (code <= 67 || (code >= 80 && code <= 82)) {
-    // Rain cloud + drops
     tft_->fillCircle(cx - 12, cy - 6, 11, c);
     tft_->fillCircle(cx + 10, cy - 8, 13, c);
     tft_->fillCircle(cx, cy - 14, 11, c);
@@ -90,7 +84,6 @@ void Widgets::drawWeatherIcon(int code, int16_t cx, int16_t cy) {
       tft_->drawLine(cx + i + 1, cy + 12, cx + i - 1, cy + 24, c);
     }
   } else if (code <= 86) {
-    // Snow
     tft_->fillCircle(cx - 12, cy - 6, 11, c);
     tft_->fillCircle(cx + 10, cy - 8, 13, c);
     tft_->fillRoundRect(cx - 24, cy - 4, 48, 12, 6, c);
@@ -101,7 +94,6 @@ void Widgets::drawWeatherIcon(int code, int16_t cx, int16_t cy) {
       tft_->drawLine(cx + i + 3, cy + 12, cx + i - 3, cy + 20, c);
     }
   } else {
-    // Storm: cloud + bolt
     tft_->fillCircle(cx - 12, cy - 8, 11, c);
     tft_->fillCircle(cx + 10, cy - 10, 13, c);
     tft_->fillRoundRect(cx - 24, cy - 6, 48, 12, 6, c);
@@ -126,7 +118,6 @@ void Widgets::drawWeather() {
   float t = gState.weather.tempC;
   if (!gState.useCelsius) t = t * 9.0f / 5.0f + 32.0f;
   char tempBuf[16];
-  // Avoid degree glyph — draw "23 C" / "73 F" (GFX font has no °)
   snprintf(tempBuf, sizeof(tempBuf), "%.0f %c", t,
            gState.useCelsius ? 'C' : 'F');
   centeredText(tempBuf, 128, 5, COLOR_TEXT);
@@ -134,38 +125,22 @@ void Widgets::drawWeather() {
 }
 
 void Widgets::drawFacePeekChip() {
-  // Kept for compatibility; FacePeek prefers drawFacePeekOnCanvas.
   if (!tft_ || !gState.timeSynced) return;
   time_t now = time(nullptr);
   struct tm tmInfo;
   localtime_r(&now, &tmInfo);
   char hhmm[8];
   snprintf(hhmm, sizeof(hhmm), "%02d:%02d", tmInfo.tm_hour, tmInfo.tm_min);
+
+  // Clear a strip under the face so the clock doesn't smear
+  tft_->fillRect(40, 190, 160, 36, COLOR_BG);
   tft_->setTextSize(3);
   tft_->setTextColor(COLOR_TEXT);
   int16_t x1, y1;
   uint16_t w, h;
   tft_->getTextBounds(hhmm, 0, 0, &x1, &y1, &w, &h);
-  tft_->setCursor((240 - (int16_t)w) / 2, 198);
+  tft_->setCursor((240 - (int16_t)w) / 2, 196);
   tft_->print(hhmm);
-}
-
-void Widgets::drawFacePeekOnCanvas(GFXcanvas16 *canvas) {
-  if (!canvas || !gState.timeSynced) return;
-  time_t now = time(nullptr);
-  struct tm tmInfo;
-  localtime_r(&now, &tmInfo);
-  char hhmm[8];
-  snprintf(hhmm, sizeof(hhmm), "%02d:%02d", tmInfo.tm_hour, tmInfo.tm_min);
-
-  canvas->setTextSize(3);
-  canvas->setTextColor(COLOR_TEXT);
-  int16_t x1, y1;
-  uint16_t w, h;
-  canvas->getTextBounds(hhmm, 0, 0, &x1, &y1, &w, &h);
-  // Sit clearly under the mouth, still inside the round bezel
-  canvas->setCursor((240 - (int16_t)w) / 2, 196);
-  canvas->print(hhmm);
 }
 
 void Widgets::tick() {
