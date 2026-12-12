@@ -2,14 +2,17 @@
 
 #include "config.h"
 #include <Adafruit_GC9A01A.h>
+#include <Adafruit_GFX.h>
 
 class Widgets {
  public:
   void begin(Adafruit_GC9A01A *tft);
   void drawClock();
   void drawWeather();
-  void drawFacePeekChip();  // small HH:MM overlay at bottom
-  void tick();              // redraw clock/weather when mode needs it
+  void drawFacePeekChip();  // small HH:MM on live TFT (legacy)
+  // Offscreen overlay for FacePeek — drawn into the face canvas
+  static void drawFacePeekOnCanvas(GFXcanvas16 *canvas);
+  void tick();
 
  private:
   Adafruit_GC9A01A *tft_ = nullptr;
