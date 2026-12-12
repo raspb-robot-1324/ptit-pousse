@@ -46,7 +46,8 @@ async function callOpenRouter(opts: {
     body: JSON.stringify({
       model: opts.model,
       temperature: 0.7,
-      max_tokens: 120,
+      // Free models often spend tokens on hidden reasoning first
+      max_tokens: 280,
       messages: [
         { role: 'system', content: POT_SYSTEM_PROMPT },
         { role: 'user', content: wrapUserData(opts.message) },
