@@ -57,7 +57,7 @@ export const guides: Guide[] = [
         heading: 'What this looks like on P’tit Pousse',
         paragraphs: [
           'The Core module holds soil in the upper body. The lower compartment screws off for refill. A cotton wick sits in the holes. Pods dock horizontally with side connectors — never stacked, never plumbing into each other.',
-          'The optional Screen holds a quiet companion face. There is no button to press. Watering is mechanical.',
+          'The Screen app uses Bluetooth and Wi-Fi. Screen has built-in Wi-Fi, selectable faces, a clock and a weather display. You can chat with its AI for free in the app. The wick waters the plant even when you’re offline.',
         ],
         list: [
           'Eco-friendly materials',
@@ -143,7 +143,7 @@ export const guides: Guide[] = [
       },
       {
         q: 'Can I start with one module?',
-        a: 'Yes. Buy Core first; pre-order or add Screen later. They share the same side connectors.',
+        a: 'Yes. Buy Core first; join the Screen waitlist for launch. They share the same side connectors.',
       },
     ],
     cta: { label: 'Shop the Core module', href: '/shop/core/' },

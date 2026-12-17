@@ -14,10 +14,10 @@ delegated: Next.js 14 (App Router) + React Three Fiber + Three.js + GSAP ScrollT
 - Tertiary: JA Québec program evaluators and retail buyers who need to see commercial viability (pricing, margins, manufacturing clarity) in the same experience.
 
 ## Product Purpose
-P'tit Pousse is a modular 3D-printed plant pot (prototype PP_draft_B3). Each pod has a screw-on lower water compartment and cotton wick irrigation; pods dock horizontally with side connectors and never share water or stack vertically. An optional Screen module hosts a quiet companion face — no button, no soil sensor; USB-C powered. Model A (Core) 20 CAD; Model B (Screen) pre-order. Purpose: make plant care approachable through honest mechanics and quiet companionship, not gamification or data.
+P'tit Pousse is a modular 3D-printed plant pot (prototype PP_draft_B3). Each pod has a screw-on lower water compartment and cotton wick irrigation; pods dock horizontally with side connectors and never share water or stack vertically. An optional Screen module hosts selectable animated faces, time and weather, with free AI chat in the app. Screen has built-in Wi-Fi and the app connects over Bluetooth and Wi-Fi. USB-C rechargeable. Model A (Core) 20 CAD; Model B (Screen) launch waitlist. Purpose: make plant care approachable through honest mechanics and quiet companionship, not gamification or data.
 
 ## Positioning
-The only modular pot whose digital module is fully detachable, self-powered, and contact-free — so the electronics never fail from water, corrosion, or connector wear, and the pot body stays a simple, durable object. Competing "smart pots" integrate sensors, apps, and charging; P'tit Pousse removes all of them.
+The only modular pot whose digital module is fully detachable, self-powered, and contact-free — so the electronics never fail from water, corrosion, or connector wear, and the pot body stays a simple, durable object. The wick waters independently of the app and Screen.
 
 ## Operating Context
 - Desktop and mobile web (macOS Safari/Chrome, iOS Safari, Android Chrome).
@@ -49,7 +49,7 @@ The only modular pot whose digital module is fully detachable, self-powered, and
 1. **Detachable by design** — electronics never touch water; the puck is a companion, not a permanent fixture.
 2. **Wick, not sensor** — cotton rope capillary feed and a screw-on refill base; soil sensors drift, corrode, and lie.
 3. **Modular honesty** — Model B buyers get a complete, beautiful pot; the puck is an equal partner, not an upsell trap.
-4. **Companionship over data** — the character lives on the screen, not in an app; no accounts, no cloud, no notifications.
+4. **Companionship over data** — choose faces, weather or time on Screen and chat with its AI for free in the app.
 5. **Replaceable geometry** — every 3D asset, texture, and character frame swaps via one config; the site structure never assumes final art.
 
 ## Accessibility & Inclusion

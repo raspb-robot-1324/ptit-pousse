@@ -56,16 +56,22 @@ function foliage(mat: THREE.Material, key: string, trans: number, transColor: st
   mat.customProgramCacheKey = () => `pothos-${key}`;
 }
 
+// The plant renders only inside a client-side canvas. Choose the map set
+// before useLoader starts requests, including on the first mobile frame.
+function detailMap(url: string) {
+  return window.matchMedia('(min-width: 861px)').matches ? [url] : [];
+}
+
 function usePlantMaterials() {
-  const [albedo, normal, rough, back] = useLoader(THREE.TextureLoader, [
+  const [albedo, rough, back, normal = null] = useLoader(THREE.TextureLoader, [
     TEX.leafAlbedo,
-    TEX.leafNormal,
     TEX.leafRough,
     TEX.leafBack,
+    ...detailMap(TEX.leafNormal),
   ]);
   return useMemo(() => {
     prepMap(albedo, { wrap: THREE.ClampToEdgeWrapping, colorSpace: THREE.SRGBColorSpace, anisotropy: 8 });
-    prepMap(normal, { wrap: THREE.ClampToEdgeWrapping, anisotropy: 8 });
+    if (normal) prepMap(normal, { wrap: THREE.ClampToEdgeWrapping, anisotropy: 8 });
     prepMap(rough, { wrap: THREE.ClampToEdgeWrapping, anisotropy: 4 });
     // Underside map is a single cell; repeat ×2 so the 2-cell atlas UV hits it.
     prepMap(back, { repeat: [2, 1], colorSpace: THREE.SRGBColorSpace, anisotropy: 4 });
@@ -123,14 +129,14 @@ function usePlantMaterials() {
 }
 
 function useSoilMaterial() {
-  const [albedo, normal, rough] = useLoader(THREE.TextureLoader, [
+  const [albedo, rough, normal = null] = useLoader(THREE.TextureLoader, [
     TEX.soilAlbedo,
-    TEX.soilNormal,
     TEX.soilRough,
+    ...detailMap(TEX.soilNormal),
   ]);
   return useMemo(() => {
     prepMap(albedo, { colorSpace: THREE.SRGBColorSpace, anisotropy: 8 });
-    prepMap(normal, { anisotropy: 8 });
+    if (normal) prepMap(normal, { anisotropy: 8 });
     prepMap(rough, { anisotropy: 4 });
     return new THREE.MeshStandardMaterial({
       map: albedo,

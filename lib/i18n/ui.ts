@@ -54,7 +54,7 @@ export const ui: Record<Locale, UiCopy> = {
   en: {
     nav: {
       pot: 'the pot',
-      rail: 'the rail',
+      rail: 'connectors',
       screen: 'the screen',
       buy: 'buy',
       faq: 'faq',
@@ -81,7 +81,7 @@ export const ui: Record<Locale, UiCopy> = {
     footerShop: 'Shop all',
     footerTop: 'Back to top',
     footerBlurb:
-      'An eco-friendly modular planter from Montréal, Québec. A plant that asks for water.',
+      'An eco-friendly modular planter from Montréal, Québec. Fill the base. Let it grow.',
     footerPhotoNote: 'Product photos show the modular planter assembled with a living plant.',
     footerRights: '©',
     footerMade: 'Designed in Montréal, Québec · eco-friendly',
@@ -99,7 +99,7 @@ export const ui: Record<Locale, UiCopy> = {
   fr: {
     nav: {
       pot: 'le pot',
-      rail: 'le rail',
+      rail: 'attaches',
       screen: 'l’écran',
       buy: 'acheter',
       faq: 'faq',
@@ -126,7 +126,7 @@ export const ui: Record<Locale, UiCopy> = {
     footerShop: 'Tout voir',
     footerTop: 'Retour en haut',
     footerBlurb:
-      'Un pot de plantes modulaire éco-responsable de Montréal, Québec. Une plante qui demande de l’eau.',
+      'Un pot de plantes modulaire éco-responsable de Montréal, Québec. Remplissez la base et laissez pousser.',
     footerPhotoNote: 'Les photos produit montrent le pot modulaire assemblé avec une plante vivante.',
     footerRights: '©',
     footerMade: 'Conçu à Montréal, Québec · éco-responsable',

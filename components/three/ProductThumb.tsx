@@ -55,6 +55,7 @@ export default function ProductThumb({
   const mobile = useMediaQuery('(max-width: 860px)');
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
   const host = useRef<HTMLDivElement>(null);
+  const [mounted, setMounted] = useState(false);
   const [onScreen, setOnScreen] = useState(false);
 
   useEffect(() => {
@@ -62,9 +63,11 @@ export default function ProductThumb({
     if (!el) return;
     const io = new IntersectionObserver(
       (entries) => {
-        setOnScreen(entries.some((e) => e.isIntersecting));
+        const visible = entries.some((e) => e.isIntersecting);
+        if (visible) setMounted(true);
+        setOnScreen(visible);
       },
-      { root: null, rootMargin: '64px 0px', threshold: 0.01 },
+      { root: null, rootMargin: '240px 0px', threshold: 0.01 },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -72,7 +75,7 @@ export default function ProductThumb({
 
   return (
     <div ref={host} className={className} role="img" aria-label={label}>
-      <Canvas
+      {mounted && <Canvas
         // Pause offscreen; on-screen loop stays light (sway already respects reduced motion).
         frameloop={onScreen ? 'always' : 'never'}
         dpr={mobile ? [1, 1.5] : [1, 1.5]}
@@ -85,7 +88,7 @@ export default function ProductThumb({
         }}
       >
         <ThumbScene screen={screen} lite={mobile || reduced} />
-      </Canvas>
+      </Canvas>}
     </div>
   );
 }

@@ -10,7 +10,7 @@ import { buildPageMetadata, organizationLd, SITE_URL } from '@/lib/seo';
 import { isLocale, localePath } from '@/lib/i18n/paths';
 
 const ABOUT_DESCRIPTION =
-  "P'tit Pousse (P'tit, not Petit) is an eco-friendly modular planter from Montréal — a quiet companion that asks for water.";
+  "P'tit Pousse (P'tit, not Petit) is an eco-friendly modular planter from Montréal — each pot has its own reservoir and cotton wick.";
 
 export function generateMetadata({
   params,
@@ -48,7 +48,7 @@ export default function AboutPage({ params }: { params: { locale: string } }) {
         <ContentHeader
           eyebrow="About · Montréal"
           title="P'tit Pousse."
-          lede="An eco-friendly modular planter that asks for water — spelled P'tit, not Petit. Designed in Montréal."
+          lede="A modular planter with a refillable base and cotton wick — spelled P'tit, not Petit. Designed in Montréal."
           crumbs={[
             { href: localePath(locale, '/'), label: 'Home' },
             { label: 'About' },
@@ -120,7 +120,7 @@ export default function AboutPage({ params }: { params: { locale: string } }) {
 
             <p className="content-cta-row">
               <Link href="/#shop" className="btn btn-primary btn-cta">
-                Buy a module <ArrowIcon dir="ne" />
+                Shop pots <ArrowIcon dir="ne" />
               </Link>
               <Link href={localePath(locale, "/guide/")} className="text-link">
                 Read the guides →

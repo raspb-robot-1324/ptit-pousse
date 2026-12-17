@@ -9,12 +9,12 @@ export const productFr: ProductCatalog = {
 
   hero: {
     eyebrow: 'P’tit Pousse · Montréal, Québec',
-    lines: ['Une plante qui', 'demande de'],
-    emphasis: 'l’eau.',
+    lines: ['Un peu d’eau.'],
+    emphasis: 'Ça pousse.',
     standfirst:
-      'Un pot modulaire éco-responsable : les pods s’assemblent côte à côte, chacun avec sa base à visser et une mèche en coton.',
-    ctaPrimary: 'Voir le pot',
-    ctaSecondary: 'Acheter un module',
+      'Un pot à réserve d’eau fait à Montréal. Une mèche en coton amène l’eau aux racines.',
+    ctaPrimary: 'Découvrir',
+    ctaSecondary: 'Dès 20 $',
     badge: 'Éco-responsable · fait à Montréal · pot modulaire',
     note: 'Faites défiler pour regarder de plus près',
     priceNote: 'à partir de 20 $ · éco-responsable · Montréal',
@@ -48,13 +48,13 @@ export const productFr: ProductCatalog = {
       eyebrow: '01 — Deux modules',
       title: 'Une famille, *deux rôles.*',
       intro:
-        'Le Core tient terre et eau tout seul. Le Screen ajoute le visage compagnon sur les mêmes connecteurs horizontaux. Chacun tient seul ; ensemble, ils se posent côte à côte.',
+        'Le Core est un pot à réserve d’eau. Le Screen y ajoute un visage animé. Utilisez-les seuls ou fixez-les côte à côte.',
     },
     architecture: {
       eyebrow: '02 — Les connecteurs',
       title: 'Côte à côte sur le *rebord.*',
       intro:
-        'En continuité avec le Core ouvert : l’eau finit de remplir le réservoir, puis le pot se revisse. Les barres sur les faces du pot sont le dock horizontal — chacun garde son eau et sa mèche.',
+        'Dévissez la base, remplissez-la au robinet et revissez-la. Les attaches latérales relient les pots. Chacun garde sa réserve d’eau.',
       foot: 'Ouvert depuis 01 → remplir → revisser · barres latérales · mèche.',
     },
     features: {
@@ -65,9 +65,9 @@ export const productFr: ProductCatalog = {
     },
     companion: {
       eyebrow: '04 — L’écran',
-      title: 'Quelque chose sur le pot sait que c’est *mardi.*',
+      title: 'Un peu de *compagnie.*',
       intro:
-        'L’écran rond porte un visage, pas un tableau de bord. Il tient compagnie — sans bouton, sans compte, sans synchronisation.',
+        'Choisissez un visage animé, affichez la météo ou consultez l’heure. Dans l’appli, discutez gratuitement avec l’IA de votre Screen.',
     },
     incontext: {
       eyebrow: '05 — À la maison',
@@ -82,9 +82,9 @@ export const productFr: ProductCatalog = {
     },
     shop: {
       eyebrow: '05 — Les modules',
-      title: 'Commencez par un. *Ajoutez le reste plus tard.*',
+      title: 'Choisissez *votre pot.*',
       intro:
-        'Les modules partent séparément parce que ce sont des pièces séparées. L’écran que vous précommandez aujourd’hui s’accouplera à côté du Core que vous achetez maintenant.',
+        'Le Core est disponible dès maintenant. Inscrivez-vous à la liste d’attente du Screen pour connaître sa date de lancement.',
     },
     faq: {
       eyebrow: '06 — Questions',
@@ -131,24 +131,24 @@ export const productFr: ProductCatalog = {
       label: 'Screen',
       short: 'Là où vit le compagnon.',
       title: 'L’écran est aussi un pot',
-      body: 'Le module à visage est un pot pleine taille avec une baie pour l’écran rond. Il s’accouple sur les mêmes connecteurs horizontaux que le Core — à côté, jamais dessus — ou reste de côté.',
+      body: 'Le Screen a son propre réservoir et une mèche en coton. Utilisez-le seul ou fixez-le à côté du Core.',
       detail: [
         { label: 'Visage', value: 'Écran rond 32 mm' },
         { label: 'Alimentation', value: 'Rechargeable · USB-C' },
-        { label: 'Optionnel', value: 'Sans lui, le Core fonctionne' },
+        { label: 'Connexion', value: 'Bluetooth et Wi-Fi intégré' },
       ],
       placeholder: false,
     },
   ],
 
   companion: {
-    title: 'Quelque chose sur le pot sait que c’est *mardi.*',
-    body: 'L’écran rond porte un compagnon qui vit dans le pot. Ce n’est volontairement pas un tableau de bord : un visage discret — pas de bouton, pas de notifications, pas de compte.',
+    title: 'Un peu de *compagnie.*',
+    body: 'Choisissez un visage animé, affichez la météo ou consultez l’heure. Dans l’appli, discutez gratuitement avec l’IA de votre Screen.',
     script: [
-      { state: 'idle', line: 'Je regarde la lumière.' },
-      { state: 'curious', line: 'Vous avez encore déplacé le pot.' },
-      { state: 'thirsty', line: 'La terre est tranquille aujourd’hui.' },
-      { state: 'happy', line: 'Bien. La mèche fait son travail.' },
+      { state: 'idle', line: 'On est bien ici.' },
+      { state: 'curious', line: 'Une place pour moi ?' },
+      { state: 'sleepy', line: 'Encore cinq minutes…' },
+      { state: 'happy', line: 'J’adore ce coin !' },
     ],
     placeholder: true,
   },
@@ -157,7 +157,7 @@ export const productFr: ProductCatalog = {
     {
       id: 'feature-1',
       label: 'Arrosage',
-      title: 'Une mèche, pas une sonde d’humidité',
+      title: 'L’eau monte par la mèche',
       body: 'Chaque pod garde son eau dans une base à visser. Une corde de coton dans les trous remonte l’humidité par capillarité. Rien de partagé entre pods, rien d’électrique dans la terre, rien à calibrer.',
       figure: { value: '1', unit: 'mèche', note: 'Corde de coton par pod', placeholder: false },
       model: 'core',
@@ -210,7 +210,7 @@ export const productFr: ProductCatalog = {
       id: 'A',
       sku: 'CORE',
       name: 'Core',
-      blurb: 'Un pod. Terre en haut, eau à visser en bas, mèche en coton, connecteurs latéraux.',
+      blurb: 'Un réservoir à remplir, une mèche en coton et des attaches pour ajouter un autre pot.',
       priceCents: 2000,
       includes: ['1 × module Core', 'Réservoir d’eau à visser', 'Mèche en coton'],
       placeholderPrice: false,
@@ -220,9 +220,9 @@ export const productFr: ProductCatalog = {
       id: 'B',
       sku: 'SCREEN',
       name: 'Screen',
-      blurb: 'Un pot avec une baie pour l’écran. C’est là que vit le compagnon. Inscrivez-vous à la liste d’attente pour le lancement.',
+      blurb: 'Choisissez un visage animé, l’heure ou la météo. Discutez gratuitement avec l’IA dans l’appli.',
       priceCents: 3500,
-      includes: ['1 × module Screen', 'Fenêtre d’affichage ronde 32 mm', 'Rechargeable USB-C'],
+      includes: ['1 × module Screen', 'Écran rond de 32 mm', 'Wi-Fi intégré et Bluetooth', 'Rechargeable USB-C'],
       placeholderPrice: false,
       model: 'screen',
       waitlist: true,
@@ -250,7 +250,12 @@ export const productFr: ProductCatalog = {
     {
       id: 'modules',
       q: 'Ai-je besoin des deux modules ?',
-      a: 'Non. Commencez par le Core — il tient terre et eau tout seul. Inscrivez-vous à la liste d’attente du Screen pour le visage compagnon ; il s’accouplera à côté du Core sur les mêmes connecteurs à la livraison.',
+      a: 'Non. Chaque pot fonctionne seul. Vous pourrez fixer un Screen à votre Core dès sa sortie.',
+    },
+    {
+      id: 'screen-app',
+      q: 'Comment connecter mon Screen à l’appli ?',
+      a: 'L’appli communique avec le Screen par Bluetooth et par Wi-Fi. Le Screen intègre le Wi-Fi. Vous pouvez choisir un visage, afficher l’heure ou la météo et discuter gratuitement avec l’IA dans l’appli. L’arrosage par mèche fonctionne même sans connexion.',
     },
     {
       id: 'water',
@@ -275,12 +280,11 @@ export const productFr: ProductCatalog = {
     {
       id: 'shipping',
       q: 'Où livrez-vous ?',
-      a: 'Fait à Montréal. Le ramassage en ville est gratuit — choisissez un créneau au paiement. Postes Canada et la livraison suivie aux É.-U. sont aussi disponibles. Les modules partent séparément parce que ce sont des pièces séparées.',
+      a: 'Fait à Montréal. Le ramassage en ville est gratuit — choisissez un créneau au paiement. Postes Canada et la livraison suivie aux É.-U. sont aussi disponibles. Chaque pot est expédié séparément.',
     },
   ],
 
-  shippingCopy:
-    'Modules éco-responsables, faits à Montréal. Ils partent séparément parce que ce sont des pièces séparées — vous pouvez ajouter un Screen à un Core que vous avez déjà, sans rien remplacer.',
+  shippingCopy: 'Chaque pot est expédié séparément.',
 
   marquee:
     'pods horizontaux · base d’eau à visser · mèche en coton · éco-responsable · un visage discret sur l’écran · fait à montréal · vendu par module · ',
@@ -290,7 +294,7 @@ export const productFr: ProductCatalog = {
     addToCart: 'Ajouter au panier',
     added: 'Ajouté',
     preorder: 'Liste d’attente',
-    buyModule: 'Acheter un module',
+    buyModule: 'Voir les pots',
     stickyPrice: 'à partir de 20 $',
     sectionLead: 'Quand vous êtes prêt.',
     fromLabel: 'à partir de',

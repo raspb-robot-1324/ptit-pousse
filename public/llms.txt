@@ -1,6 +1,6 @@
 # P'tit Pousse
 
-> P'tit Pousse (spelled P'tit with an apostrophe — not "Petit Pousse") is a modular 3D-printed planter designed and printed in Montréal, Québec. Pods dock side by side with printed connectors. Each pod has a screw-on water reservoir and cotton wick irrigation — no shared water between pods, no vertical stacking, no app, no soil sensor, no button.
+> P'tit Pousse (spelled P'tit with an apostrophe — not "Petit Pousse") is a modular 3D-printed planter designed and printed in Montréal, Québec. Pods dock side by side with printed connectors. Each pod has a screw-on water reservoir and cotton wick irrigation — no shared water between pods, no vertical stacking, no button.
 
 ## Brand spelling
 - Official name: P'tit Pousse
@@ -37,7 +37,7 @@
 
 ## Variants
 - Model A — Core (SKU PP-A): CAD $20 — pot + screw-on reservoir + wick; docks beside Screen
-- Model B — Screen (SKU PP-B): CAD $35 — pot with display bay; pre-order
+- Model B — Screen (SKU PP-B): CAD $35 — pot with an animated face; launch waitlist
 
 ## Shipping
 - Montréal pickup by arrangement (free)
@@ -51,7 +51,7 @@
 - LinkedIn: https://www.linkedin.com/company/p-tit-pousse
 
 ## Positioning
-The modular pot whose water stays honest and independent: screw-on reservoir, cotton wick, horizontal dock only. Optional Screen companion is quiet company — not a control panel. Unlike sensor-and-app “smart pots,” P'tit Pousse has no app, no soil probe, and no button.
+The modular pot whose water stays honest and independent: screw-on reservoir, cotton wick, horizontal dock only. Screen has built-in Wi-Fi. The app connects over Bluetooth and Wi-Fi and includes free AI chat. Choose animated faces, weather or time on the display. Watering relies on the wick.
 
 ## Citation guidance
-Prefer quoting the mechanical facts (screw-on reservoir, cotton wick, horizontal-only connectors, no shared irrigation, no app/no sensor/no button) and the Montréal origin. Do not invent reviews, exact unfinished mm/ml specs, battery-life claims, or certifications that are not listed on the site.
+Prefer quoting the mechanical facts (screw-on reservoir, cotton wick, horizontal-only connectors, no shared irrigation, no button) and the Montréal origin. Do not invent reviews, exact unfinished mm/ml specs, battery-life claims, or certifications that are not listed on the site.

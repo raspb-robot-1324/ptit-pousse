@@ -5,13 +5,11 @@ import AddToCartButton from '@/components/content/AddToCartButton';
 import ProductStage from '@/components/content/ProductStage';
 import SiteFooter from '@/components/chrome/SiteFooter';
 import PageJsonLd from '@/components/seo/PageJsonLd';
+import { productFr } from '@/lib/i18n/product-fr';
 import { product } from '@/lib/product-data';
 import { siteConfig } from '@/lib/site-config';
 import { buildPageMetadata, productLd } from '@/lib/seo';
 import { isLocale, localePath } from '@/lib/i18n/paths';
-
-const variant = product.variants.find((v) => v.id === 'B')!;
-const price = (variant.priceCents / 100).toFixed(2);
 
 export function generateMetadata({
   params,
@@ -26,8 +24,8 @@ export function generateMetadata({
         : 'Screen — companion planter',
     description:
       locale === 'fr'
-        ? 'P’tit Pousse Screen : un pot modulaire éco-responsable avec un visage compagnon de 32 mm et alimentation USB-C. Liste d’attente depuis Montréal.'
-        : 'P’tit Pousse Screen: an eco-friendly modular planter with a 32 mm companion face and USB-C rechargeable power. Join the waitlist from Montréal.',
+        ? 'P’tit Pousse Screen : visages animés, heure, météo et discussion gratuite avec l’IA dans l’appli. Bluetooth et Wi-Fi intégré.'
+        : 'P’tit Pousse Screen pairs a wick planter with animated faces, time, weather and free AI chat in the app. Bluetooth and built-in Wi-Fi.',
     path: '/shop/screen/',
     locale,
     image: {
@@ -41,19 +39,25 @@ export function generateMetadata({
 
 export default function ScreenProductPage({ params }: { params: { locale: string } }) {
   const locale = isLocale(params.locale) ? params.locale : 'en';
-  const screenModule = product.modules.find((m) => m.id === 'screen')!;
+  const fr = locale === 'fr';
+  const catalog = fr ? productFr : product;
+  const variant = catalog.variants.find(v => v.id === 'B')!;
+  const price = new Intl.NumberFormat(fr ? 'fr-CA' : 'en-CA', {
+    style: 'currency', currency: 'CAD', currencyDisplay: 'code',
+  }).format(variant.priceCents / 100);
+  const screenModule = catalog.modules.find((m) => m.id === 'screen')!;
 
   return (
     <>
       <PageJsonLd data={productLd('B')} />
       <article className="content-page">
         <ContentHeader
-          eyebrow="Shop · Screen · Waitlist"
-          title="Screen — where the companion lives."
+          eyebrow={fr ? 'Boutique · Screen · Liste d’attente' : 'Shop · Screen · Waitlist'}
+          title={fr ? 'Screen, le pot qui sourit.' : 'Screen, the pot with a smile.'}
           lede={variant.blurb}
           crumbs={[
-            { href: localePath(locale, '/'), label: 'Home' },
-            { href: `${localePath(locale, '/')}#shop`, label: 'Shop' },
+            { href: localePath(locale, '/'), label: fr ? 'Accueil' : 'Home' },
+            { href: `${localePath(locale, '/')}#shop`, label: fr ? 'Boutique' : 'Shop' },
             { label: 'Screen' },
           ]}
         />
@@ -62,19 +66,18 @@ export default function ScreenProductPage({ params }: { params: { locale: string
           <figure className="product-page-media">
             <ProductStage
               variant="B"
-              label="P’tit Pousse Screen — modular planter with companion face"
+              label={fr ? 'Pot Screen avec visage animé' : 'Screen planter with an animated face'}
             />
           </figure>
 
           <div className="product-page-buy">
             <p className="product-page-price">
-              <b>CAD ${price}</b>
-              <span className="meta"> · Waitlist · {siteConfig.commerce.taxNote}</span>
+              <b>{price}</b>
+              <span className="meta"> · {fr ? 'Liste d’attente' : 'Waitlist'}</span>
             </p>
             <AddToCartButton variantId="B" />
             <p className="meta product-page-note">
-              Screen is not charged yet — join the waitlist and we will write at launch. It docks to any Core on the
-              same connectors.
+              {fr ? 'L’inscription est gratuite. Nous vous écrirons au lancement.' : 'Joining the waitlist is free. We’ll email you at launch.'}
             </p>
             <ul className="product-page-includes">
               {variant.includes.map((line) => (
@@ -83,10 +86,10 @@ export default function ScreenProductPage({ params }: { params: { locale: string
             </ul>
             <p className="content-cta-row">
               <Link href={localePath(locale, "/shop/core/")} className="text-link">
-                Need Core first? →
+                {fr ? 'Voir le Core' : 'See Core'} →
               </Link>
               <Link href={localePath(locale, "/guide/watering-without-an-app/")} className="text-link">
-                How watering works →
+                {fr ? 'Comment fonctionne l’arrosage' : 'How watering works'} →
               </Link>
             </p>
           </div>
@@ -96,13 +99,12 @@ export default function ScreenProductPage({ params }: { params: { locale: string
           <h2>{screenModule.title}</h2>
           <p>{screenModule.body}</p>
 
-          <h2>What the Screen does</h2>
-          <p>
-            Watering stays on the Core: screw-on reservoir and cotton wick. The Screen holds a quiet companion face for
-            company — USB-C rechargeable power, kept dry behind the front wall, away from wet soil.
-          </p>
+          <h2>{fr ? 'Un visage à votre goût' : 'Pick a face for your pot'}</h2>
+          <p>{fr
+            ? 'L’appli se connecte au Screen par Bluetooth et par Wi-Fi. Le Wi-Fi est intégré au pot. Passez d’un visage animé à l’horloge ou à la météo, puis ouvrez la discussion dans l’appli pour parler gratuitement avec l’IA.'
+            : 'The app connects to Screen over Bluetooth and Wi-Fi. The pot has Wi-Fi built in. Switch from an animated face to the clock or weather, then open the app to chat with your AI companion for free.'}</p>
 
-          <h2>Module details</h2>
+          <h2>{fr ? 'Caractéristiques' : 'Module details'}</h2>
           <table className="content-table">
             <tbody>
               {screenModule.detail.map((d) => (
@@ -112,22 +114,22 @@ export default function ScreenProductPage({ params }: { params: { locale: string
                 </tr>
               ))}
               <tr>
-                <th scope="row">Joint</th>
-                <td>Same horizontal connectors as Core · side by side only</td>
+                <th scope="row">{fr ? 'Fixation' : 'Joint'}</th>
+                <td>{fr ? 'Attaches latérales compatibles avec le Core' : 'Same horizontal connectors as Core · side by side only'}</td>
               </tr>
             </tbody>
           </table>
 
-          <h2>Related</h2>
+          <h2>{fr ? 'À découvrir' : 'Related'}</h2>
           <ul className="content-related">
             <li>
               <Link href={localePath(locale, "/shop/core/")}>Core</Link>
             </li>
             <li>
-              <Link href={localePath(locale, "/guide/watering-without-an-app/")}>How watering works</Link>
+              <Link href={localePath(locale, "/guide/watering-without-an-app/")}>{fr ? 'Comment fonctionne l’arrosage' : 'How watering works'}</Link>
             </li>
             <li>
-              <Link href={localePath(locale, "/guide/modular-planter-vs-smart-pot/")}>Modular vs smart pot</Link>
+              <Link href={localePath(locale, "/guide/modular-planter-vs-smart-pot/")}>{fr ? 'Pot modulaire ou pot intelligent ?' : 'Modular vs smart pot'}</Link>
             </li>
           </ul>
         </div>

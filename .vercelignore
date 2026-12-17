@@ -11,3 +11,19 @@ scripts/plant-src/
 scripts/photoshoot/
 scripts/gen-plant-textures.py
 scripts/plates.py
+
+# Separate hardware, companion app and video projects
+/esp32-c3-gc9a01-test/
+/face-companion-app/
+/video/
+/tmp/
+/hi.txt
+*.tsbuildinfo
+.env*
+.next/
+node_modules/
+
+# Source CAD only. Keep the runtime *.stl.bin meshes and press downloads.
+/public/models/*.stl
+/scripts/*.py
+/scripts/render-face.png

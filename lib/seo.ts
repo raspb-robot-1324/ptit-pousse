@@ -118,7 +118,7 @@ export function organizationLd() {
     name: SITE_NAME,
     alternateName: [...SITE_NAME_ALIASES],
     legalName: "P'tit Pousse",
-    slogan: 'A plant that asks for water.',
+    slogan: 'Fill the base. Let it grow.',
     description: DEFAULT_DESCRIPTION,
     url: SITE_URL,
     email: siteConfig.links.email,
@@ -155,9 +155,11 @@ export function productLd(variantId: 'A' | 'B') {
       url: absoluteUrl(path),
       priceCurrency: siteConfig.commerce.currency,
       price: (v.priceCents / 100).toFixed(2),
-      availability: v.preorder
-        ? 'https://schema.org/PreOrder'
-        : 'https://schema.org/InStock',
+      availability: v.waitlist
+        ? 'https://schema.org/OutOfStock'
+        : v.preorder
+          ? 'https://schema.org/PreOrder'
+          : 'https://schema.org/InStock',
       seller: { '@id': `${SITE_URL}/#organization` },
     },
     isPartOf: { '@id': `${SITE_URL}/#product-group` },
@@ -231,9 +233,11 @@ export function buildJsonLd() {
       url: absoluteUrl(v.id === 'A' ? '/shop/core/' : '/shop/screen/'),
       priceCurrency: siteConfig.commerce.currency,
       price: (v.priceCents / 100).toFixed(2),
-      availability: v.preorder
-        ? 'https://schema.org/PreOrder'
-        : 'https://schema.org/InStock',
+      availability: v.waitlist
+        ? 'https://schema.org/OutOfStock'
+        : v.preorder
+          ? 'https://schema.org/PreOrder'
+          : 'https://schema.org/InStock',
       seller: { '@id': `${SITE_URL}/#organization` },
       shippingDetails: {
         '@type': 'OfferShippingDetails',
@@ -267,7 +271,7 @@ export function buildJsonLd() {
         '@type': 'WebPage',
         '@id': `${SITE_URL}/#webpage`,
         url: SITE_URL,
-        name: `${SITE_NAME} — A plant that asks for water`,
+        name: `${SITE_NAME} — Fill the base. Let it grow`,
         description: DEFAULT_DESCRIPTION,
         isPartOf: { '@id': `${SITE_URL}/#website` },
         about: { '@id': `${SITE_URL}/#organization` },

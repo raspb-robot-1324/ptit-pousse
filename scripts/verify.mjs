@@ -108,7 +108,10 @@ ok(
 ok(html.includes('Secure checkout by Stripe'), 'the shop no longer names its payment processor');
 
 const guidesSrc = readFileSync(join(root, 'lib', 'content', 'guides.ts'), 'utf8');
-ok(!/wi-?fi/i.test(guidesSrc), 'guides.ts still mentions Wi-Fi');
+ok(guidesSrc.includes('Bluetooth and Wi-Fi'), 'Screen guide is missing connectivity information');
+for (const term of ['Bluetooth', 'Wi-Fi', 'weather', 'AI for free']) {
+  ok(html.includes(term), 'Screen feature missing from homepage: ' + term);
+}
 
 const frHome = join(root, '.next', 'server', 'app', 'fr.html');
 ok(existsSync(frHome), 'FR home HTML missing (.next/server/app/fr.html)');

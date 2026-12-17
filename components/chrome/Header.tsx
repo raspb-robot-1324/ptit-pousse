@@ -30,7 +30,7 @@ export default function Header() {
     { href: `${hashBase}#shop`, label: ui.nav.buy },
     { href: `${hashBase}#environment`, label: ui.nav.environment },
     { href: localePath(locale, '/guide/'), label: 'guides' },
-    { href: localePath(locale, '/about/'), label: 'about' },
+    { href: localePath(locale, '/about/'), label: locale === 'fr' ? 'à propos' : 'about' },
   ];
 
   useEffect(() => {

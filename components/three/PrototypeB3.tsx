@@ -3,6 +3,7 @@
 import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useFrame, useLoader } from '@react-three/fiber';
 import * as THREE from 'three';
+import { gunzipSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { signals } from '@/lib/signals';
 import { TEX, prepMap } from '@/components/three/studio-textures';
@@ -208,8 +209,26 @@ export type ScreenAnchor = {
 type Parts = ReturnType<typeof prepareParts>;
 const partsCache = new WeakMap<THREE.BufferGeometry, Parts>();
 
+// Three's STL loader requests an ArrayBuffer regardless of file extension.
+class PackedSTLLoader extends STLLoader {
+  override parse(data: ArrayBuffer | string) {
+    if (typeof data === 'string') return super.parse(data);
+    const bytes = new Uint8Array(data);
+    if (bytes[0] !== 31 || bytes[1] !== 139) return super.parse(data);
+    // scripts/compress-models.mjs stores the vertex count, positions and indices.
+    const buffer = gunzipSync(bytes).buffer;
+    const count = new Uint32Array(buffer, 0, 1)[0];
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buffer, 4, count * 3), 3));
+    geometry.setIndex(new THREE.BufferAttribute(new Uint16Array(buffer, 4 + count * 12), 1));
+    return geometry.toNonIndexed();
+  }
+}
+
 export function usePrototypeParts(variant: PotVariant = 'core') {
-  const [pot, res] = useLoader(STLLoader, [STL_SRC[variant], STL_SRC.reservoir]);
+  // Cache the shared reservoir independently across both pot variants.
+  const pot = useLoader(PackedSTLLoader, STL_SRC[variant]);
+  const res = useLoader(PackedSTLLoader, STL_SRC.reservoir);
   return useMemo(() => {
     let parts = partsCache.get(pot);
     if (!parts) {

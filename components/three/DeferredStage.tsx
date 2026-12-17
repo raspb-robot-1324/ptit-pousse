@@ -19,7 +19,7 @@ export default function DeferredStage() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (ready) return;
+    if (ready || onHome) return;
 
     let cancelled = false;
     let io: IntersectionObserver | null = null;
@@ -56,18 +56,6 @@ export default function DeferredStage() {
     };
 
     const nodes = Array.from(document.querySelectorAll('[data-stage-anchor]'));
-    if (nodes.length === 0 && onHome) {
-      // Homepage sections may not be committed yet on this tick.
-      const id = window.requestAnimationFrame(() => {
-        watch(Array.from(document.querySelectorAll('[data-stage-anchor]')));
-      });
-      return () => {
-        cancelled = true;
-        window.cancelAnimationFrame(id);
-        io?.disconnect();
-      };
-    }
-
     watch(nodes);
     return () => {
       cancelled = true;
@@ -75,7 +63,7 @@ export default function DeferredStage() {
     };
   }, [ready, onHome, pathname]);
 
-  if (!ready) return null;
+  if (!ready && !onHome) return null;
   // Keep one WebGL root across EN/FR home (`/` vs `/fr/`) so the STL/canvas
   // does not reload on language switch. Remount only when leaving/entering
   // home vs other routes (pickup / waitlist / checkout / etc.).

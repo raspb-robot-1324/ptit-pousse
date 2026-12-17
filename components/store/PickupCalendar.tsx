@@ -189,7 +189,7 @@ export default function PickupCalendar({
                 .filter(Boolean)
                 .join(' ')}
               disabled={disabled || loading}
-              aria-pressed={selected}
+              aria-selected={selected}
               aria-label={cell.dateStr}
               onClick={() => onChange(cell.dateStr)}
             >

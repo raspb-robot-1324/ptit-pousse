@@ -74,7 +74,7 @@ export function HeroScene() {
     o.dir.lerpVectors(from, to, p).normalize();
     o.target.set(0, env.cy + 0.01, 0);
     o.radius = env.radius;
-    o.fill = 0.76;
+    o.fill = 0.88;
   };
 
   return (

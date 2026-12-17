@@ -35,7 +35,7 @@ export default function Shop() {
               <SplitText text={s.title} mode="plain" />
             </h2>
           </div>
-          <p className="lede shop-intro" data-reveal="up">{product.shippingCopy}</p>
+          <p className="lede shop-intro" data-reveal="up">{s.intro}</p>
         </div>
 
         <ul className="shop-grid shop-grid-2" role="list">

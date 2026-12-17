@@ -8,7 +8,9 @@ import { gsap } from '@/lib/gsap';
 import { signals } from '@/lib/signals';
 import { useScene } from '@/lib/use-scene';
 import { isTouchUi } from '@/lib/scroll';
-import { useProduct } from '@/lib/i18n/LocaleProvider';
+import { STL_SRC } from '@/components/three/PrototypeB3';
+import { TEX } from '@/components/three/studio-textures';
+import { useLocale } from '@/lib/i18n/LocaleProvider';
 import ClimateBadge from '@/components/chrome/ClimateBadge';
 
 /**
@@ -22,7 +24,8 @@ import ClimateBadge from '@/components/chrome/ClimateBadge';
  * zone after the numbers fade.
  */
 export default function Hero() {
-  const product = useProduct();
+  const { product, locale } = useLocale();
+  const fr = locale === 'fr';
   const h = product.hero;
   const lines = [...h.lines, h.emphasis];
   const [open, setOpen] = useState(false);
@@ -60,8 +63,6 @@ export default function Hero() {
     };
     const parkHome = () => {
       if (stage) gsap.set(stage, { x: 0, y: 0, scale: 1 });
-      // Touch path fades the Climate badge for the dims beat — restore on leave.
-      gsap.set('.hero-climate', { autoAlpha: 1 });
     };
 
     const scrub = touch ? 0.35 : true;
@@ -87,7 +88,8 @@ export default function Hero() {
       tl.fromTo('.hero-out', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -20, duration: 0.18 }, 0)
         .fromTo('.hero-title .line-out', { yPercent: 0 }, { yPercent: -112, duration: 0.32, stagger: 0.05, ease: 'power2.in' }, 0.02)
         .to('.hero-title', { autoAlpha: 0, duration: 0.08 }, 0.4)
-        .fromTo('.hero-climate', { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.08 }, 0.42)
+        // Only reverse scrolling into the opening frame should restore the badge.
+        .to('.hero-climate', { autoAlpha: 0, duration: 0.12 }, 0.12)
         .fromTo('.hero-stage',
           { y: 0, scale: 1 },
           {
@@ -109,8 +111,7 @@ export default function Hero() {
         // dims up with the stage already parked in its lower slot.
         .to({}, { duration: 0.22 })
         .to('.hero-dims', { autoAlpha: 0, duration: 0.1, ease: 'power1.in' }, 0.86)
-        .to('.hero-stage', { y: 0, scale: 1, duration: 0.12, ease: 'power2.in' }, 0.86)
-        .to('.hero-climate', { autoAlpha: 1, duration: 0.08 }, 0.9);
+        .to('.hero-stage', { y: 0, scale: 1, duration: 0.12, ease: 'power2.in' }, 0.86);
     } else {
       tl.fromTo('.hero-out', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -28, duration: 0.16 }, 0)
         .fromTo('.hero-title .line-out', { yPercent: 0 }, { yPercent: -112, duration: 0.28, stagger: 0.06, ease: 'power2.in' }, 0.02)
@@ -134,7 +135,7 @@ export default function Hero() {
 
     // The object rises into its box on load, behind the scissor, like a line
     // of type rising behind its mask.
-    gsap.fromTo(signals.hero, { intro: 0 }, { intro: 1, duration: 2.2, ease: 'expo.out', delay: 0.25 });
+    gsap.fromTo(signals.hero, { intro: 0 }, { intro: 1, duration: 1.1, ease: 'expo.out' });
   });
 
   return (
@@ -146,6 +147,13 @@ export default function Hero() {
       data-open={open ? 'true' : undefined}
       data-chapter={product.chapters.intro}
     >
+      {[STL_SRC.core, STL_SRC.reservoir].map(src => (
+        <link key={src} rel="preload" href={src} as="fetch" crossOrigin="anonymous" />
+      ))}
+      {Object.values(TEX).map(src => (
+        <link key={src} rel="preload" href={src} as="image" crossOrigin="anonymous"
+          media={src === TEX.leafNormal || src === TEX.soilNormal ? '(min-width: 861px)' : undefined} />
+      ))}
       <div className="pin-sticky hero-sticky">
         <ClimateBadge className="hero-climate" />
         <div className="hero-grid">
@@ -166,7 +174,7 @@ export default function Hero() {
               <p className="hero-sub hero-in">{h.standfirst}</p>
 
               <div className="hero-actions hero-in">
-                <a href="#anatomy" className="btn btn-primary btn-lg" data-magnetic>
+                <a href="#anatomy" className="btn btn-lg hero-learn" data-magnetic>
                   {h.ctaPrimary} <ArrowIcon dir="se" />
                 </a>
                 <a href="#shop" className="btn btn-primary btn-cta" data-magnetic>
@@ -178,7 +186,7 @@ export default function Hero() {
 
           <div className="hero-slot">
             <div className="hero-stage">
-              <StageView className="hero-view" label="P’tit Pousse planter with a small plant, three-quarter view">
+              <StageView className="hero-view" label={fr ? "Pot P’tit Pousse avec une plante, vu de trois quarts" : "P’tit Pousse planter with a small plant, three-quarter view"}>
                 <HeroScene />
               </StageView>
             </div>
@@ -189,15 +197,15 @@ export default function Hero() {
           <div className="dim dim-l">
             <span className="dim-v"><span className="wm"><span className="w">78 × 78</span></span></span>
             <span className="dim-rule" />
-            <span className="dim-k"><span className="wm"><span className="w">footprint, mm</span></span></span>
+            <span className="dim-k"><span className="wm"><span className="w">{fr ? 'base, mm' : 'footprint, mm'}</span></span></span>
           </div>
           <div className="dim dim-r">
             <span className="dim-v"><span className="wm"><span className="w">90</span></span></span>
             <span className="dim-rule" />
-            <span className="dim-k"><span className="wm"><span className="w">height, mm</span></span></span>
+            <span className="dim-k"><span className="wm"><span className="w">{fr ? 'hauteur, mm' : 'height, mm'}</span></span></span>
           </div>
           <div className="dim dim-b">
-            <span className="dim-k"><span className="wm"><span className="w">204.7 ml reservoir · 2.4 mm wall · screw-on base</span></span></span>
+            <span className="dim-k"><span className="wm"><span className="w">{fr ? 'Réservoir de 204,7 ml · Paroi de 2,4 mm · Base à visser' : '204.7 ml reservoir · 2.4 mm wall · screw-on base'}</span></span></span>
           </div>
         </div>
 

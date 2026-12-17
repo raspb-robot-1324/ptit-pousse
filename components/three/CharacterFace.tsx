@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { prefersReducedMotion } from '@/lib/scroll';
 
-export type FaceState = 'idle' | 'curious' | 'thirsty' | 'happy';
+export type FaceState = 'idle' | 'curious' | 'sleepy' | 'happy';
 
 /**
  * Flat illustrator companion — sage disc + arc eyes/smile (Line Friends / soft toy).
@@ -16,7 +16,7 @@ interface FacePose {
   eyeSquint: number;
   lookX: number;
   lookY: number;
-  /** Smile amount: negative = droop (thirsty) */
+  /** Smile amount: negative = droop (sleepy) */
   mouthCurve: number;
   mouthWidth: number;
   blush: number;
@@ -41,7 +41,7 @@ const POSES: Record<FaceState, FacePose> = {
     mouthWidth: 0.78,
     blush: 0.28,
   },
-  thirsty: {
+  sleepy: {
     eyeOpen: 0.08,
     eyeSquint: 0.55,
     lookX: 0,
@@ -107,7 +107,7 @@ export default function CharacterFace({
       const closed = Math.max(pose.eyeSquint, blink);
       const open = pose.eyeOpen * (1 - blink);
 
-      // Closed arcs (photoshoot default) — flatter when thirsty (negative smile)
+      // Closed arcs (photoshoot default) — flatter when sleepy (negative smile)
       if (closed > 0.5 || open < 0.25) {
         const smileBoost = Math.max(0, pose.mouthCurve) * 1.5;
         const droop = Math.max(0, -pose.mouthCurve) * 2.5;

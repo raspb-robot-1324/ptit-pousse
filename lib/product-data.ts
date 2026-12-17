@@ -135,12 +135,12 @@ export const product: ProductCatalog = {
 
   hero: {
     eyebrow: 'P’tit Pousse · Montréal, Québec',
-    lines: ['A plant that', 'asks for'],
-    emphasis: 'water.',
+    lines: ['Fill the base.'],
+    emphasis: 'Let it grow.',
     standfirst:
-      'An eco-friendly modular planter: pods join side by side, each with its own screw-on water base and cotton wick.',
-    ctaPrimary: 'Meet the pot',
-    ctaSecondary: 'Buy a module',
+      'A Montréal-made planter with a refillable base. A cotton wick draws water up to the roots.',
+    ctaPrimary: 'How it works',
+    ctaSecondary: 'Pots from $20',
     badge: 'Eco-friendly · made in Montréal · modular planter',
     note: 'Scroll to look closer',
     priceNote: 'from $20 · eco-friendly · Montréal',
@@ -174,13 +174,13 @@ export const product: ProductCatalog = {
       eyebrow: '01 — Two modules',
       title: 'One family, *two jobs.*',
       intro:
-        'Core holds soil and water on its own. Screen adds the companion face on the same horizontal connectors. Each stands alone; together they sit side by side.',
+        'Core is a planter with a refillable base. Screen adds an animated face. Use either pot on its own or connect them side by side.',
     },
     architecture: {
       eyebrow: '02 — The connectors',
       title: 'Side by side on the *sill.*',
       intro:
-        'Picking up from the open Core: water finishes filling the reservoir, then the pot screws back on. The bars on the pot faces are the horizontal dock — each pod still keeps its own water and cotton wick.',
+        'Unscrew the base, fill it at the sink and twist it back on. Slide two pots together using the side connectors. Each keeps its own water.',
       foot: 'Open from 01 → fill → screw back · side bars · cotton wick.',
     },
     features: {
@@ -191,9 +191,9 @@ export const product: ProductCatalog = {
     },
     companion: {
       eyebrow: '04 — The screen',
-      title: 'Something on the pot knows it is *Tuesday.*',
+      title: 'A little *company.*',
       intro:
-        'The round screen holds one face, not a dashboard. It keeps you company — no button, no account, nothing to sync.',
+        'Pick an animated face, check the weather or display the time. Open the app to chat with your Screen’s AI for free.',
     },
     incontext: {
       eyebrow: '05 — At home',
@@ -208,9 +208,9 @@ export const product: ProductCatalog = {
     },
     shop: {
       eyebrow: '05 — The modules',
-      title: 'Start with one. *Add the rest later.*',
+      title: 'Choose your *pot.*',
       intro:
-        'Modules ship separately because they are separate parts. A Screen you pre-order today will dock beside the Core you buy now.',
+        'Core is available now. Join the Screen waitlist and we’ll let you know when it launches.',
     },
     faq: {
       eyebrow: '06 — Questions',
@@ -262,20 +262,20 @@ export const product: ProductCatalog = {
       detail: [
         { label: 'Face', value: '32 mm round screen' },
         { label: 'Power', value: 'Rechargeable · USB-C' },
-        { label: 'Optional', value: 'Leave it out, the Core still works' },
+        { label: 'Connection', value: 'Bluetooth and built-in Wi-Fi' },
       ],
       placeholder: false,
     },
   ],
 
   companion: {
-    title: 'Something on the pot knows it is *Tuesday.*',
-    body: 'The round screen holds a companion that lives in the pot. It is intentionally not a dashboard: one quiet face — no button, no notifications, no account.',
+    title: 'A little *company.*',
+    body: 'Pick an animated face, check the weather or display the time. Open the app to chat with your Screen’s AI for free.',
     script: [
-      { state: 'idle', line: 'Watching the light.' },
-      { state: 'curious', line: 'You moved the pot again.' },
-      { state: 'thirsty', line: 'The soil feels quiet today.' },
-      { state: 'happy', line: 'Good. The wick is working.' },
+      { state: 'idle', line: 'Just hanging out.' },
+      { state: 'curious', line: 'Room for one more?' },
+      { state: 'sleepy', line: 'Five more minutes…' },
+      { state: 'happy', line: 'I like it here.' },
     ],
     placeholder: true,
   },
@@ -284,7 +284,7 @@ export const product: ProductCatalog = {
     {
       id: 'feature-1',
       label: 'Watering',
-      title: 'A wick, not a moisture probe',
+      title: 'Water travels up the wick',
       body: 'Each pod keeps its own water in a screw-on base. Cotton rope through the holes draws moisture up by capillary action. Nothing shared between pods, nothing electric in the soil, nothing to calibrate.',
       figure: { value: '1', unit: 'wick', note: 'Cotton rope per pod', placeholder: false },
       model: 'core',
@@ -337,7 +337,7 @@ export const product: ProductCatalog = {
       id: 'A',
       sku: 'CORE',
       name: 'Core',
-      blurb: 'One pod. Soil above, screw-on water below, cotton wick, side connectors.',
+      blurb: 'A refillable base, a cotton wick and side connectors for adding another pot.',
       priceCents: 2000,
       includes: ['1 × Core module', 'Screw-on water reservoir', 'Cotton wick'],
       placeholderPrice: false,
@@ -347,9 +347,9 @@ export const product: ProductCatalog = {
       id: 'B',
       sku: 'SCREEN',
       name: 'Screen',
-      blurb: 'A pot with a bay for the display. This is where the companion lives. Join the waitlist for launch.',
+      blurb: 'Choose an animated face, a clock or the weather. Chat with your pot’s AI for free in the app.',
       priceCents: 3500,
-      includes: ['1 × Screen module', '32 mm round display window', 'USB-C rechargeable'],
+      includes: ['1 × Screen module', '32 mm round display', 'Built-in Wi-Fi and Bluetooth', 'USB-C rechargeable'],
       placeholderPrice: false,
       model: 'screen' as const,
       waitlist: true,
@@ -377,7 +377,12 @@ export const product: ProductCatalog = {
     {
       id: 'modules',
       q: 'Do I need both modules?',
-      a: 'No. Start with the Core — it holds soil and water on its own. Pre-order the Screen when you want the companion face; it docks beside the Core on the same connectors when it ships.',
+      a: 'No. Each pot works on its own. You can connect a Screen to your Core when it launches.',
+    },
+    {
+      id: 'screen-app',
+      q: 'How does Screen connect to the app?',
+      a: 'The app connects over Bluetooth and Wi-Fi. Screen has Wi-Fi built in. Choose a face, display the time or weather, and chat with the AI for free in the app. The cotton wick keeps working offline.',
     },
     {
       id: 'water',
@@ -402,12 +407,11 @@ export const product: ProductCatalog = {
     {
       id: 'shipping',
       q: 'Where do you ship?',
-      a: 'Made in Montréal. City pickup is free — pick a time at checkout. Tracked Canada Post and US shipping are also available. Modules ship separately because they are separate parts.',
+      a: 'Made in Montréal. City pickup is free — pick a time at checkout. Tracked Canada Post and US shipping are also available. We ship each pot separately.',
     },
   ],
 
-  shippingCopy:
-    'Eco-friendly modules, made in Montréal. They ship separately because they are separate parts — you can add a Screen to a Core you already own without replacing anything.',
+  shippingCopy: 'We ship each pot separately.',
 
   marquee:
     'horizontal pods · screw-on water base · cotton wick · eco-friendly · a quiet face on the screen · made in montréal · sold by the module · ',
@@ -417,7 +421,7 @@ export const product: ProductCatalog = {
     addToCart: 'Add to cart',
     added: 'Added',
     preorder: 'Join waitlist',
-    buyModule: 'Buy a module',
+    buyModule: 'Shop pots',
     stickyPrice: 'from $20',
     sectionLead: 'Ready when you are.',
     fromLabel: 'from',

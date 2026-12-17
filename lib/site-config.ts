@@ -22,21 +22,21 @@ export const siteConfig = {
     name: "P'tit Pousse",
     /** Apostrophe after P — not “Petit Pousse” (a different / common misspelling). */
     spellingNote: "P'tit (with apostrophe), not Petit",
-    tagline: 'A plant that asks for water.',
+    tagline: 'Fill the base. Let it grow.',
     city: 'Montréal',
   },
 
   /**
    * Live prototype meshes (metres, Z-up, already assembled on the reservoir axis).
    * Core = B7 pot, Screen = B8 LiPo pot with its faceplate seated; both screw onto
-   * the B6 reservoir. Rebuild with scripts/prep-models-blender.py.
+   * the B6 reservoir. After exporting STLs, run node scripts/compress-models.mjs.
    */
   models: {
-    hero: { kind: 'stl', src: '/models/pp-pot-b7.stl' } as ModelSource,
-    core: { kind: 'stl', src: '/models/pp-pot-b7.stl' } as ModelSource,
-    reservoir: { kind: 'stl', src: '/models/pp-reservoir-b6.stl' } as ModelSource,
+    hero: { kind: 'stl', src: '/models/pp-pot-b7.stl.bin' } as ModelSource,
+    core: { kind: 'stl', src: '/models/pp-pot-b7.stl.bin' } as ModelSource,
+    reservoir: { kind: 'stl', src: '/models/pp-reservoir-b6.stl.bin' } as ModelSource,
     tower: { kind: 'procedural' } as ModelSource,
-    screen: { kind: 'stl', src: '/models/pp-pot-b8-lipo.stl' } as ModelSource,
+    screen: { kind: 'stl', src: '/models/pp-pot-b8-lipo.stl.bin' } as ModelSource,
     puck: { kind: 'procedural' } as ModelSource,
   },
 
@@ -85,7 +85,7 @@ export const siteConfig = {
   character: {
     mode: 'procedural' as 'procedural' | 'texture' | 'gltf',
     displayName: 'Companion',
-    states: ['idle', 'curious', 'thirsty', 'happy'] as const,
+    states: ['idle', 'curious', 'sleepy', 'happy'] as const,
   },
 
   commerce: {

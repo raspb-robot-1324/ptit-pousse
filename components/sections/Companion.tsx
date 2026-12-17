@@ -10,9 +10,9 @@ import { signals } from '@/lib/signals';
 import { useScene } from '@/lib/use-scene';
 import { isTouchUi } from '@/lib/scroll';
 import SectionCta from '@/components/ui/SectionCta';
-import { useProduct } from '@/lib/i18n/LocaleProvider';
+import { useLocale } from '@/lib/i18n/LocaleProvider';
 
-type FaceState = 'idle' | 'curious' | 'thirsty' | 'happy';
+type FaceState = 'idle' | 'curious' | 'sleepy' | 'happy';
 
 /**
  * The second dark room: the screen, pinned. Scrolling steps through four
@@ -21,7 +21,8 @@ type FaceState = 'idle' | 'curious' | 'thirsty' | 'happy';
  * siteConfig.character without touching this file.
  */
 export default function Companion() {
-  const product = useProduct();
+  const { product, locale } = useLocale();
+  const fr = locale === 'fr';
   const c = product.companion;
   const s = product.sections.companion;
   const steps = c.script.length;
@@ -78,7 +79,7 @@ export default function Companion() {
             </h2>
             <p className="lede companion-copy">{c.body}</p>
 
-            <div className="states" role="group" aria-label="Companion states">
+            <div className="states" role="group" aria-label={fr ? 'Expressions' : 'Companion expressions'}>
               {c.script.map((row, i) => (
                 <button
                   key={row.state}
@@ -89,7 +90,7 @@ export default function Companion() {
                 >
                   <span className="n">{String(i + 1).padStart(2, '0')}</span>
                   <span className="l">{row.line}</span>
-                  <span className="now" aria-hidden="true">{held === i ? 'held' : ''}</span>
+                  <span className="now" aria-hidden="true">{held === i ? (fr ? 'fixé' : 'held') : ''}</span>
                 </button>
               ))}
             </div>
@@ -111,22 +112,22 @@ export default function Companion() {
               </div>
             </div>
             <p className="screen-caption">
-              The face, right now · <span className="screen-state">{line.state}</span>
+              Expression · <span className="screen-state">{fr ? ['calme', 'curieux', 'endormi', 'heureux'][active] : line.state}</span>
             </p>
           </div>
         </div>
 
         <div className="companion-module wrap">
           <div className="companion-module-stage" data-stage-clip>
-            <StageView className="companion-view" label="Screen module with the display bay opened">
+            <StageView className="companion-view" label={fr ? 'Module Screen ouvert' : 'Screen module with the display bay opened'}>
               {scene}
             </StageView>
           </div>
           <dl className="companion-specs">
-            <div><dt>face</dt><dd>32 mm round screen</dd></div>
-            <div><dt>controls</dt><dd>none — no button</dd></div>
-            <div><dt>power</dt><dd>rechargeable · USB-C</dd></div>
-            <div><dt>joins</dt><dd>beside the Core, horizontally</dd></div>
+            <div><dt>{fr ? 'visage' : 'face'}</dt><dd>{fr ? 'écran rond de 32 mm' : '32 mm round screen'}</dd></div>
+            <div><dt>{fr ? 'connexion' : 'connection'}</dt><dd>{fr ? 'Bluetooth et Wi-Fi intégré' : 'Bluetooth and built-in Wi-Fi'}</dd></div>
+            <div><dt>{fr ? 'alimentation' : 'power'}</dt><dd>rechargeable · USB-C</dd></div>
+            <div><dt>{fr ? 'assemblage' : 'joins'}</dt><dd>{fr ? 'à côté du Core' : 'beside the Core, horizontally'}</dd></div>
           </dl>
         </div>
 
@@ -134,6 +135,7 @@ export default function Companion() {
       </div>
     </section>
     <div className="wrap section-cta-wrap">
+      <p className="companion-mobile-summary lede">{c.body}</p>
       <SectionCta />
     </div>
     </>

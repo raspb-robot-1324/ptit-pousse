@@ -30,8 +30,21 @@ export default function StageView({
 
   useEffect(() => {
     if (!can) return;
-    put({ id, track: ref, node: children, fov });
-  }, [can, children, fov, id, put]);
+    const el = ref.current;
+    const mount = () => put({ id, track: ref, node: children, fov });
+    if (!el || className === 'hero-view' || !window.IntersectionObserver) {
+      mount();
+      return;
+    }
+    // Register once as a section approaches, keeping the scene for reverse scroll.
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      mount();
+    }, { rootMargin: '100% 0px' });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [can, className, children, fov, id, put]);
 
   useEffect(() => () => drop(id), [drop, id]);
 
