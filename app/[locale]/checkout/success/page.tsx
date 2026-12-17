@@ -6,6 +6,7 @@ import SiteFooter from '@/components/chrome/SiteFooter';
 import { ArrowIcon } from '@/components/ui/Icons';
 import { getStripe } from '@/lib/stripe';
 import { isLocale, localePath } from '@/lib/i18n/paths';
+import { pickupCalendarUrl } from '@/lib/pickup/calendar';
 import { getTorontoParts } from '@/lib/pickup/hours';
 
 export const dynamic = 'force-dynamic';
@@ -24,9 +25,8 @@ async function loadSession(id: string | undefined) {
   }
 }
 
-function formatPickup(iso: string) {
-  const d = new Date(iso);
-  const p = getTorontoParts(d);
+function formatPickup(date: Date) {
+  const p = getTorontoParts(date);
   return `${p.dateStr} · ${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')} (Montréal)`;
 }
 
@@ -41,7 +41,11 @@ export default async function CheckoutSuccess({
   const session = await loadSession(searchParams.session_id);
   const confirmed = session?.status === 'complete';
   const meta = session?.metadata ?? {};
-  const isPickup = meta.shipping === 'mtl' && Boolean(meta.pickupAt);
+  const pickupDate = meta.shipping === 'mtl' && meta.pickupAt ? new Date(meta.pickupAt) : null;
+  const pickup = pickupDate && Number.isFinite(pickupDate.getTime()) ? pickupDate : null;
+  const calendarUrl = confirmed && pickup && session.payment_status === 'paid'
+    ? pickupCalendarUrl(pickup, session.id, locale)
+    : null;
   const hasWaitlist = meta.wl === '1';
 
   return (
@@ -64,9 +68,9 @@ export default async function CheckoutSuccess({
                     Confirmation for <strong>{session.customer_details.email}</strong>.{' '}
                   </>
                 ) : null}
-                {isPickup ? (
+                {pickup ? (
                   <>
-                    Montréal pickup reserved for <strong>{formatPickup(meta.pickupAt!)}</strong>.
+                    Montréal pickup reserved for <strong>{formatPickup(pickup)}</strong>.
                     We will write to confirm.
                   </>
                 ) : (
@@ -93,7 +97,19 @@ export default async function CheckoutSuccess({
           }
           actions={
             <>
-              <Link href={localePath(locale, '/')} className="btn btn-primary btn-cta">
+              {calendarUrl && (
+                <a
+                  href={calendarUrl}
+                  download="ptit-pousse-pickup.ics"
+                  className="btn btn-primary btn-cta"
+                >
+                  {locale === 'fr' ? 'Ajouter au calendrier' : 'Add to calendar'}
+                </a>
+              )}
+              <Link
+                href={localePath(locale, '/')}
+                className={calendarUrl ? 'text-link' : 'btn btn-primary btn-cta'}
+              >
                 Back home <ArrowIcon dir="ne" />
               </Link>
               <Link href={localePath(locale, '/guide/')} className="text-link">
