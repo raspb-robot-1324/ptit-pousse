@@ -94,11 +94,12 @@ export const siteConfig = {
     paymentsEnabled: true,
     /** `countries` is where Stripe will accept a shipping address; empty means no address is asked for. */
     shipping: [
-      { id: 'mtl', label: 'Montréal pickup', detail: 'Free · pick a time', priceCents: 0, countries: [], days: null, placeholder: false },
-      { id: 'ca', label: 'Canada Post, tracked', detail: '3–6 business days', priceCents: 1400, countries: ['CA'], days: [3, 6], placeholder: true },
-      { id: 'us', label: 'US, tracked', detail: '6–10 business days', priceCents: 2200, countries: ['US'], days: [6, 10], placeholder: true },
+      { id: 'mtl', label: 'Montréal pickup', labelFr: 'Ramassage à Montréal', detail: 'Free · pick a time', detailFr: 'Gratuit · choisissez un créneau', priceCents: 0, countries: [], days: null, placeholder: false },
+      { id: 'ca', label: 'Canada Post, tracked', labelFr: 'Postes Canada, avec suivi', detail: '3–6 business days', detailFr: '3 à 6 jours ouvrables', priceCents: 1400, countries: ['CA'], days: [3, 6], placeholder: true },
+      { id: 'us', label: 'US, tracked', labelFr: 'États-Unis, avec suivi', detail: '6–10 business days', detailFr: '6 à 10 jours ouvrables', priceCents: 2200, countries: ['US'], days: [6, 10], placeholder: true },
     ],
     taxNote: 'Taxes, if any, are shown at checkout.',
+    taxNoteFr: 'Les taxes, s’il y a lieu, sont indiquées au paiement.',
   },
 
   links: {

@@ -191,9 +191,9 @@ export const product: ProductCatalog = {
     },
     companion: {
       eyebrow: '04 — The screen',
-      title: 'Something on the pot knows it is *Tuesday.*',
+      title: 'Company for an ordinary *Tuesday.*',
       intro:
-        'The round screen holds one face, not a dashboard. It keeps you company — no button, no account, nothing to sync.',
+        'The round screen holds one face, not a dashboard. It keeps you company — no account, nothing to sync.',
     },
     incontext: {
       eyebrow: '05 — At home',
@@ -210,7 +210,7 @@ export const product: ProductCatalog = {
       eyebrow: '05 — The modules',
       title: 'Start with one. *Add the rest later.*',
       intro:
-        'Modules ship separately because they are separate parts. A Screen you pre-order today will dock beside the Core you buy now.',
+        'Modules ship separately because they are separate parts. When the Screen launches, it will dock beside the Core you buy now.',
     },
     faq: {
       eyebrow: '06 — Questions',
@@ -228,6 +228,7 @@ export const product: ProductCatalog = {
   /** Prototype B7 facts — mark unmeasured numbers as placeholder. */
   specs: [
     { id: 'layout', label: 'Layout', value: 'Horizontal pods only' },
+    { id: 'size', label: 'Size', value: '134 × 148 × 127 mm' },
     { id: 'join', label: 'Join', value: 'Side connectors' },
     { id: 'reservoir', label: 'Reservoir', value: 'Screw-on lower compartment' },
     { id: 'irrigation', label: 'Irrigation', value: 'Cotton wick per pod' },
@@ -269,13 +270,13 @@ export const product: ProductCatalog = {
   ],
 
   companion: {
-    title: 'Something on the pot knows it is *Tuesday.*',
-    body: 'The round screen holds a companion that lives in the pot. It is intentionally not a dashboard: one quiet face — no button, no notifications, no account.',
+    title: 'Company for an ordinary *Tuesday.*',
+    body: 'The round screen holds a companion that lives in the pot. It is intentionally not a dashboard: one quiet face — no notifications, no account.',
     script: [
-      { state: 'idle', line: 'Watching the light.' },
-      { state: 'curious', line: 'You moved the pot again.' },
-      { state: 'thirsty', line: 'The soil feels quiet today.' },
-      { state: 'happy', line: 'Good. The wick is working.' },
+      { state: 'idle', line: 'Good morning.' },
+      { state: 'curious', line: 'Oh, hello.' },
+      { state: 'thirsty', line: 'A slow sort of day.' },
+      { state: 'happy', line: 'Nice to see you.' },
     ],
     placeholder: true,
   },
@@ -284,8 +285,8 @@ export const product: ProductCatalog = {
     {
       id: 'feature-1',
       label: 'Watering',
-      title: 'A wick, not a moisture probe',
-      body: 'Each pod keeps its own water in a screw-on base. Cotton rope through the holes draws moisture up by capillary action. Nothing shared between pods, nothing electric in the soil, nothing to calibrate.',
+      title: 'A wick does the watering',
+      body: 'Each pod keeps its own water in a screw-on base. Cotton rope through the holes draws water up by capillary action. Nothing shared between pods, nothing electric in the soil.',
       figure: { value: '1', unit: 'wick', note: 'Cotton rope per pod', placeholder: false },
       model: 'core',
       focus: [0.428, 0.076, 0.228],
@@ -349,7 +350,7 @@ export const product: ProductCatalog = {
       name: 'Screen',
       blurb: 'A pot with a bay for the display. This is where the companion lives. Join the waitlist for launch.',
       priceCents: 3500,
-      includes: ['1 × Screen module', '32 mm round display window', 'USB-C rechargeable'],
+      includes: ['1 × Screen module', 'Screw-on water reservoir', 'Cotton wick', '32 mm round display window', 'USB-C rechargeable'],
       placeholderPrice: false,
       model: 'screen' as const,
       waitlist: true,
@@ -377,7 +378,7 @@ export const product: ProductCatalog = {
     {
       id: 'modules',
       q: 'Do I need both modules?',
-      a: 'No. Start with the Core — it holds soil and water on its own. Pre-order the Screen when you want the companion face; it docks beside the Core on the same connectors when it ships.',
+      a: 'No. Start with the Core — it holds soil and water on its own. Join the Screen waitlist if you want the companion face; it docks beside the Core on the same connectors when it ships.',
     },
     {
       id: 'water',
@@ -387,7 +388,7 @@ export const product: ProductCatalog = {
     {
       id: 'size',
       q: 'How does it assemble?',
-      a: 'Pods join horizontally with side connectors. The water base screws under the upper body for refill. There is no vertical stacking. Exact outer dimensions are still settling.',
+      a: 'Pods join horizontally with side connectors. The water base screws under the upper body for refill. There is no vertical stacking. A Core measures about 134 × 148 mm and stands 127 mm tall with its base on.',
     },
     {
       id: 'material',

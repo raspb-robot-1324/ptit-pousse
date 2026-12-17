@@ -8,13 +8,14 @@ import { ScrollTrigger } from '@/lib/gsap';
 import { signals } from '@/lib/signals';
 import { useScene } from '@/lib/use-scene';
 import { isTouchUi } from '@/lib/scroll';
-import { useProduct } from '@/lib/i18n/LocaleProvider';
+import { useProduct, useT } from '@/lib/i18n/LocaleProvider';
 
 /**
  * One Core model: scroll unscrews the base, shows the cotton rope, and refills.
  */
 export default function Features() {
   const product = useProduct();
+  const t = useT();
   const s = product.sections.features;
   const scene = useMemo(() => <FeatureScene />, []);
 
@@ -83,7 +84,7 @@ export default function Features() {
 
         <div className="feature-stage-col">
           <div className="feature-stage" data-stage-clip>
-            <StageView className="feature-view" label="Core unscrews and refills as you scroll — cotton rope wick in the base">
+            <StageView className="feature-view" label={t('Core unscrews and refills as you scroll — cotton rope wick in the base', 'Le Core se dévisse et se remplit au défilement — mèche en corde de coton dans la base')}>
               {scene}
             </StageView>
             <div className="stage-tag">

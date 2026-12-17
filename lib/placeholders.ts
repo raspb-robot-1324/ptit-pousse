@@ -89,7 +89,7 @@ export const placeholders: PlaceholderEntry[] = [
   {
     id: 'b3-dims',
     kind: 'spec',
-    shows: 'Qualitative B7 specs (screw reservoir, wick, horizontal only) — outer mm and ml still settling.',
+    shows: 'B7 outer size measured from the mesh (134 × 148 × 127 mm) — reservoir ml still unmeasured.',
     replaceIn: 'lib/product-data.ts → specs[] once measured from PP_B7',
   },
   {

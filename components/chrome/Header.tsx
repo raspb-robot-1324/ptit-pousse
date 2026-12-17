@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useStore } from '@/components/store/StoreProvider';
-import { useLocale, useUi } from '@/lib/i18n/LocaleProvider';
+import { useLocale, useT, useUi } from '@/lib/i18n/LocaleProvider';
 import { LOCALE_LABEL } from '@/lib/i18n/ui';
 import { alternatePath, localePath, stripLocale } from '@/lib/i18n/paths';
 import { getLenis } from '@/lib/lenis';
@@ -17,6 +17,7 @@ export default function Header() {
   const { count, setOpen } = useStore();
   const { locale } = useLocale();
   const ui = useUi();
+  const t = useT();
   const pathname = usePathname() || '/';
   const { path: bare } = stripLocale(pathname);
   const homeHref = localePath(locale, '/');
@@ -30,7 +31,7 @@ export default function Header() {
     { href: `${hashBase}#shop`, label: ui.nav.buy },
     { href: `${hashBase}#environment`, label: ui.nav.environment },
     { href: localePath(locale, '/guide/'), label: 'guides' },
-    { href: localePath(locale, '/about/'), label: 'about' },
+    { href: localePath(locale, '/about/'), label: t('about', 'à propos') },
   ];
 
   useEffect(() => {
@@ -68,11 +69,11 @@ export default function Header() {
     <>
       <header className="site-header">
         <div className="header-inner">
-          <a href={`${hashBase}#top`} className="brand" aria-label="P’tit Pousse, back to top">
+          <a href={`${hashBase}#top`} className="brand" aria-label={t('P’tit Pousse, back to top', 'P’tit Pousse, retour en haut')}>
             P’tit Pousse<span className="tm">™</span>
           </a>
 
-          <nav className="nav" aria-label="Primary">
+          <nav className="nav" aria-label={t('Primary', 'Principale')}>
             {links.map((l) => (
               <a key={l.href} href={l.href}>
                 {l.label}
@@ -111,12 +112,12 @@ export default function Header() {
           <a
             href={`${hashBase}#top`}
             className="brand brand-mobile"
-            aria-label="P’tit Pousse, back to top"
+            aria-label={t('P’tit Pousse, back to top', 'P’tit Pousse, retour en haut')}
             onClick={() => setMenu(false)}
           >
             P’tit Pousse<span className="tm">™</span>
           </a>
-          <nav aria-label="Primary, mobile">
+          <nav aria-label={t('Primary, mobile', 'Principale, mobile')}>
             {links.map((l) => (
               <a key={l.href} href={l.href} onClick={() => setMenu(false)}>
                 {l.label}

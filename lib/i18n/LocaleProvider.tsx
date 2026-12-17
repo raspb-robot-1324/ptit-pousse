@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import { product, type ProductCatalog } from '@/lib/product-data';
 import { productFr } from '@/lib/i18n/product-fr';
-import { ui, type Locale, type UiCopy, LOCALE_HTML } from '@/lib/i18n/ui';
+import { translator, ui, type Locale, type UiCopy, LOCALE_HTML } from '@/lib/i18n/ui';
 
 interface LocaleState {
   locale: Locale;
@@ -60,4 +60,8 @@ export function useProduct(): ProductCatalog {
 
 export function useUi(): UiCopy {
   return useLocale().ui;
+}
+
+export function useT() {
+  return translator(useLocale().locale);
 }

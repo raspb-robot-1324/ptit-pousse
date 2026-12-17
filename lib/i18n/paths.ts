@@ -32,6 +32,12 @@ export function localePath(locale: Locale, path: string): string {
   return `/fr${p}`;
 }
 
+/** Like localePath, but keeps a `#hash`. */
+export function localeHref(locale: Locale, href: string): string {
+  const [path, hash] = href.split('#');
+  return `${localePath(locale, path || '/')}${hash ? `#${hash}` : ''}`;
+}
+
 export function alternatePath(pathname: string, next: Locale): string {
   const { path } = stripLocale(pathname);
   return localePath(next, path);

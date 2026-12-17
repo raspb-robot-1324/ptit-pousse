@@ -1,6 +1,6 @@
 'use client';
 
-import { useUi } from '@/lib/i18n/LocaleProvider';
+import { useProduct, useUi } from '@/lib/i18n/LocaleProvider';
 
 /**
  * A fixed bar at the bottom of the viewport: three plain promises on the left
@@ -11,6 +11,7 @@ import { useUi } from '@/lib/i18n/LocaleProvider';
  */
 export default function BottomBar() {
   const ui = useUi();
+  const product = useProduct();
 
   return (
     <div className="bottom-bar" aria-hidden="true">
@@ -20,7 +21,7 @@ export default function BottomBar() {
         <span className="promise">{ui.promises[2]}</span>
       </div>
       <div className="bar-right">
-        <span className="bar-chapter-mask"><span className="bar-chapter">intro — the pot</span></span>
+        <span className="bar-chapter-mask"><span className="bar-chapter">{product.chapters.intro}</span></span>
         <div className="scroll-indicator">
           <div className="line" />
         </div>

@@ -10,7 +10,7 @@ import { signals } from '@/lib/signals';
 import { useScene } from '@/lib/use-scene';
 import { isTouchUi } from '@/lib/scroll';
 import SectionCta from '@/components/ui/SectionCta';
-import { useProduct } from '@/lib/i18n/LocaleProvider';
+import { useProduct, useT } from '@/lib/i18n/LocaleProvider';
 
 type FaceState = 'idle' | 'curious' | 'thirsty' | 'happy';
 
@@ -22,6 +22,7 @@ type FaceState = 'idle' | 'curious' | 'thirsty' | 'happy';
  */
 export default function Companion() {
   const product = useProduct();
+  const t = useT();
   const c = product.companion;
   const s = product.sections.companion;
   const steps = c.script.length;
@@ -78,7 +79,7 @@ export default function Companion() {
             </h2>
             <p className="lede companion-copy">{c.body}</p>
 
-            <div className="states" role="group" aria-label="Companion states">
+            <div className="states" role="group" aria-label={t('Companion states', 'États du compagnon')}>
               {c.script.map((row, i) => (
                 <button
                   key={row.state}
@@ -89,7 +90,7 @@ export default function Companion() {
                 >
                   <span className="n">{String(i + 1).padStart(2, '0')}</span>
                   <span className="l">{row.line}</span>
-                  <span className="now" aria-hidden="true">{held === i ? 'held' : ''}</span>
+                  <span className="now" aria-hidden="true">{held === i ? t('held', 'figé') : ''}</span>
                 </button>
               ))}
             </div>
@@ -97,7 +98,7 @@ export default function Companion() {
 
           <div className="companion-stage-col">
             <p key={line.state} className="companion-say" aria-live="polite">
-              <span>“{line.line}”</span>
+              <span>{t(`“${line.line}”`, `« ${line.line} »`)}</span>
             </p>
             <div className="screen-wrap">
               <svg className="screen-rings" viewBox="0 0 400 400" aria-hidden="true">
@@ -111,22 +112,21 @@ export default function Companion() {
               </div>
             </div>
             <p className="screen-caption">
-              The face, right now · <span className="screen-state">{line.state}</span>
+              {t('The face, right now', 'Le visage, en ce moment')}
             </p>
           </div>
         </div>
 
         <div className="companion-module wrap">
           <div className="companion-module-stage" data-stage-clip>
-            <StageView className="companion-view" label="Screen module with the display bay opened">
+            <StageView className="companion-view" label={t('Screen module with the display bay opened', 'Module Screen avec la baie d’écran ouverte')}>
               {scene}
             </StageView>
           </div>
           <dl className="companion-specs">
-            <div><dt>face</dt><dd>32 mm round screen</dd></div>
-            <div><dt>controls</dt><dd>none — no button</dd></div>
-            <div><dt>power</dt><dd>rechargeable · USB-C</dd></div>
-            <div><dt>joins</dt><dd>beside the Core, horizontally</dd></div>
+            <div><dt>{t('face', 'visage')}</dt><dd>{t('32 mm round screen', 'écran rond 32 mm')}</dd></div>
+            <div><dt>{t('power', 'alimentation')}</dt><dd>rechargeable · USB-C</dd></div>
+            <div><dt>{t('joins', 'assemblage')}</dt><dd>{t('beside the Core, horizontally', 'à côté du Core, à l’horizontale')}</dd></div>
           </dl>
         </div>
 

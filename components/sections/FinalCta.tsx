@@ -5,7 +5,7 @@ import SplitText from '@/components/ui/SplitText';
 import Marquee from '@/components/ui/Marquee';
 import Statement from '@/components/sections/Statement';
 import { ArrowIcon } from '@/components/ui/Icons';
-import { useProduct, useLocale } from '@/lib/i18n/LocaleProvider';
+import { useLocale, useProduct, useT } from '@/lib/i18n/LocaleProvider';
 import { fromPriceCents } from '@/lib/product-data';
 import { siteConfig } from '@/lib/site-config';
 import SiteFooter from '@/components/chrome/SiteFooter';
@@ -16,6 +16,7 @@ import SiteFooter from '@/components/chrome/SiteFooter';
  */
 export default function FinalCta() {
   const product = useProduct();
+  const t = useT();
   const { formatMoney } = useLocale();
   const s = product.sections.final;
   const fromCents = fromPriceCents(product);
@@ -33,7 +34,7 @@ export default function FinalCta() {
           <div className="final-img" data-speed="9">
             <Image
               src={siteConfig.images.room}
-              alt="P’tit Pousse Core with a living plant in a bright living room"
+              alt={t('P’tit Pousse Core with a living plant in a bright living room', 'P’tit Pousse Core avec une plante vivante dans un salon lumineux')}
               width={1536}
               height={936}
               sizes="100vw"

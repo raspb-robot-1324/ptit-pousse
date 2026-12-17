@@ -8,7 +8,7 @@ import { gsap } from '@/lib/gsap';
 import { signals } from '@/lib/signals';
 import { useScene } from '@/lib/use-scene';
 import { isTouchUi } from '@/lib/scroll';
-import { useProduct } from '@/lib/i18n/LocaleProvider';
+import { useProduct, useT } from '@/lib/i18n/LocaleProvider';
 
 const CALLOUTS = [
   { id: 'join', pos: 'tl' },
@@ -23,6 +23,7 @@ const CALLOUTS = [
  */
 export default function Architecture() {
   const product = useProduct();
+  const t = useT();
   const s = product.sections.architecture;
   const label = (id: string) => product.specs.find((x) => x.id === id)?.label ?? id;
   const value = (id: string) => product.specs.find((x) => x.id === id)?.value ?? '';
@@ -88,7 +89,7 @@ export default function Architecture() {
           <div className="arch-stage-wrap" data-stage-clip>
             <StageView
               className="arch-view"
-              label="Modular planter with baked-in side connector bars"
+              label={t('Modular planter with baked-in side connector bars', 'Pot modulaire avec barres de connexion latérales intégrées')}
               fov={28}
             >
               <ArchScene />
@@ -110,7 +111,7 @@ export default function Architecture() {
           <div className="arch-foot wrap">
             <span>{s.foot}</span>
             <span className="arch-meter">
-              <span>refill <b className="arch-pct">000</b>%</span>
+              <span>{t('refill', 'remplissage')} <b className="arch-pct">000</b>%</span>
               <span className="arch-progress"><span className="arch-progress-fill" /></span>
             </span>
           </div>

@@ -34,7 +34,7 @@ const sans = Source_Sans_3({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} – Pots modulaires à Montréal`,
+    default: `${SITE_NAME} – Modular planters in Montréal`,
     template: `%s — ${SITE_NAME}`,
   },
   description: DEFAULT_DESCRIPTION,
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: `${SITE_NAME} – Pots modulaires à Montréal`,
+    title: `${SITE_NAME} – Modular planters in Montréal`,
     description: DEFAULT_DESCRIPTION,
     type: 'website',
     locale: 'en_CA',
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${SITE_NAME} – Pots modulaires à Montréal`,
+    title: `${SITE_NAME} – Modular planters in Montréal`,
     description: DEFAULT_DESCRIPTION,
     images: [OG_IMAGE.url],
   },
@@ -97,12 +97,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <GoogleTagManagerNoscript />
         <GoogleTagManager />
         <GoogleAnalytics />
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:bg-black focus:px-4 focus:py-2 focus:text-white"
-        >
-          Skip to content
-        </a>
         {children}
         <Analytics />
         <SpeedInsights />

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { getTorontoParts, shiftMonth } from '@/lib/pickup/hours';
 import type { Locale } from '@/lib/i18n/ui';
+import { localizeError } from '@/lib/i18n/errors';
 
 function pad(n: number) {
   return String(n).padStart(2, '0');
@@ -94,7 +95,7 @@ export default function PickupCalendar({
       .catch((err) => {
         if (!cancelled) {
           setAvailable(new Set());
-          setError(err instanceof Error ? err.message : 'Could not load calendar.');
+          setError(localizeError(locale, err instanceof Error ? err.message : 'Could not load calendar.'));
         }
       })
       .finally(() => {
@@ -103,7 +104,7 @@ export default function PickupCalendar({
     return () => {
       cancelled = true;
     };
-  }, [viewYear, viewMonth, didAutoAdvance]);
+  }, [viewYear, viewMonth, didAutoAdvance, locale]);
 
   useEffect(() => {
     if (loading) return;
@@ -143,11 +144,11 @@ export default function PickupCalendar({
   return (
     <div className="pp-cal" aria-label={label}>
       <div className="pp-cal-head">
-        <button type="button" className="pp-cal-nav" onClick={() => go(-1)} disabled={!canGoPrev} aria-label="Previous month">
+        <button type="button" className="pp-cal-nav" onClick={() => go(-1)} disabled={!canGoPrev} aria-label={locale === 'fr' ? 'Mois précédent' : 'Previous month'}>
           ‹
         </button>
         <p className="pp-cal-month">{monthLabel}</p>
-        <button type="button" className="pp-cal-nav" onClick={() => go(1)} aria-label="Next month">
+        <button type="button" className="pp-cal-nav" onClick={() => go(1)} aria-label={locale === 'fr' ? 'Mois suivant' : 'Next month'}>
           ›
         </button>
       </div>

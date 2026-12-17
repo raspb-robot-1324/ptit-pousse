@@ -4,12 +4,16 @@ import Link from 'next/link';
 import ContentHeader from '@/components/content/ContentHeader';
 import SiteFooter from '@/components/chrome/SiteFooter';
 import PageJsonLd from '@/components/seo/PageJsonLd';
-import { guides } from '@/lib/content/guides';
+import { getGuides } from '@/lib/content/guides';
 import { buildPageMetadata, SITE_URL } from '@/lib/seo';
 import { isLocale, localePath } from '@/lib/i18n/paths';
+import { translator } from '@/lib/i18n/ui';
 
 const GUIDE_INDEX_DESCRIPTION =
   'Practical guides from P’tit Pousse: wick watering, desk plants for small spaces, and modular planters vs smart pots.';
+
+const GUIDE_INDEX_DESCRIPTION_FR =
+  'Guides pratiques de P’tit Pousse : arrosage par mèche, plantes de bureau pour petits espaces, et pots modulaires ou pots intelligents.';
 
 export function generateMetadata({
   params,
@@ -18,8 +22,8 @@ export function generateMetadata({
 }): Metadata {
   const locale = isLocale(params.locale) ? params.locale : 'en';
   return buildPageMetadata({
-    title: locale === 'fr' ? 'Guides' : 'Guides',
-    description: GUIDE_INDEX_DESCRIPTION,
+    title: 'Guides',
+    description: locale === 'fr' ? GUIDE_INDEX_DESCRIPTION_FR : GUIDE_INDEX_DESCRIPTION,
     path: '/guide/',
     locale,
   });
@@ -27,12 +31,14 @@ export function generateMetadata({
 
 export default function GuideIndexPage({ params }: { params: { locale: string } }) {
   const locale = isLocale(params.locale) ? params.locale : 'en';
+  const t = translator(locale);
+  const guides = getGuides(locale);
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'P’tit Pousse Guides',
+    name: t('P’tit Pousse Guides', 'Guides P’tit Pousse'),
     url: `${SITE_URL}${localePath(locale, '/guide/')}`,
-    description: GUIDE_INDEX_DESCRIPTION,
+    description: t(GUIDE_INDEX_DESCRIPTION, GUIDE_INDEX_DESCRIPTION_FR),
     hasPart: guides.map((g) => ({
       '@type': 'Article',
       headline: g.title,
@@ -47,10 +53,13 @@ export default function GuideIndexPage({ params }: { params: { locale: string } 
       <article className="content-page">
         <ContentHeader
           eyebrow="Guides"
-          title="Quiet answers for plant people."
-          lede="Short reads on reminders without apps, small desks, and what actually differs from a sensor pot."
+          title={t('Quiet answers for plant people.', 'Des réponses simples pour qui aime les plantes.')}
+          lede={t(
+            'Short reads on wick watering, small desks, and how a modular planter differs from a smart pot.',
+            'De courtes lectures sur l’arrosage par mèche, les petits bureaux, et ce qui distingue un pot modulaire d’un pot intelligent.',
+          )}
           crumbs={[
-            { href: localePath(locale, '/'), label: 'Home' },
+            { href: localePath(locale, '/'), label: t('Home', 'Accueil') },
             { label: 'Guides' },
           ]}
         />

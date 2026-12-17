@@ -2,7 +2,8 @@
 
 import { usePathname } from 'next/navigation';
 import { ArrowIcon } from '@/components/ui/Icons';
-import { useProduct } from '@/lib/i18n/LocaleProvider';
+import { localeHref, stripLocale } from '@/lib/i18n/paths';
+import { useLocale, useProduct } from '@/lib/i18n/LocaleProvider';
 
 /**
  * Always-visible conversion dock. Sits above the chapter bar on desktop;
@@ -10,7 +11,9 @@ import { useProduct } from '@/lib/i18n/LocaleProvider';
  */
 export default function BuyDock() {
   const product = useProduct();
-  const shopHref = usePathname() === '/' ? '#shop' : '/#shop';
+  const { locale } = useLocale();
+  const { path } = stripLocale(usePathname() || '/');
+  const shopHref = path === '/' ? '#shop' : localeHref(locale, '/#shop');
 
   return (
     <div className="buy-dock" role="region" aria-label={product.cta.buyNow}>

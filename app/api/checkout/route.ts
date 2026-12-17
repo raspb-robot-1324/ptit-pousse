@@ -126,7 +126,7 @@ export async function POST(req: NextRequest) {
         {
           shipping_rate_data: {
             type: 'fixed_amount',
-            display_name: tier.label,
+            display_name: locale === 'fr' ? tier.labelFr : tier.label,
             fixed_amount: { amount: tier.priceCents, currency },
             tax_behavior: 'exclusive',
             ...(tier.days && {

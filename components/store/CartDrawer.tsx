@@ -10,6 +10,7 @@ import { getLenis } from '@/lib/lenis';
 import { localePath, stripLocale } from '@/lib/i18n/paths';
 import { isPayableVariantId, isWaitlistVariantId } from '@/lib/commerce/variants';
 import WaitlistFields, { emptyWaitlistForm, type WaitlistFormState } from '@/components/store/WaitlistFields';
+import { localizeError } from '@/lib/i18n/errors';
 import { CloseIcon } from '@/components/ui/Icons';
 
 const ProductThumb = dynamic(() => import('@/components/three/ProductThumb'), { ssr: false });
@@ -64,7 +65,7 @@ export default function CartDrawer() {
       if (!res.ok || !data.url) throw new Error(data.error ?? 'Checkout is unavailable right now.');
       window.location.assign(data.url);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Checkout is unavailable right now.');
+      setError(localizeError(locale, e instanceof Error ? e.message : 'Checkout is unavailable right now.'));
       setPending(false);
     }
   };
@@ -200,8 +201,8 @@ export default function CartDrawer() {
                         />
                         <span className="ship-option-mark" aria-hidden="true" />
                         <span className="ship-option-copy">
-                          <span className="ship-option-label">{tier.label}</span>
-                          <span className="ship-option-detail meta">{tier.detail}</span>
+                          <span className="ship-option-label">{locale === 'fr' ? tier.labelFr : tier.label}</span>
+                          <span className="ship-option-detail meta">{locale === 'fr' ? tier.detailFr : tier.detail}</span>
                         </span>
                         <span className="ship-option-price num">{money(count ? tier.priceCents : 0)}</span>
                       </label>
@@ -212,7 +213,7 @@ export default function CartDrawer() {
 
               <div className="cart-row"><span className="meta">{ui.shipping}</span><span className="num">{money(shippingCents)}</span></div>
               <div className="cart-row total"><span>{ui.total}</span><span className="num">{money(totalCents)}</span></div>
-              <p className="meta cart-tax-note">{siteConfig.commerce.taxNote}</p>
+              <p className="meta cart-tax-note">{locale === 'fr' ? siteConfig.commerce.taxNoteFr : siteConfig.commerce.taxNote}</p>
             </>
           )}
 
