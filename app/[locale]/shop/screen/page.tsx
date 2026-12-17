@@ -9,9 +9,8 @@ import { product } from '@/lib/product-data';
 import { siteConfig } from '@/lib/site-config';
 import { buildPageMetadata, productLd } from '@/lib/seo';
 import { isLocale, localePath } from '@/lib/i18n/paths';
-
-const variant = product.variants.find((v) => v.id === 'B')!;
-const price = (variant.priceCents / 100).toFixed(2);
+import { translator } from '@/lib/i18n/ui';
+import { productFr } from '@/lib/i18n/product-fr';
 
 export function generateMetadata({
   params,
@@ -32,7 +31,10 @@ export function generateMetadata({
     locale,
     image: {
       url: siteConfig.plates.screen,
-      alt: 'P’tit Pousse Screen — modular planter with companion face',
+      alt:
+        locale === 'fr'
+          ? 'P’tit Pousse Screen — pot modulaire avec visage compagnon'
+          : 'P’tit Pousse Screen — modular planter with companion face',
       width: 900,
       height: 900,
     },
@@ -41,19 +43,23 @@ export function generateMetadata({
 
 export default function ScreenProductPage({ params }: { params: { locale: string } }) {
   const locale = isLocale(params.locale) ? params.locale : 'en';
-  const screenModule = product.modules.find((m) => m.id === 'screen')!;
+  const t = translator(locale);
+  const catalog = t(product, productFr);
+  const variant = catalog.variants.find((v) => v.id === 'B')!;
+  const price = (variant.priceCents / 100).toFixed(2);
+  const screenModule = catalog.modules.find((m) => m.id === 'screen')!;
 
   return (
     <>
-      <PageJsonLd data={productLd('B')} />
+      <PageJsonLd data={productLd('B', locale)} />
       <article className="content-page">
         <ContentHeader
-          eyebrow="Shop · Screen · Waitlist"
-          title="Screen — where the companion lives."
+          eyebrow={t('Shop · Screen · Waitlist', 'Boutique · Screen · Liste d’attente')}
+          title={t('Screen — where the companion lives.', 'Screen — là où vit le compagnon.')}
           lede={variant.blurb}
           crumbs={[
-            { href: localePath(locale, '/'), label: 'Home' },
-            { href: `${localePath(locale, '/')}#shop`, label: 'Shop' },
+            { href: localePath(locale, '/'), label: t('Home', 'Accueil') },
+            { href: `${localePath(locale, '/')}#shop`, label: t('Shop', 'Boutique') },
             { label: 'Screen' },
           ]}
         />
@@ -62,19 +68,24 @@ export default function ScreenProductPage({ params }: { params: { locale: string
           <figure className="product-page-media">
             <ProductStage
               variant="B"
-              label="P’tit Pousse Screen — modular planter with companion face"
+              label={t(
+                'P’tit Pousse Screen — modular planter with companion face',
+                'P’tit Pousse Screen — pot modulaire avec visage compagnon',
+              )}
             />
           </figure>
 
           <div className="product-page-buy">
             <p className="product-page-price">
-              <b>CAD ${price}</b>
-              <span className="meta"> · Waitlist · {siteConfig.commerce.taxNote}</span>
+              <b>{t(`CAD $${price}`, `${price.replace('.', ',')} $ CAD`)}</b>
+              <span className="meta"> · {t('Waitlist', 'Liste d’attente')} · {t(siteConfig.commerce.taxNote, siteConfig.commerce.taxNoteFr)}</span>
             </p>
             <AddToCartButton variantId="B" />
             <p className="meta product-page-note">
-              Screen is not charged yet — join the waitlist and we will write at launch. It docks to any Core on the
-              same connectors.
+              {t(
+                'Screen is not charged yet — join the waitlist and we will write at launch. It docks to any Core on the same connectors.',
+                'Le Screen n’est pas encore facturé — inscrivez-vous à la liste d’attente et nous vous écrirons au lancement. Il s’accouple à n’importe quel Core sur les mêmes connecteurs.',
+              )}
             </p>
             <ul className="product-page-includes">
               {variant.includes.map((line) => (
@@ -83,10 +94,10 @@ export default function ScreenProductPage({ params }: { params: { locale: string
             </ul>
             <p className="content-cta-row">
               <Link href={localePath(locale, "/shop/core/")} className="text-link">
-                Need Core first? →
+                {t('Need Core first? →', 'D’abord un Core ? →')}
               </Link>
               <Link href={localePath(locale, "/guide/watering-without-an-app/")} className="text-link">
-                How watering works →
+                {t('How watering works →', 'Comment fonctionne l’arrosage →')}
               </Link>
             </p>
           </div>
@@ -96,13 +107,15 @@ export default function ScreenProductPage({ params }: { params: { locale: string
           <h2>{screenModule.title}</h2>
           <p>{screenModule.body}</p>
 
-          <h2>What the Screen does</h2>
+          <h2>{t('What the Screen does', 'Ce que fait le Screen')}</h2>
           <p>
-            Watering stays on the Core: screw-on reservoir and cotton wick. The Screen holds a quiet companion face for
-            company — USB-C rechargeable power, kept dry behind the front wall, away from wet soil.
+            {t(
+              'The Screen waters the same way as the Core: its own screw-on reservoir and cotton wick. It adds a quiet companion face, with USB-C rechargeable power kept dry behind the front wall, away from wet soil.',
+              'Le Screen s’arrose comme le Core : son propre réservoir à visser et sa mèche en coton. Il ajoute un visage compagnon discret, avec une batterie rechargeable par USB-C gardée au sec derrière la paroi avant, loin de la terre humide.',
+            )}
           </p>
 
-          <h2>Module details</h2>
+          <h2>{t('Module details', 'Détails du module')}</h2>
           <table className="content-table">
             <tbody>
               {screenModule.detail.map((d) => (
@@ -112,22 +125,27 @@ export default function ScreenProductPage({ params }: { params: { locale: string
                 </tr>
               ))}
               <tr>
-                <th scope="row">Joint</th>
-                <td>Same horizontal connectors as Core · side by side only</td>
+                <th scope="row">{t('Joint', 'Assemblage')}</th>
+                <td>
+                  {t(
+                    'Same horizontal connectors as Core · side by side only',
+                    'Mêmes connecteurs horizontaux que le Core · côte à côte seulement',
+                  )}
+                </td>
               </tr>
             </tbody>
           </table>
 
-          <h2>Related</h2>
+          <h2>{t('Related', 'À voir aussi')}</h2>
           <ul className="content-related">
             <li>
               <Link href={localePath(locale, "/shop/core/")}>Core</Link>
             </li>
             <li>
-              <Link href={localePath(locale, "/guide/watering-without-an-app/")}>How watering works</Link>
+              <Link href={localePath(locale, "/guide/watering-without-an-app/")}>{t('How watering works', 'Comment fonctionne l’arrosage')}</Link>
             </li>
             <li>
-              <Link href={localePath(locale, "/guide/modular-planter-vs-smart-pot/")}>Modular vs smart pot</Link>
+              <Link href={localePath(locale, "/guide/modular-planter-vs-smart-pot/")}>{t('Modular vs smart pot', 'Pot modulaire ou pot intelligent')}</Link>
             </li>
           </ul>
         </div>

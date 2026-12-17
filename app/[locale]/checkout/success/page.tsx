@@ -5,15 +5,18 @@ import StatusPage from '@/components/chrome/StatusPage';
 import SiteFooter from '@/components/chrome/SiteFooter';
 import { ArrowIcon } from '@/components/ui/Icons';
 import { getStripe } from '@/lib/stripe';
-import { isLocale, localePath } from '@/lib/i18n/paths';
+import { isLocale, localeHref, localePath } from '@/lib/i18n/paths';
+import { translator } from '@/lib/i18n/ui';
 import { getTorontoParts } from '@/lib/pickup/hours';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Order received',
-  robots: { index: false, follow: false },
-};
+export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
+  return {
+    title: params.locale === 'fr' ? 'Commande reçue' : 'Order received',
+    robots: { index: false, follow: false },
+  };
+}
 
 async function loadSession(id: string | undefined) {
   if (!id || !id.startsWith('cs_')) return null;
@@ -38,6 +41,7 @@ export default async function CheckoutSuccess({
   searchParams: { session_id?: string };
 }) {
   const locale = isLocale(params.locale) ? params.locale : 'en';
+  const t = translator(locale);
   const session = await loadSession(searchParams.session_id);
   const confirmed = session?.status === 'complete';
   const meta = session?.metadata ?? {};
@@ -48,41 +52,59 @@ export default async function CheckoutSuccess({
     <>
       {confirmed ? (
         <StatusPage
-          eyebrow="Order received"
-          code="paid"
-          title={
+          locale={locale}
+          eyebrow={t('Order received', 'Commande reçue')}
+          code={t('paid', 'payé')}
+          title={t(
             <>
               Thank you. Your pot is <em>on the list.</em>
-            </>
-          }
+            </>,
+            <>
+              Merci. Votre pot est <em>sur la liste.</em>
+            </>,
+          )}
           body={
             <>
               <ClearCart />
               <p>
                 {session.customer_details?.email ? (
                   <>
-                    Confirmation for <strong>{session.customer_details.email}</strong>.{' '}
+                    {t('Confirmation for', 'Confirmation envoyée à')} <strong>{session.customer_details.email}</strong>.{' '}
                   </>
                 ) : null}
                 {isPickup ? (
                   <>
-                    Montréal pickup reserved for <strong>{formatPickup(meta.pickupAt!)}</strong>.
-                    We will write to confirm.
+                    {t('Montréal pickup reserved for', 'Ramassage à Montréal réservé pour le')}{' '}
+                    <strong>{formatPickup(meta.pickupAt!)}</strong>.{' '}
+                    {t('We will write to confirm.', 'Nous vous écrirons pour confirmer.')}
                   </>
                 ) : (
-                  <>Every module is made in Montréal, so we will write again when yours ships.</>
+                  <>
+                    {t(
+                      'Every module is made in Montréal, so we will write again when yours ships.',
+                      'Chaque module est fait à Montréal ; nous vous écrirons de nouveau quand le vôtre partira.',
+                    )}
+                  </>
                 )}
               </p>
               {hasWaitlist && (
                 <p>
-                  Your Screen is on the <strong>waitlist</strong> — we will write at launch (not charged today).
+                  {t(
+                    <>
+                      Your Screen is on the <strong>waitlist</strong> — we will write at launch (not charged today).
+                    </>,
+                    <>
+                      Votre Screen est sur la <strong>liste d’attente</strong> — nous vous écrirons au lancement (rien
+                      n’est facturé aujourd’hui).
+                    </>,
+                  )}
                 </p>
               )}
               {session.amount_total != null && (
                 <p className="meta" style={{ marginTop: '1rem', opacity: 0.6 }}>
-                  Total paid ·{' '}
+                  {t('Total paid ·', 'Total payé ·')}{' '}
                   <span className="num">
-                    {new Intl.NumberFormat('en-CA', {
+                    {new Intl.NumberFormat(t('en-CA', 'fr-CA'), {
                       style: 'currency',
                       currency: session.currency?.toUpperCase() ?? 'CAD',
                     }).format(session.amount_total / 100)}
@@ -94,36 +116,42 @@ export default async function CheckoutSuccess({
           actions={
             <>
               <Link href={localePath(locale, '/')} className="btn btn-primary btn-cta">
-                Back home <ArrowIcon dir="ne" />
+                {t('Back home', 'Retour à l’accueil')} <ArrowIcon dir="ne" />
               </Link>
               <Link href={localePath(locale, '/guide/')} className="text-link">
-                Read a guide →
+                {t('Read a guide →', 'Lire un guide →')}
               </Link>
             </>
           }
         />
       ) : (
         <StatusPage
-          eyebrow="Checkout"
-          code="missing"
-          title={
+          locale={locale}
+          eyebrow={t('Checkout', 'Paiement')}
+          code={t('missing', 'introuvable')}
+          title={t(
             <>
               We could not find that <em>order.</em>
-            </>
-          }
+            </>,
+            <>
+              Nous n’avons pas trouvé cette <em>commande.</em>
+            </>,
+          )}
           body={
             <p>
-              If you were charged, your receipt email is the confirmation. Otherwise your cart is still saved in this
-              browser — open it from the header and try again.
+              {t(
+                'If you were charged, your receipt email is the confirmation. Otherwise your cart is still saved in this browser — open it from the header and try again.',
+                'Si vous avez été facturé, le reçu envoyé par courriel sert de confirmation. Sinon, votre panier est toujours enregistré dans ce navigateur — ouvrez-le en haut de la page et réessayez.',
+              )}
             </p>
           }
           actions={
             <>
-              <Link href="/#shop" className="btn btn-primary btn-cta">
-                Back to the shop <ArrowIcon dir="ne" />
+              <Link href={localeHref(locale, '/#shop')} className="btn btn-primary btn-cta">
+                {t('Back to the shop', 'Retour à la boutique')} <ArrowIcon dir="ne" />
               </Link>
-              <Link href="/" className="text-link">
-                Home →
+              <Link href={localePath(locale, '/')} className="text-link">
+                {t('Home →', 'Accueil →')}
               </Link>
             </>
           }

@@ -8,7 +8,7 @@ import { gsap } from '@/lib/gsap';
 import { signals } from '@/lib/signals';
 import { useScene } from '@/lib/use-scene';
 import { isTouchUi } from '@/lib/scroll';
-import { useProduct } from '@/lib/i18n/LocaleProvider';
+import { useProduct, useT } from '@/lib/i18n/LocaleProvider';
 import ClimateBadge from '@/components/chrome/ClimateBadge';
 
 /**
@@ -23,6 +23,7 @@ import ClimateBadge from '@/components/chrome/ClimateBadge';
  */
 export default function Hero() {
   const product = useProduct();
+  const t = useT();
   const h = product.hero;
   const lines = [...h.lines, h.emphasis];
   const [open, setOpen] = useState(false);
@@ -168,7 +169,7 @@ export default function Hero() {
 
           <div className="hero-slot">
             <div className="hero-stage">
-              <StageView className="hero-view" label="P’tit Pousse planter with a small plant, three-quarter view">
+              <StageView className="hero-view" label={t('P’tit Pousse planter with a small plant, three-quarter view', 'Pot P’tit Pousse avec une petite plante, vue de trois quarts')}>
                 <HeroScene />
               </StageView>
             </div>
@@ -177,17 +178,17 @@ export default function Hero() {
 
         <div className="hero-dims" aria-hidden="true">
           <div className="dim dim-l">
-            <span className="dim-v"><span className="wm"><span className="w">78 × 78</span></span></span>
+            <span className="dim-v"><span className="wm"><span className="w">134 × 148</span></span></span>
             <span className="dim-rule" />
-            <span className="dim-k"><span className="wm"><span className="w">footprint, mm</span></span></span>
+            <span className="dim-k"><span className="wm"><span className="w">{t('footprint, mm', 'encombrement, mm')}</span></span></span>
           </div>
           <div className="dim dim-r">
-            <span className="dim-v"><span className="wm"><span className="w">90</span></span></span>
+            <span className="dim-v"><span className="wm"><span className="w">127</span></span></span>
             <span className="dim-rule" />
-            <span className="dim-k"><span className="wm"><span className="w">height, mm</span></span></span>
+            <span className="dim-k"><span className="wm"><span className="w">{t('height, mm', 'hauteur, mm')}</span></span></span>
           </div>
           <div className="dim dim-b">
-            <span className="dim-k"><span className="wm"><span className="w">204.7 ml reservoir · 2.4 mm wall · screw-on base</span></span></span>
+            <span className="dim-k"><span className="wm"><span className="w">{t('screw-on water base · cotton wick', 'base d’eau à visser · mèche en coton')}</span></span></span>
           </div>
         </div>
 

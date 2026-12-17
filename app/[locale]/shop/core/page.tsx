@@ -9,9 +9,8 @@ import { product } from '@/lib/product-data';
 import { siteConfig } from '@/lib/site-config';
 import { buildPageMetadata, productLd } from '@/lib/seo';
 import { isLocale, localePath } from '@/lib/i18n/paths';
-
-const variant = product.variants.find((v) => v.id === 'A')!;
-const price = (variant.priceCents / 100).toFixed(2);
+import { translator } from '@/lib/i18n/ui';
+import { productFr } from '@/lib/i18n/product-fr';
 
 export function generateMetadata({
   params,
@@ -32,7 +31,7 @@ export function generateMetadata({
     locale,
     image: {
       url: siteConfig.plates.core,
-      alt: 'P’tit Pousse Core — modular planter',
+      alt: locale === 'fr' ? 'P’tit Pousse Core — pot modulaire' : 'P’tit Pousse Core — modular planter',
       width: 900,
       height: 900,
     },
@@ -41,19 +40,23 @@ export function generateMetadata({
 
 export default function CoreProductPage({ params }: { params: { locale: string } }) {
   const locale = isLocale(params.locale) ? params.locale : 'en';
-  const coreModule = product.modules.find((m) => m.id === 'core')!;
+  const t = translator(locale);
+  const catalog = t(product, productFr);
+  const variant = catalog.variants.find((v) => v.id === 'A')!;
+  const price = (variant.priceCents / 100).toFixed(2);
+  const coreModule = catalog.modules.find((m) => m.id === 'core')!;
 
   return (
     <>
-      <PageJsonLd data={productLd('A')} />
+      <PageJsonLd data={productLd('A', locale)} />
       <article className="content-page">
         <ContentHeader
-          eyebrow="Shop · Core"
-          title="Core — the pot that started it."
+          eyebrow={t('Shop · Core', 'Boutique · Core')}
+          title={t('Core — the pot that started it.', 'Core — le pot qui a tout commencé.')}
           lede={variant.blurb}
           crumbs={[
-            { href: localePath(locale, '/'), label: 'Home' },
-            { href: `${localePath(locale, '/')}#shop`, label: 'Shop' },
+            { href: localePath(locale, '/'), label: t('Home', 'Accueil') },
+            { href: `${localePath(locale, '/')}#shop`, label: t('Shop', 'Boutique') },
             { label: 'Core' },
           ]}
         />
@@ -62,17 +65,20 @@ export default function CoreProductPage({ params }: { params: { locale: string }
           <figure className="product-page-media">
             <ProductStage
               variant="A"
-              label="P’tit Pousse Core — modular planter with screw-on reservoir"
+              label={t(
+                'P’tit Pousse Core — modular planter with screw-on reservoir',
+                'P’tit Pousse Core — pot modulaire avec réservoir à visser',
+              )}
             />
           </figure>
 
           <div className="product-page-buy">
             <p className="product-page-price">
-              <b>CAD ${price}</b>
-              <span className="meta"> · {siteConfig.commerce.taxNote}</span>
+              <b>{t(`CAD $${price}`, `${price.replace('.', ',')} $ CAD`)}</b>
+              <span className="meta"> · {t(siteConfig.commerce.taxNote, siteConfig.commerce.taxNoteFr)}</span>
             </p>
             <AddToCartButton variantId="A" />
-            <p className="meta product-page-note">{product.shippingCopy}</p>
+            <p className="meta product-page-note">{catalog.shippingCopy}</p>
             <ul className="product-page-includes">
               {variant.includes.map((line) => (
                 <li key={line}>{line}</li>
@@ -80,10 +86,10 @@ export default function CoreProductPage({ params }: { params: { locale: string }
             </ul>
             <p className="content-cta-row">
               <Link href={localePath(locale, "/shop/screen/")} className="text-link">
-                Add Screen later →
+                {t('Add Screen later →', 'Ajouter le Screen plus tard →')}
               </Link>
               <Link href={localePath(locale, "/guide/modular-planter-vs-smart-pot/")} className="text-link">
-                vs smart pots →
+                {t('vs smart pots →', 'comparé aux pots intelligents →')}
               </Link>
             </p>
           </div>
@@ -93,10 +99,10 @@ export default function CoreProductPage({ params }: { params: { locale: string }
           <h2>{coreModule.title}</h2>
           <p>{coreModule.body}</p>
 
-          <h2>Specifications</h2>
+          <h2>{t('Specifications', 'Caractéristiques')}</h2>
           <table className="content-table">
             <tbody>
-              {product.specs
+              {catalog.specs
                 .filter((s) => !s.placeholder)
                 .map((s) => (
                   <tr key={s.id}>
@@ -105,29 +111,30 @@ export default function CoreProductPage({ params }: { params: { locale: string }
                   </tr>
                 ))}
               <tr>
-                <th scope="row">Made in</th>
-                <td>Montréal, Québec · eco-friendly PLA</td>
+                <th scope="row">{t('Made in', 'Fabrication')}</th>
+                <td>{t('Montréal, Québec · eco-friendly PLA', 'Montréal, Québec · PLA éco-responsable')}</td>
               </tr>
             </tbody>
           </table>
 
-          <h2>Who it is for</h2>
+          <h2>{t('Who it is for', 'Pour qui')}</h2>
           <p>
-            Start here if you want a complete planter without electronics. Core holds soil and water on its own — screw
-            off the base to refill, cotton wick through the holes. When you want the companion face, the Screen docks
-            beside it on the same connectors — no adapter, no stacking, no replacing the pot.
+            {t(
+              'Start here if you want a complete planter without electronics. Core holds soil and water on its own — screw off the base to refill, cotton wick through the holes. When you want the companion face, the Screen docks beside it on the same connectors — no adapter, no stacking, no replacing the pot.',
+              'Commencez ici si vous voulez un pot complet sans électronique. Le Core tient terre et eau tout seul — dévissez la base pour la remplir, la mèche en coton passe dans les trous. Quand vous voudrez le visage compagnon, le Screen s’accouplera à côté, sur les mêmes connecteurs — sans adaptateur, sans empilement, sans remplacer le pot.',
+            )}
           </p>
 
-          <h2>Related</h2>
+          <h2>{t('Related', 'À voir aussi')}</h2>
           <ul className="content-related">
             <li>
               <Link href={localePath(locale, "/shop/screen/")}>Screen</Link>
             </li>
             <li>
-              <Link href={localePath(locale, "/guide/desk-plants-small-spaces/")}>Desk plants for small spaces</Link>
+              <Link href={localePath(locale, "/guide/desk-plants-small-spaces/")}>{t('Desk plants for small spaces', 'Plantes de bureau pour petits espaces')}</Link>
             </li>
             <li>
-              <Link href={localePath(locale, "/about/")}>About P’tit Pousse</Link>
+              <Link href={localePath(locale, "/about/")}>{t('About P’tit Pousse', 'À propos de P’tit Pousse')}</Link>
             </li>
           </ul>
         </div>

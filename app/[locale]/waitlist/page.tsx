@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useLocale, useUi } from '@/lib/i18n/LocaleProvider';
 import { localePath } from '@/lib/i18n/paths';
+import { localizeError } from '@/lib/i18n/errors';
 import { useStore } from '@/components/store/StoreProvider';
 import WaitlistFields, { emptyWaitlistForm } from '@/components/store/WaitlistFields';
 import { isWaitlistVariantId } from '@/lib/commerce/variants';
@@ -66,7 +67,7 @@ export default function WaitlistPage() {
       }
       setDone(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not save.');
+      setError(localizeError(locale, err instanceof Error ? err.message : 'Could not save.'));
     } finally {
       setPending(false);
     }

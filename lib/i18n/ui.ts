@@ -12,6 +12,11 @@ export const LOCALE_HTML: Record<Locale, string> = {
   fr: 'fr-CA',
 };
 
+/** Inline pair picker for strings used in a single place. */
+export function translator(locale: Locale) {
+  return <T,>(en: T, fr: T): T => (locale === 'fr' ? fr : en);
+}
+
 export interface UiCopy {
   nav: { pot: string; rail: string; screen: string; buy: string; faq: string; environment: string };
   cart: string;
@@ -54,7 +59,7 @@ export const ui: Record<Locale, UiCopy> = {
   en: {
     nav: {
       pot: 'the pot',
-      rail: 'the rail',
+      rail: 'the connectors',
       screen: 'the screen',
       buy: 'buy',
       faq: 'faq',
@@ -99,7 +104,7 @@ export const ui: Record<Locale, UiCopy> = {
   fr: {
     nav: {
       pot: 'le pot',
-      rail: 'le rail',
+      rail: 'les connecteurs',
       screen: 'l’écran',
       buy: 'acheter',
       faq: 'faq',

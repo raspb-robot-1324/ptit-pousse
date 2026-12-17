@@ -65,9 +65,9 @@ export const productFr: ProductCatalog = {
     },
     companion: {
       eyebrow: '04 — L’écran',
-      title: 'Quelque chose sur le pot sait que c’est *mardi.*',
+      title: 'De la compagnie, même un *mardi.*',
       intro:
-        'L’écran rond porte un visage, pas un tableau de bord. Il tient compagnie — sans bouton, sans compte, sans synchronisation.',
+        'L’écran rond porte un visage, pas un tableau de bord. Il tient compagnie — sans compte, sans synchronisation.',
     },
     incontext: {
       eyebrow: '05 — À la maison',
@@ -84,7 +84,7 @@ export const productFr: ProductCatalog = {
       eyebrow: '05 — Les modules',
       title: 'Commencez par un. *Ajoutez le reste plus tard.*',
       intro:
-        'Les modules partent séparément parce que ce sont des pièces séparées. L’écran que vous précommandez aujourd’hui s’accouplera à côté du Core que vous achetez maintenant.',
+        'Les modules partent séparément parce que ce sont des pièces séparées. À son lancement, le Screen s’accouplera à côté du Core que vous achetez maintenant.',
     },
     faq: {
       eyebrow: '06 — Questions',
@@ -101,6 +101,7 @@ export const productFr: ProductCatalog = {
 
   specs: [
     { id: 'layout', label: 'Disposition', value: 'Pods horizontaux seulement' },
+    { id: 'size', label: 'Dimensions', value: '134 × 148 × 127 mm' },
     { id: 'join', label: 'Assemblage', value: 'Connecteurs latéraux' },
     { id: 'reservoir', label: 'Réservoir', value: 'Compartiment inférieur à visser' },
     { id: 'irrigation', label: 'Irrigation', value: 'Mèche en coton par pod' },
@@ -142,13 +143,13 @@ export const productFr: ProductCatalog = {
   ],
 
   companion: {
-    title: 'Quelque chose sur le pot sait que c’est *mardi.*',
-    body: 'L’écran rond porte un compagnon qui vit dans le pot. Ce n’est volontairement pas un tableau de bord : un visage discret — pas de bouton, pas de notifications, pas de compte.',
+    title: 'De la compagnie, même un *mardi.*',
+    body: 'L’écran rond porte un compagnon qui vit dans le pot. Ce n’est volontairement pas un tableau de bord : un visage discret — pas de notifications, pas de compte.',
     script: [
-      { state: 'idle', line: 'Je regarde la lumière.' },
-      { state: 'curious', line: 'Vous avez encore déplacé le pot.' },
-      { state: 'thirsty', line: 'La terre est tranquille aujourd’hui.' },
-      { state: 'happy', line: 'Bien. La mèche fait son travail.' },
+      { state: 'idle', line: 'Bon matin.' },
+      { state: 'curious', line: 'Oh, bonjour.' },
+      { state: 'thirsty', line: 'Une petite journée tranquille.' },
+      { state: 'happy', line: 'Content de vous voir.' },
     ],
     placeholder: true,
   },
@@ -157,8 +158,8 @@ export const productFr: ProductCatalog = {
     {
       id: 'feature-1',
       label: 'Arrosage',
-      title: 'Une mèche, pas une sonde d’humidité',
-      body: 'Chaque pod garde son eau dans une base à visser. Une corde de coton dans les trous remonte l’humidité par capillarité. Rien de partagé entre pods, rien d’électrique dans la terre, rien à calibrer.',
+      title: 'La mèche s’occupe de l’arrosage',
+      body: 'Chaque pod garde son eau dans une base à visser. Une corde de coton dans les trous fait monter l’eau par capillarité. Rien de partagé entre pods, rien d’électrique dans la terre.',
       figure: { value: '1', unit: 'mèche', note: 'Corde de coton par pod', placeholder: false },
       model: 'core',
       focus: [0.428, 0.076, 0.228],
@@ -222,7 +223,7 @@ export const productFr: ProductCatalog = {
       name: 'Screen',
       blurb: 'Un pot avec une baie pour l’écran. C’est là que vit le compagnon. Inscrivez-vous à la liste d’attente pour le lancement.',
       priceCents: 3500,
-      includes: ['1 × module Screen', 'Fenêtre d’affichage ronde 32 mm', 'Rechargeable USB-C'],
+      includes: ['1 × module Screen', 'Réservoir d’eau à visser', 'Mèche en coton', 'Fenêtre d’affichage ronde 32 mm', 'Rechargeable USB-C'],
       placeholderPrice: false,
       model: 'screen',
       waitlist: true,
@@ -260,7 +261,7 @@ export const productFr: ProductCatalog = {
     {
       id: 'size',
       q: 'Comment s’assemble-t-il ?',
-      a: 'Les pods s’assemblent à l’horizontale avec des connecteurs latéraux. La base d’eau se visse sous le corps supérieur pour le remplissage. Pas d’empilement vertical. Les dimensions exactes se précisent encore.',
+      a: 'Les pods s’assemblent à l’horizontale avec des connecteurs latéraux. La base d’eau se visse sous le corps supérieur pour le remplissage. Pas d’empilement vertical. Un Core mesure environ 134 × 148 mm et 127 mm de haut avec sa base.',
     },
     {
       id: 'material',

@@ -9,7 +9,7 @@ import Shop from '@/components/sections/Shop';
 import Faq from '@/components/sections/Faq';
 import FinalCta from '@/components/sections/FinalCta';
 import JsonLd from '@/components/seo/JsonLd';
-import { buildPageMetadata, DEFAULT_DESCRIPTION, SITE_NAME } from '@/lib/seo';
+import { buildPageMetadata, DEFAULT_DESCRIPTION, DEFAULT_DESCRIPTION_FR, SITE_NAME } from '@/lib/seo';
 import { isLocale } from '@/lib/i18n/paths';
 
 export function generateMetadata({
@@ -25,7 +25,7 @@ export function generateMetadata({
         : `${SITE_NAME} – Modular planters in Montréal`,
     description:
       locale === 'fr'
-        ? "P'tit Pousse est un pot de plantes modulaire éco-responsable fait à Montréal. Les modules s’accrochent côte à côte avec une base d’eau vissée et des mèches en coton."
+        ? DEFAULT_DESCRIPTION_FR
         : DEFAULT_DESCRIPTION,
     path: '/',
     locale,
@@ -37,10 +37,11 @@ export function generateMetadata({
  * Feel it → why → Core/Screen → refill → details → companion → buy → ask → close.
  * Lifestyle gallery and benefits list were cut — they diluted the product story.
  */
-export default function Page() {
+export default function Page({ params }: { params: { locale: string } }) {
+  const locale = isLocale(params.locale) ? params.locale : 'en';
   return (
     <>
-      <JsonLd />
+      <JsonLd locale={locale} />
       <Hero />
       <Context />
       <Anatomy />

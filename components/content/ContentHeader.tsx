@@ -1,4 +1,7 @@
+'use client';
+
 import Link from 'next/link';
+import { useT } from '@/lib/i18n/LocaleProvider';
 
 interface Crumb {
   href?: string;
@@ -16,9 +19,10 @@ export default function ContentHeader({
   lede?: string;
   crumbs: Crumb[];
 }) {
+  const t = useT();
   return (
     <header className="content-hero wrap">
-      <nav className="content-crumbs meta" aria-label="Breadcrumb">
+      <nav className="content-crumbs meta" aria-label={t('Breadcrumb', 'Fil d’Ariane')}>
         {crumbs.map((c, i) => (
           <span key={`${c.label}-${i}`}>
             {i > 0 && <span className="content-crumb-sep" aria-hidden="true"> / </span>}

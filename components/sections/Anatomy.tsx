@@ -9,7 +9,7 @@ import { scrollToY } from '@/lib/lenis';
 import { signals } from '@/lib/signals';
 import { useScene } from '@/lib/use-scene';
 import SectionCta from '@/components/ui/SectionCta';
-import { useProduct } from '@/lib/i18n/LocaleProvider';
+import { useProduct, useT } from '@/lib/i18n/LocaleProvider';
 import type { ModuleKey } from '@/components/three/pot-geometry';
 
 const DIRS: Partial<Record<ModuleKey, [number, number, number]>> = {
@@ -25,6 +25,7 @@ const DIRS: Partial<Record<ModuleKey, [number, number, number]>> = {
  */
 export default function Anatomy() {
   const product = useProduct();
+  const t = useT();
   const s = product.sections.anatomy;
   const [active, setActive] = useState(0);
   const activeRef = useRef(0);
@@ -100,7 +101,7 @@ export default function Anatomy() {
         <div className="pin-sticky anatomy-sticky">
           <div className="wrap explorer">
             <div className="explorer-stage" data-stage-clip>
-              <StageView className="explorer-view" label={`${current.label} module, three-quarter view`}>
+              <StageView className="explorer-view" label={t(`${current.label} module, three-quarter view`, `Module ${current.label}, vue de trois quarts`)}>
                 {scene}
               </StageView>
               <div className="stage-tag">
@@ -111,7 +112,7 @@ export default function Anatomy() {
                 </span>
                 <span>— {current.label}</span>
               </div>
-              <span className="stage-corner" aria-hidden="true">{String(product.modules.length).padStart(2, '0')} modules · horizontal dock</span>
+              <span className="stage-corner" aria-hidden="true">{String(product.modules.length).padStart(2, '0')} {t('modules · horizontal dock', 'modules · assemblage horizontal')}</span>
             </div>
 
             <div className="explorer-copy">

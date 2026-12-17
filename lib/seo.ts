@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { product, fromPriceCents } from '@/lib/product-data';
 import { siteConfig } from '@/lib/site-config';
-import type { Locale } from '@/lib/i18n/ui';
+import { LOCALE_HTML, type Locale } from '@/lib/i18n/ui';
+import { productFr } from '@/lib/i18n/product-fr';
 import { localePath } from '@/lib/i18n/paths';
 
 /** Canonical production origin — matches the Vercel custom domain. */
@@ -21,6 +22,9 @@ export const SITE_NAME_ALIASES = [
 
 export const DEFAULT_DESCRIPTION =
   "P'tit Pousse (spelled P'tit, not Petit) is an eco-friendly modular planter made in Montréal. Pods dock side by side with screw-on water bases and cotton wicks.";
+
+export const DEFAULT_DESCRIPTION_FR =
+  "P'tit Pousse est un pot de plantes modulaire éco-responsable fait à Montréal. Les modules s’accrochent côte à côte avec une base d’eau vissée et des mèches en coton.";
 
 export const OG_IMAGE = {
   url: `${SITE_URL}/images/ptit-pousse-b8-lifestyle-windowsill.webp`,
@@ -111,15 +115,15 @@ export function buildPageMetadata({
   };
 }
 
-export function organizationLd() {
+export function organizationLd(locale: Locale = 'en') {
   return {
     '@type': ['Organization', 'Brand'],
     '@id': `${SITE_URL}/#organization`,
     name: SITE_NAME,
     alternateName: [...SITE_NAME_ALIASES],
     legalName: "P'tit Pousse",
-    slogan: 'A plant that asks for water.',
-    description: DEFAULT_DESCRIPTION,
+    slogan: locale === 'fr' ? 'Une plante qui demande de l’eau.' : 'A plant that asks for water.',
+    description: locale === 'fr' ? DEFAULT_DESCRIPTION_FR : DEFAULT_DESCRIPTION,
     url: SITE_URL,
     email: siteConfig.links.email,
     logo: absoluteUrl('/images/ptit-pousse-b8-lifestyle-windowsill.webp'),
@@ -133,9 +137,9 @@ export function organizationLd() {
   };
 }
 
-export function productLd(variantId: 'A' | 'B') {
-  const v = product.variants.find((x) => x.id === variantId)!;
-  const path = variantId === 'A' ? '/shop/core/' : '/shop/screen/';
+export function productLd(variantId: 'A' | 'B', locale: Locale = 'en') {
+  const v = (locale === 'fr' ? productFr : product).variants.find((x) => x.id === variantId)!;
+  const path = localePath(locale, variantId === 'A' ? '/shop/core/' : '/shop/screen/');
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -155,7 +159,7 @@ export function productLd(variantId: 'A' | 'B') {
       url: absoluteUrl(path),
       priceCurrency: siteConfig.commerce.currency,
       price: (v.priceCents / 100).toFixed(2),
-      availability: v.preorder
+      availability: v.waitlist || v.preorder
         ? 'https://schema.org/PreOrder'
         : 'https://schema.org/InStock',
       seller: { '@id': `${SITE_URL}/#organization` },
@@ -171,8 +175,8 @@ export function articleLd(guide: {
   datePublished: string;
   dateModified: string;
   heroImage: string;
-}) {
-  const path = `/guide/${guide.slug}/`;
+}, locale: Locale = 'en') {
+  const path = localePath(locale, `/guide/${guide.slug}/`);
   return {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -180,20 +184,23 @@ export function articleLd(guide: {
     description: guide.description,
     datePublished: guide.datePublished,
     dateModified: guide.dateModified,
-    author: organizationLd(),
-    publisher: organizationLd(),
+    author: organizationLd(locale),
+    publisher: organizationLd(locale),
     image: absoluteUrl(guide.heroImage),
     mainEntityOfPage: absoluteUrl(path),
-    inLanguage: 'en-CA',
+    inLanguage: LOCALE_HTML[locale],
   };
 }
 
 /** Organization + Product + FAQPage JSON-LD for SEO and AI citation. */
-export function buildJsonLd() {
+export function buildJsonLd(locale: Locale = 'en') {
+  const catalog = locale === 'fr' ? productFr : product;
+  const description = locale === 'fr' ? DEFAULT_DESCRIPTION_FR : DEFAULT_DESCRIPTION;
+  const homeUrl = absoluteUrl(localePath(locale, '/'));
   const fromCents = fromPriceCents();
   const fromPrice = (fromCents / 100).toFixed(2);
 
-  const organization = organizationLd();
+  const organization = organizationLd(locale);
 
   const website = {
     '@type': 'WebSite',
@@ -201,12 +208,12 @@ export function buildJsonLd() {
     url: SITE_URL,
     name: SITE_NAME,
     alternateName: [...SITE_NAME_ALIASES],
-    description: DEFAULT_DESCRIPTION,
+    description,
     publisher: { '@id': `${SITE_URL}/#organization` },
     inLanguage: ['en-CA', 'fr-CA'],
   };
 
-  const products = product.variants.map((v) => ({
+  const products = catalog.variants.map((v) => ({
     '@type': 'Product',
     '@id': `${SITE_URL}/#product-${v.sku.toLowerCase()}`,
     name: v.name,
@@ -228,10 +235,10 @@ export function buildJsonLd() {
     },
     offers: {
       '@type': 'Offer',
-      url: absoluteUrl(v.id === 'A' ? '/shop/core/' : '/shop/screen/'),
+      url: absoluteUrl(localePath(locale, v.id === 'A' ? '/shop/core/' : '/shop/screen/')),
       priceCurrency: siteConfig.commerce.currency,
       price: (v.priceCents / 100).toFixed(2),
-      availability: v.preorder
+      availability: v.waitlist || v.preorder
         ? 'https://schema.org/PreOrder'
         : 'https://schema.org/InStock',
       seller: { '@id': `${SITE_URL}/#organization` },
@@ -248,7 +255,7 @@ export function buildJsonLd() {
   const faq = {
     '@type': 'FAQPage',
     '@id': `${SITE_URL}/#faq`,
-    mainEntity: product.faq.map((item) => ({
+    mainEntity: catalog.faq.map((item) => ({
       '@type': 'Question',
       name: item.q,
       acceptedAnswer: {
@@ -266,9 +273,9 @@ export function buildJsonLd() {
       {
         '@type': 'WebPage',
         '@id': `${SITE_URL}/#webpage`,
-        url: SITE_URL,
-        name: `${SITE_NAME} — A plant that asks for water`,
-        description: DEFAULT_DESCRIPTION,
+        url: homeUrl,
+        name: `${SITE_NAME} — ${locale === 'fr' ? 'Une plante qui demande de l’eau' : 'A plant that asks for water'}`,
+        description,
         isPartOf: { '@id': `${SITE_URL}/#website` },
         about: { '@id': `${SITE_URL}/#organization` },
         primaryImageOfPage: {
@@ -277,13 +284,13 @@ export function buildJsonLd() {
           width: OG_IMAGE.width,
           height: OG_IMAGE.height,
         },
-        inLanguage: 'en-CA',
+        inLanguage: LOCALE_HTML[locale],
       },
       {
         '@type': 'ProductGroup',
         '@id': `${SITE_URL}/#product-group`,
         name: product.name,
-        description: DEFAULT_DESCRIPTION,
+        description,
         brand: { '@type': 'Brand', name: SITE_NAME },
         productGroupID: product.sku,
         variesBy: ['https://schema.org/model'],

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLocale, useUi } from '@/lib/i18n/LocaleProvider';
 import { localePath } from '@/lib/i18n/paths';
+import { localizeError } from '@/lib/i18n/errors';
 import { useStore } from '@/components/store/StoreProvider';
 import WaitlistFields, { emptyWaitlistForm } from '@/components/store/WaitlistFields';
 import PickupCalendar from '@/components/store/PickupCalendar';
@@ -107,7 +108,7 @@ export default function PickupPage() {
       .catch((err) => {
         if (!cancelled) {
           setSlots([]);
-          setError(err instanceof Error ? err.message : 'Could not load slots.');
+          setError(localizeError(locale, err instanceof Error ? err.message : 'Could not load slots.'));
         }
       })
       .finally(() => {
@@ -116,7 +117,7 @@ export default function PickupPage() {
     return () => {
       cancelled = true;
     };
-  }, [date]);
+  }, [date, locale]);
 
   const onPay = async () => {
     if (!slot) {
@@ -142,7 +143,7 @@ export default function PickupPage() {
       if (!res.ok || !data.url) throw new Error(data.error ?? 'Checkout unavailable.');
       window.location.assign(data.url);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Checkout unavailable.');
+      setError(localizeError(locale, err instanceof Error ? err.message : 'Checkout unavailable.'));
       setPending(false);
     }
   };

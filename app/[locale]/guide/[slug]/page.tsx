@@ -6,9 +6,10 @@ import ContentHeader from '@/components/content/ContentHeader';
 import SiteFooter from '@/components/chrome/SiteFooter';
 import PageJsonLd from '@/components/seo/PageJsonLd';
 import { ArrowIcon } from '@/components/ui/Icons';
-import { getGuide, guides } from '@/lib/content/guides';
+import { getGuide, getGuides, guides } from '@/lib/content/guides';
 import { articleLd, buildPageMetadata } from '@/lib/seo';
-import { isLocale, localePath } from '@/lib/i18n/paths';
+import { isLocale, localeHref, localePath } from '@/lib/i18n/paths';
+import { translator } from '@/lib/i18n/ui';
 
 export function generateStaticParams() {
   const locales = ['en', 'fr'] as const;
@@ -20,9 +21,9 @@ export function generateMetadata({
 }: {
   params: { locale: string; slug: string };
 }): Metadata {
-  const guide = getGuide(params.slug);
-  if (!guide) return {};
   const locale = isLocale(params.locale) ? params.locale : 'en';
+  const guide = getGuide(params.slug, locale);
+  if (!guide) return {};
   return buildPageMetadata({
     title: guide.title,
     description: guide.description,
@@ -35,10 +36,11 @@ export function generateMetadata({
 
 export default function GuidePage({ params }: { params: { locale: string; slug: string } }) {
   const locale = isLocale(params.locale) ? params.locale : 'en';
-  const guide = getGuide(params.slug);
+  const t = translator(locale);
+  const guide = getGuide(params.slug, locale);
   if (!guide) notFound();
 
-  const others = guides.filter((g) => g.slug !== guide.slug);
+  const others = getGuides(locale).filter((g) => g.slug !== guide.slug);
 
   const faqLd =
     guide.faq.length > 0
@@ -55,7 +57,7 @@ export default function GuidePage({ params }: { params: { locale: string; slug: 
 
   return (
     <>
-      <PageJsonLd data={articleLd(guide)} />
+      <PageJsonLd data={articleLd(guide, locale)} />
       {faqLd && <PageJsonLd data={faqLd} />}
       <article className="content-page">
         <ContentHeader
@@ -63,7 +65,7 @@ export default function GuidePage({ params }: { params: { locale: string; slug: 
           title={guide.title}
           lede={guide.description}
           crumbs={[
-            { href: localePath(locale, '/'), label: 'Home' },
+            { href: localePath(locale, '/'), label: t('Home', 'Accueil') },
             { href: localePath(locale, '/guide/'), label: 'Guides' },
             { label: guide.title },
           ]}
@@ -80,7 +82,7 @@ export default function GuidePage({ params }: { params: { locale: string; slug: 
               priority
             />
             <figcaption className="meta">
-              {guide.readingMinutes} min read · Updated {guide.dateModified}
+              {guide.readingMinutes} {t('min read · Updated', 'min de lecture · Mis à jour le')} {guide.dateModified}
             </figcaption>
           </figure>
         </div>
@@ -121,26 +123,26 @@ export default function GuidePage({ params }: { params: { locale: string; slug: 
           )}
 
           <p className="content-cta-row">
-            <Link href={guide.cta.href} className="btn btn-primary btn-cta">
+            <Link href={localeHref(locale, guide.cta.href)} className="btn btn-primary btn-cta">
               {guide.cta.label} <ArrowIcon dir="ne" />
             </Link>
             <Link href={localePath(locale, "/guide/")} className="text-link">
-              All guides →
+              {t('All guides →', 'Tous les guides →')}
             </Link>
           </p>
 
-          <h2>Keep reading</h2>
+          <h2>{t('Keep reading', 'À lire ensuite')}</h2>
           <ul className="content-related">
             {others.map((g) => (
               <li key={g.slug}>
-                <Link href={`/guide/${g.slug}/`}>{g.title}</Link>
+                <Link href={localePath(locale, `/guide/${g.slug}/`)}>{g.title}</Link>
               </li>
             ))}
             <li>
-              <Link href={localePath(locale, "/shop/core/")}>Shop Core</Link>
+              <Link href={localePath(locale, "/shop/core/")}>{t('Shop Core', 'Acheter le Core')}</Link>
             </li>
             <li>
-              <Link href={localePath(locale, "/shop/screen/")}>Shop Screen</Link>
+              <Link href={localePath(locale, "/shop/screen/")}>{t('Shop Screen', 'Voir le Screen')}</Link>
             </li>
           </ul>
         </div>

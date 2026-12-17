@@ -4,7 +4,7 @@ import SplitText from '@/components/ui/SplitText';
 import { gsap } from '@/lib/gsap';
 import { useScene } from '@/lib/use-scene';
 import { isTouchUi } from '@/lib/scroll';
-import { useProduct } from '@/lib/i18n/LocaleProvider';
+import { useProduct, useT } from '@/lib/i18n/LocaleProvider';
 
 /**
  * Why it exists. A small window of a room opens to fill the screen, and the
@@ -13,6 +13,7 @@ import { useProduct } from '@/lib/i18n/LocaleProvider';
  */
 export default function Context() {
   const product = useProduct();
+  const t = useT();
   const m = product.manifesto;
   const steps = [m.quote, m.body[0], m.body[1]];
 
@@ -73,7 +74,7 @@ export default function Context() {
         <figure className="context-media">
           <img
             src="/images/ptit-pousse-b8-lifestyle-shelf.webp"
-            alt="P’tit Pousse Core with a living plant on a shelf"
+            alt={t('P’tit Pousse Core with a living plant on a shelf', 'P’tit Pousse Core avec une plante vivante sur une étagère')}
             width={1536}
             height={936}
           />

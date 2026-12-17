@@ -1,15 +1,16 @@
 'use client';
 
-import { useUi, useLocale } from '@/lib/i18n/LocaleProvider';
+import { useLocale, useT, useUi } from '@/lib/i18n/LocaleProvider';
 import { localePath, stripLocale } from '@/lib/i18n/paths';
 import { siteConfig } from '@/lib/site-config';
-import { guides } from '@/lib/content/guides';
+import { getGuides } from '@/lib/content/guides';
 import { ArrowIcon } from '@/components/ui/Icons';
 import { usePathname } from 'next/navigation';
 
 /** Shared colophon — home and every indexable content page. */
 export default function SiteFooter() {
   const ui = useUi();
+  const t = useT();
   const { locale } = useLocale();
   const pathname = usePathname() || '/';
   const { path: bare } = stripLocale(pathname);
@@ -36,11 +37,11 @@ export default function SiteFooter() {
         </div>
 
         <div className="footer-col">
-          <h4>explore</h4>
-          <a href={localePath(locale, '/about/')}>About</a>
-          <a href={localePath(locale, '/press/')}>Press / photos</a>
+          <h4>{t('explore', 'explorer')}</h4>
+          <a href={localePath(locale, '/about/')}>{t('About', 'À propos')}</a>
+          <a href={localePath(locale, '/press/')}>{t('Press / photos', 'Presse / photos')}</a>
           <a href={localePath(locale, '/guide/')}>Guides</a>
-          {guides.slice(0, 2).map((g) => (
+          {getGuides(locale).slice(0, 2).map((g) => (
             <a key={g.slug} href={localePath(locale, `/guide/${g.slug}/`)}>
               {g.title.length > 36 ? `${g.title.slice(0, 34)}…` : g.title}
             </a>

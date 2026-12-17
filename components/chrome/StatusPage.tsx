@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { localePath } from '@/lib/i18n/paths';
+import type { Locale } from '@/lib/i18n/ui';
 
 /**
  * Shared shell for 404 / runtime error / checkout status screens.
@@ -11,12 +13,14 @@ export default function StatusPage({
   body,
   actions,
   code,
+  locale = 'en',
 }: {
   eyebrow: string;
   title: ReactNode;
   body: ReactNode;
   actions?: ReactNode;
   code?: string;
+  locale?: Locale;
 }) {
   return (
     <section className="status-page" aria-labelledby="status-title">
@@ -31,7 +35,7 @@ export default function StatusPage({
         <div className="lede status-body">{body}</div>
         {actions && <div className="status-actions">{actions}</div>}
         <p className="status-brand meta">
-          <Link href="/">P’tit Pousse</Link>
+          <Link href={localePath(locale, '/')}>P’tit Pousse</Link>
           <span aria-hidden="true"> · </span>
           Montréal
         </p>
