@@ -61,6 +61,8 @@ export default function Hero() {
     };
     const parkHome = () => {
       if (stage) gsap.set(stage, { x: 0, y: 0, scale: 1 });
+      // Touch path fades the Climate badge for the dims beat — restore on leave.
+      gsap.set('.hero-climate', { autoAlpha: 1 });
     };
 
     const scrub = touch ? 0.35 : true;
@@ -81,27 +83,35 @@ export default function Hero() {
 
     if (touch) {
       // Headline exits; pot eases toward mid-frame (not desktop's full centre chase);
-      // dims hold until the pin ends — no empty dead zone after they fade.
+      // dims + lifted pot hold until the pin ends — parkHome resets on leave.
+      // Do not drop the stage mid-pin: that left dims at the top and an empty frame.
       tl.fromTo('.hero-out', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -20, duration: 0.18 }, 0)
         .fromTo('.hero-title .line-out', { yPercent: 0 }, { yPercent: -112, duration: 0.32, stagger: 0.05, ease: 'power2.in' }, 0.02)
         .to('.hero-title', { autoAlpha: 0, duration: 0.08 }, 0.4)
+        .fromTo('.hero-climate', { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.08 }, 0.42)
         .fromTo('.hero-stage',
           { y: 0, scale: 1 },
           {
-            // Pull up toward the vacated headline, not a full viewport centre leap.
+            // Park the pot under the dim callouts (upper-mid), not a full centre leap.
             y: () => {
-              const lift = centre().y;
-              return Number.isFinite(lift) ? Math.min(0, lift * 0.55) : -window.innerHeight * 0.12;
+              const r = slot.getBoundingClientRect();
+              const target = window.innerHeight * 0.4;
+              const lift = target - (r.top + r.height / 2);
+              return Number.isFinite(lift) ? Math.min(0, lift) : -window.innerHeight * 0.18;
             },
-            scale: 1.22,
+            scale: 1.32,
             duration: 0.5,
             ease: 'power2.inOut',
           }, 0.08)
         .fromTo('.hero-dims', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1 }, 0.48)
         .fromTo('.dim-rule', { scaleX: 0 }, { scaleX: 1, duration: 0.2, stagger: 0.05, ease: 'power2.out' }, 0.5)
         .fromTo('.dim .wm .w', { yPercent: 110 }, { yPercent: 0, duration: 0.18, stagger: 0.02, ease: 'power3.out' }, 0.54)
-        .to('.hero-stage', { y: 0, scale: 1, duration: 0.18, ease: 'power2.in' }, 0.82)
-        .to({}, { duration: 0.12 });
+        // Hold the poster frame, then dismiss pot + dims together — never leave
+        // dims up with the stage already parked in its lower slot.
+        .to({}, { duration: 0.22 })
+        .to('.hero-dims', { autoAlpha: 0, duration: 0.1, ease: 'power1.in' }, 0.86)
+        .to('.hero-stage', { y: 0, scale: 1, duration: 0.12, ease: 'power2.in' }, 0.86)
+        .to('.hero-climate', { autoAlpha: 1, duration: 0.08 }, 0.9);
     } else {
       tl.fromTo('.hero-out', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -28, duration: 0.16 }, 0)
         .fromTo('.hero-title .line-out', { yPercent: 0 }, { yPercent: -112, duration: 0.28, stagger: 0.06, ease: 'power2.in' }, 0.02)
