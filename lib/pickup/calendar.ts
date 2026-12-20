@@ -6,25 +6,52 @@ function calendarDate(date: Date) {
   return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
 }
 
-export function pickupCalendarUrl(start: Date, orderId: string, locale: Locale) {
+function calendarText(value: string) {
+  return value.replace(/\\/g, '\\\\').replace(/\r\n|\r|\n/g, '\\n').replace(/[,;]/g, '\\$&');
+}
+
+function foldCalendarLine(line: string) {
+  let folded = '';
+  let bytes = 0;
+  for (const character of line) {
+    const length = Buffer.byteLength(character);
+    if (bytes + length > 75) {
+      folded += '\r\n ';
+      bytes = 1;
+    }
+    folded += character;
+    bytes += length;
+  }
+  return folded;
+}
+
+export function pickupCalendar({
+  start, orderId, locale, createdAt, address, instructions,
+}: {
+  start: Date;
+  orderId: string;
+  locale: Locale;
+  createdAt: Date;
+  address?: string;
+  instructions?: string;
+}) {
   const end = new Date(start.getTime() + SLOT_MINUTES * 60_000);
   const uid = createHash('sha256').update(orderId).digest('hex').slice(0, 32);
   const title = locale === 'fr' ? 'Ramassage P’tit Pousse' : 'P’tit Pousse pickup';
-  const calendar = [
+  return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     'PRODID:-//P’tit Pousse//Pickup Calendar//EN',
     'BEGIN:VEVENT',
     `UID:${uid}@ptit-pousse.com`,
-    `DTSTAMP:${calendarDate(new Date())}`,
+    `DTSTAMP:${calendarDate(createdAt)}`,
     `DTSTART:${calendarDate(start)}`,
     `DTEND:${calendarDate(end)}`,
     `SUMMARY:${title}`,
-    'LOCATION:Montréal',
+    `LOCATION:${calendarText(address || 'Montréal')}`,
+    ...(instructions ? [`DESCRIPTION:${calendarText(instructions)}`] : []),
     'END:VEVENT',
     'END:VCALENDAR',
     '',
-  ].join('\r\n');
-
-  return `data:text/calendar;charset=utf-8,${encodeURIComponent(calendar)}`;
+  ].map(foldCalendarLine).join('\r\n');
 }

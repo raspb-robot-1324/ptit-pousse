@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import type Stripe from 'stripe';
 import { getStripe } from '@/lib/stripe';
 import { getSupabase } from '@/lib/supabase/server';
+import { sendPickupEmail } from '@/lib/pickup/send-email';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,9 +27,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid signature.' }, { status: 400 });
   }
 
-  if (event.type === 'checkout.session.completed') {
-    const session = event.data.object as Stripe.Checkout.Session;
-    await persistFromSession(session);
+  if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
+    const session = event.data.object;
+    if (session.payment_status !== 'unpaid') {
+      try {
+        await persistFromSession(session);
+      } catch (err) {
+        console.error('[stripe webhook] could not process checkout', err);
+        return NextResponse.json({ error: 'Could not process checkout.' }, { status: 500 });
+      }
+    }
   }
 
   return NextResponse.json({ received: true });
@@ -36,11 +44,8 @@ export async function POST(req: NextRequest) {
 
 async function persistFromSession(session: Stripe.Checkout.Session) {
   const meta = session.metadata ?? {};
-  const email =
-    session.customer_details?.email ??
-    session.customer_email ??
-    meta.wl_email ??
-    '';
+  const checkoutEmail = session.customer_details?.email ?? session.customer_email;
+  const email = checkoutEmail ?? meta.wl_email ?? '';
   if (!email) return;
 
   const sb = getSupabase();
@@ -58,9 +63,37 @@ async function persistFromSession(session: Stripe.Checkout.Session) {
         items_summary: meta.items ?? '',
         status: 'confirmed',
       },
-      { onConflict: 'stripe_session_id' },
+      { onConflict: 'stripe_session_id', ignoreDuplicates: true },
     );
-    if (error) console.error('[stripe webhook] booking', error);
+    if (error) throw error;
+
+    const apiKey = process.env.RESEND_API_KEY?.trim();
+    if (apiKey && checkoutEmail && session.payment_status === 'paid') {
+      const { data: booking, error: readError } = await sb.from('pickup_bookings')
+        .select('starts_at, status, confirmation_email_sent_at')
+        .eq('stripe_session_id', session.id)
+        .single();
+      if (readError) throw readError;
+
+      if (booking.status === 'confirmed' && !booking.confirmation_email_sent_at) {
+        const fr = meta.checkout_locale
+          ? meta.checkout_locale === 'fr'
+          : session.locale === 'fr' || Boolean(session.success_url?.includes('/fr/checkout/success'));
+        await sendPickupEmail({
+          apiKey,
+          recipient: checkoutEmail,
+          start: new Date(booking.starts_at),
+          createdAt: new Date(session.created * 1000),
+          orderId: session.id,
+          locale: fr ? 'fr' : 'en',
+        });
+        const { error: updateError } = await sb.from('pickup_bookings')
+          .update({ confirmation_email_sent_at: new Date().toISOString() })
+          .eq('stripe_session_id', session.id)
+          .is('confirmation_email_sent_at', null);
+        if (updateError) throw updateError;
+      }
+    }
   }
 
   if (meta.wl === '1' && meta.wl_email) {

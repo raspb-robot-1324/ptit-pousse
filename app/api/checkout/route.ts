@@ -121,6 +121,7 @@ export async function POST(req: NextRequest) {
   try {
     const session = await getStripe().checkout.sessions.create({
       mode: 'payment',
+      locale,
       line_items: lineItems,
       shipping_options: [
         {
@@ -145,6 +146,7 @@ export async function POST(req: NextRequest) {
       phone_number_collection: { enabled: true },
       automatic_tax: { enabled: process.env.STRIPE_AUTOMATIC_TAX === 'true' },
       metadata: {
+        checkout_locale: locale,
         shipping: tier.id,
         items: [...qtyByVariant].map(([id, qty]) => `${id}×${qty}`).join(', '),
         ...(pickupAtIso ? { pickupAt: pickupAtIso } : {}),

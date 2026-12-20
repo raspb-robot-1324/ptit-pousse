@@ -6,7 +6,8 @@ import SiteFooter from '@/components/chrome/SiteFooter';
 import { ArrowIcon } from '@/components/ui/Icons';
 import { getStripe } from '@/lib/stripe';
 import { isLocale, localePath } from '@/lib/i18n/paths';
-import { pickupCalendarUrl } from '@/lib/pickup/calendar';
+import { pickupCalendar } from '@/lib/pickup/calendar';
+import { pickupDetails } from '@/lib/pickup/details';
 import { getTorontoParts } from '@/lib/pickup/hours';
 
 export const dynamic = 'force-dynamic';
@@ -39,13 +40,22 @@ export default async function CheckoutSuccess({
 }) {
   const locale = isLocale(params.locale) ? params.locale : 'en';
   const session = await loadSession(searchParams.session_id);
-  const confirmed = session?.status === 'complete';
+  const confirmed = session?.status === 'complete' && session.payment_status !== 'unpaid';
+  const pending = session?.status === 'complete' && session.payment_status === 'unpaid';
   const meta = session?.metadata ?? {};
   const pickupDate = meta.shipping === 'mtl' && meta.pickupAt ? new Date(meta.pickupAt) : null;
   const pickup = pickupDate && Number.isFinite(pickupDate.getTime()) ? pickupDate : null;
-  const calendarUrl = confirmed && pickup && session.payment_status === 'paid'
-    ? pickupCalendarUrl(pickup, session.id, locale)
+  const details = pickupDetails(locale);
+  const calendar = confirmed && pickup && session.payment_status === 'paid'
+    ? pickupCalendar({
+        start: pickup,
+        orderId: session.id,
+        locale,
+        createdAt: new Date(session.created * 1000),
+        ...details,
+      })
     : null;
+  const calendarUrl = calendar && `data:text/calendar;charset=utf-8,${encodeURIComponent(calendar)}`;
   const hasWaitlist = meta.wl === '1';
 
   return (
@@ -77,6 +87,8 @@ export default async function CheckoutSuccess({
                   <>Every module is made in Montréal, so we will write again when yours ships.</>
                 )}
               </p>
+              {calendar && details.address && <p>{details.address}</p>}
+              {calendar && details.instructions && <p>{details.instructions}</p>}
               {hasWaitlist && (
                 <p>
                   Your Screen is on the <strong>waitlist</strong> — we will write at launch (not charged today).
@@ -116,6 +128,16 @@ export default async function CheckoutSuccess({
                 Read a guide →
               </Link>
             </>
+          }
+        />
+      ) : pending ? (
+        <StatusPage
+          eyebrow={locale === 'fr' ? 'Commande reçue' : 'Order received'}
+          title={locale === 'fr' ? 'Paiement en cours' : 'Payment pending'}
+          body={
+            <p>{locale === 'fr'
+              ? 'Stripe traite votre paiement.'
+              : 'Stripe is processing your payment.'}</p>
           }
         />
       ) : (

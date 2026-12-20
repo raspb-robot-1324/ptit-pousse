@@ -1,3 +1,8 @@
+# Excluded from git (kept on disk only)
+video/
+face-companion-app/
+supabase/migrations/
+
 # Dependencies & build
 node_modules/
 .next/
