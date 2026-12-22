@@ -19,6 +19,8 @@ interface CheckoutBody {
   locale?: unknown;
   pickupAt?: unknown;
   waitlist?: unknown;
+  /** 'v2' when the order comes from the new site, so Stripe returns shoppers there. */
+  site?: unknown;
 }
 
 /**
@@ -117,6 +119,7 @@ export async function POST(req: NextRequest) {
 
   const origin = req.nextUrl.origin;
   const countries = tier.countries as readonly Country[];
+  const base = body.site === 'v2' ? `${origin}/v2/${locale}` : `${origin}${locale === 'fr' ? '/fr' : ''}`;
 
   try {
     const session = await getStripe().checkout.sessions.create({
@@ -152,8 +155,8 @@ export async function POST(req: NextRequest) {
         ...(pickupAtIso ? { pickupAt: pickupAtIso } : {}),
         ...waitlistMeta,
       },
-      success_url: `${origin}${locale === 'fr' ? '/fr' : ''}/checkout/success/?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}${locale === 'fr' ? '/fr' : ''}/checkout/cancel/`,
+      success_url: `${base}/checkout/success/?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${base}/checkout/cancel/`,
     });
 
     if (!session.url) throw new Error('Stripe returned no checkout URL');
