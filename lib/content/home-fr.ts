@@ -41,5 +41,5 @@ export const homeFr: Record<string, string> = {
   endLead: 'Les belles choses poussent lentement.',
   endP: 'Achetez un pot, mettez-y une plante, et voyez comment ça va.',
   m1: 'Tout sur le Core', m2: 'Tout sur le Screen',
-  f1: 'À propos', f2: 'Guides', f3: 'Presse et photos', f4: 'Nous écrire', f5: 'Conçu et fabriqué à Montréal, Québec.',
+  f1: 'À propos', f2: 'Guides', f3: 'Presse et photos', f6: 'Retours', f7: 'Confidentialité', f4: 'Nous écrire', f5: 'Conçu et fabriqué à Montréal, Québec.',
 };

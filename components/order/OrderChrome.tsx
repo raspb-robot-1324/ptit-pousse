@@ -88,6 +88,8 @@ export function OrderFooter() {
         <a href={localePath(locale, '/about/')}>{fr ? 'À propos' : 'About'}</a>
         <a href={localePath(locale, '/guide/')}>Guides</a>
         <a href={localePath(locale, '/press/')}>{fr ? 'Presse et photos' : 'Press and photos'}</a>
+        <a href={localePath(locale, '/returns/')}>{fr ? 'Retours' : 'Returns'}</a>
+        <a href={localePath(locale, '/privacy/')}>{fr ? 'Confidentialité' : 'Privacy'}</a>
         <a href={siteConfig.links.instagram} target="_blank" rel="noreferrer">Instagram</a>
         <a href={`mailto:${siteConfig.links.email}`}>{fr ? 'Nous écrire' : 'Email us'}</a>
       </nav>

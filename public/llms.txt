@@ -33,7 +33,7 @@ The name is spelled P'tit Pousse, with an apostrophe after the P. People also wr
 - Pickup in Montréal is free, and you choose the time at checkout
 - Tracked shipping: CAD $14 to Canada, CAD $22 to the United States
 - Payment is by Stripe, in Canadian dollars. Taxes, if any, show at checkout
-- Returns: unused pots within 14 days of delivery or pickup. The buyer pays return shipping or drops off free in Montréal; original shipping is not refunded. Broken, defective or wrong pots are replaced or refunded for free
+- [Returns](https://www.ptit-pousse.com/returns/): unused pots within 14 days of delivery or pickup. The buyer pays return shipping or drops off free in Montréal; original shipping is not refunded. Broken, defective or wrong pots are replaced or refunded for free
 - 1% of revenue goes to permanent carbon removal through Stripe Climate
 
 ## Guides
@@ -47,6 +47,7 @@ The name is spelled P'tit Pousse, with an apostrophe after the P. People also wr
 - [Our story](https://www.ptit-pousse.com/about/): who makes it and why
 - [Press and photos](https://www.ptit-pousse.com/press/): cutouts, scenes and the logo. The pictures are 3D renders of the real model
 - [Common questions](https://www.ptit-pousse.com/#faq)
+- [Privacy policy](https://www.ptit-pousse.com/privacy/)
 - Email: ptit.pousse.official@gmail.com
 - [Instagram](https://www.instagram.com/ptit_pousse_official/), [LinkedIn](https://www.linkedin.com/company/p-tit-pousse)
 

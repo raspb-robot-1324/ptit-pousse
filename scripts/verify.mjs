@@ -34,7 +34,7 @@ for (const [lang, price] of [['en', '$19.99'], ['en', '2 for $34.99'], ['en', '3
 /* ---------------------------------------------------------------- search and sharing */
 
 const SITE = 'https://www.ptit-pousse.com';
-const paths = ['', '/shop/core', '/shop/screen', '/about', '/guide', '/guide/watering-without-an-app', '/guide/desk-plants-small-spaces', '/guide/modular-planter-vs-smart-pot', '/press', '/waitlist'];
+const paths = ['', '/shop/core', '/shop/screen', '/about', '/guide', '/guide/watering-without-an-app', '/guide/desk-plants-small-spaces', '/guide/modular-planter-vs-smart-pot', '/press', '/waitlist', '/returns', '/privacy'];
 const sitemap = readFileSync(join(app, 'sitemap.xml.body'), 'utf8'), titles = new Set();
 for (const p of paths) for (const lang of ['en', 'fr']) {
   const h = page(lang + p), url = `${SITE}${lang === 'fr' ? '/fr' : ''}${p}/`, where = `${lang}${p}`;

@@ -158,6 +158,7 @@ export function productLd(variantId: 'A' | 'B', locale: Locale) {
           applicableCountry: ['CA', 'US'],
           returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
           merchantReturnDays: 14,
+          merchantReturnLink: absoluteUrl(localePath(locale, '/returns/')),
           returnMethod: 'https://schema.org/ReturnByMail',
           returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility',
           itemDefectReturnFees: 'https://schema.org/FreeReturn',
