@@ -1,138 +1,92 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import ContentHeader from '@/components/content/ContentHeader';
-import AddToCartButton from '@/components/content/AddToCartButton';
-import ProductStage from '@/components/content/ProductStage';
-import SiteFooter from '@/components/chrome/SiteFooter';
+import BuyCore from '@/components/order/BuyCore';
+import Band, { Lines, Questions } from '@/components/order/Band';
+import Photo from '@/components/order/Photo';
+import PotViews from '@/components/order/PotViews';
+import { localePath } from '@/lib/i18n/paths';
+import type { Locale } from '@/lib/i18n/ui';
+import { buildPageMetadata, breadcrumbLd, faqLd, graphLd, productLd } from '@/lib/seo';
 import PageJsonLd from '@/components/seo/PageJsonLd';
-import { product } from '@/lib/product-data';
-import { siteConfig } from '@/lib/site-config';
-import { buildPageMetadata, productLd } from '@/lib/seo';
-import { isLocale, localePath } from '@/lib/i18n/paths';
 
-const variant = product.variants.find((v) => v.id === 'A')!;
-const price = (variant.priceCents / 100).toFixed(2);
+type Props = { params: { locale: Locale } };
 
-export function generateMetadata({
-  params,
-}: {
-  params: { locale: string };
-}): Metadata {
-  const locale = isLocale(params.locale) ? params.locale : 'en';
-  return buildPageMetadata({
-    title:
-      locale === 'fr'
-        ? 'Core — pot modulaire'
-        : 'Core — modular planter',
-    description:
-      locale === 'fr'
-        ? 'P’tit Pousse Core : un pot modulaire éco-responsable avec réservoir vissé, mèche en coton et connecteurs latéraux. Fait à Montréal à partir de 19,99 $ CAD.'
-        : 'P’tit Pousse Core: an eco-friendly modular planter with a screw-on water reservoir, cotton wick, and horizontal side connectors. Made in Montréal from CAD $19.99.',
-    path: '/shop/core/',
-    locale,
-    image: {
-      url: siteConfig.plates.core,
-      alt: 'P’tit Pousse Core — modular planter',
-      width: 900,
-      height: 900,
-    },
-  });
+export function generateMetadata({ params: { locale } }: Props): Metadata {
+  const copy = locale === 'fr'
+    ? { title: 'Core, un pot auto-arrosant à 19,99 $', description: 'Un pot modulaire avec une base d’eau à visser et une mèche en coton. De 30 à 40 jours d’eau pour une plante ordinaire. Fait à Montréal, livré au Canada et aux États-Unis.' }
+    : { title: 'Core, a self-watering planter for $19.99', description: 'A modular planter with a screw-on water base and a cotton wick. 30 to 40 days of water for an average plant. Made in Montréal, ships to Canada and the US.' };
+  return buildPageMetadata({ ...copy, locale, path: '/shop/core/', image: 'core' });
 }
 
-export default function CoreProductPage({ params }: { params: { locale: string } }) {
-  const locale = isLocale(params.locale) ? params.locale : 'en';
-  const coreModule = product.modules.find((m) => m.id === 'core')!;
-
+export default function CorePage({ params }: Props) {
+  const { locale } = params;
+  const fr = locale === 'fr';
+  const specs = fr
+    ? [['Taille', '14,8 cm de large, 13,4 cm de profond et 12,7 cm de haut'], ['Ouverture', '11,7 cm'], ['Terre', 'Environ 6 cm de profond, un demi-litre'], ['Eau', 'Base d’environ 200 ml. De 30 à 40 jours par plein, pour une plante ordinaire'], ['Remplissage', 'Par le rebord ou base à visser'], ['Arrosage', 'Mèche en coton'], ['Assemblage', 'Rails latéraux, côte à côte'], ['Matière', 'PLA éco-responsable'], ['Fabrication', 'Montréal, Québec']]
+    : [['Size', '14.8 cm wide, 13.4 cm deep and 12.7 cm tall'], ['Opening', '11.7 cm across'], ['Soil', 'About 6 cm deep, half a litre'], ['Water', 'The base holds about 200 ml. 30 to 40 days per fill, for an average plant'], ['Filling', 'Through the rim, or screw-on base'], ['Watering', 'Cotton wick'], ['Joining', 'Side rails, side by side'], ['Material', 'Eco-friendly PLA'], ['Made in', 'Montréal, Québec']];
+  const questions = fr
+    ? [
+        { q: 'Quelles plantes conviennent ?', a: 'De petites plantes aux racines peu profondes, comme un jeune pothos ou un pépéromia. La terre fait environ 6 cm de profond et l’ouverture, 11,7 cm.' },
+        { q: 'Est-ce que le Core a besoin du Screen ?', a: 'Non. C’est un pot complet, sans électronique. Un Screen pourra se fixer à côté plus tard, sur les mêmes rails.' },
+        { q: 'Peut-on empiler les pots ?', a: 'Non. Ils se relient seulement côte à côte, et chacun garde son eau.' },
+        { q: 'Comment est-il expédié ?', a: 'Chaque pot est expédié séparément. Le ramassage à Montréal est gratuit et vous choisissez l’heure.' },
+      ]
+    : [
+        { q: 'Which plants fit?', a: 'Small plants with shallow roots, like a young pothos or a peperomia. The soil is about 6 cm deep and the opening is 11.7 cm across.' },
+        { q: 'Does Core need a Screen?', a: 'No. It is a complete pot with no electronics. A Screen can dock beside it later, on the same rails.' },
+        { q: 'Can I stack them?', a: 'No. Pots join side by side only, and each keeps its own water.' },
+        { q: 'How does it ship?', a: 'We ship each pot separately. Montréal pickup is free, and you choose the time.' },
+      ];
   return (
     <>
-      <PageJsonLd data={productLd('A')} />
-      <article className="content-page">
-        <ContentHeader
-          eyebrow="Shop · Core"
-          title="Core — the pot that started it."
-          lede={variant.blurb}
-          crumbs={[
-            { href: localePath(locale, '/'), label: 'Home' },
-            { href: `${localePath(locale, '/')}#shop`, label: 'Shop' },
-            { label: 'Core' },
+      <PageJsonLd data={graphLd(locale, productLd('A', locale), faqLd(questions), breadcrumbLd(locale, [['Core', '/shop/core/']]))} />
+      <Band ground="sky" first className="p-product">
+        <div className="p-buy">
+          <h1 className="p-big">Core</h1>
+          <p className="p-lede">{fr ? 'Un pot qui arrose une plante ordinaire pendant 30 à 40 jours, petit à petit.' : 'A pot that waters an average plant for 30 to 40 days, bit by bit.'}</p>
+          <BuyCore />
+          <p>{fr ? 'Ramassage gratuit à Montréal, ou livraison suivie au Canada et aux États-Unis. Les taxes, s’il y a lieu, s’affichent au paiement.' : 'Free pickup in Montréal, or tracked shipping to Canada and the US. Taxes, if any, show at checkout.'}</p>
+        </div>
+        <PotViews
+          label={fr ? 'Vues du pot' : 'Views of the pot'}
+          views={[
+            { photo: 'cut-core-shadow', name: fr ? 'Devant' : 'Front', alt: fr ? 'Le Core avec une plante verte' : 'Core with a green plant' },
+            { photo: 'cut-open', name: fr ? 'Base retirée' : 'Base off', alt: fr ? 'Le Core soulevé au-dessus de sa base, mèches visibles' : 'Core lifted off its base, showing the cotton wicks' },
+            { photo: 'cut-top', name: fr ? 'Dessus' : 'Top', alt: fr ? 'Le Core vu du dessus, avec les trous du rebord' : 'Core from above, showing the holes in the rim' },
           ]}
         />
+      </Band>
 
-        <div className="wrap product-page-grid">
-          <figure className="product-page-media">
-            <ProductStage
-              variant="A"
-              label="P’tit Pousse Core — modular planter with screw-on reservoir"
-            />
-          </figure>
-
-          <div className="product-page-buy">
-            <p className="product-page-price">
-              <b>CAD ${price}</b>
-              <span className="meta"> · {siteConfig.commerce.taxNote}</span>
-            </p>
-            <AddToCartButton variantId="A" />
-            <p className="meta product-page-note">{product.shippingCopy}</p>
-            <ul className="product-page-includes">
-              {variant.includes.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-            <p className="content-cta-row">
-              <Link href={localePath(locale, "/shop/screen/")} className="text-link">
-                Add Screen later →
-              </Link>
-              <Link href={localePath(locale, "/guide/modular-planter-vs-smart-pot/")} className="text-link">
-                vs smart pots →
-              </Link>
-            </p>
-          </div>
+      <Band ground="cream" className="p-duo p-flip">
+        <Photo name="rim" sizes="(min-width: 861px) 55vw, 100vw" alt={fr ? 'De l’eau versée dans un trou du rebord' : 'Water pouring into a hole in the rim'} />
+        <div className="p-text">
+          <Lines lines={fr ? ['Versez dans', 'le rebord'] : ['Pour it in', 'at the rim']} />
+          <p>{fr ? 'L’eau descend dans la paroi jusqu’à la base, sous la terre. La mèche en coton la remonte ensuite vers les racines.' : 'Water runs down inside the wall to the base, under the soil. The cotton wick then draws it back up to the roots.'}</p>
+          <p>{fr ? 'Vous préférez le robinet ? Dévissez la base, remplissez-la et revissez-la.' : 'Prefer the sink? Unscrew the base, fill it and screw it back on.'}</p>
         </div>
+      </Band>
 
-        <div className="wrap content-body product-page-copy">
-          <h2>{coreModule.title}</h2>
-          <p>{coreModule.body}</p>
-
-          <h2>Specifications</h2>
-          <table className="content-table">
-            <tbody>
-              {product.specs
-                .filter((s) => !s.placeholder)
-                .map((s) => (
-                  <tr key={s.id}>
-                    <th scope="row">{s.label}</th>
-                    <td>{s.value}</td>
-                  </tr>
-                ))}
-              <tr>
-                <th scope="row">Made in</th>
-                <td>Montréal, Québec · eco-friendly PLA</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <h2>Who it is for</h2>
-          <p>
-            Start here if you want a complete planter without electronics. Core holds soil and water on its own — screw
-            off the base to refill, cotton wick through the holes. When you want the companion face, the Screen docks
-            beside it on the same connectors — no adapter, no stacking, no replacing the pot.
-          </p>
-
-          <h2>Related</h2>
-          <ul className="content-related">
-            <li>
-              <Link href={localePath(locale, "/shop/screen/")}>Screen</Link>
-            </li>
-            <li>
-              <Link href={localePath(locale, "/guide/desk-plants-small-spaces/")}>Desk plants for small spaces</Link>
-            </li>
-            <li>
-              <Link href={localePath(locale, "/about/")}>About P’tit Pousse</Link>
-            </li>
-          </ul>
+      <Band ground="sun" className="p-specs">
+        <div>
+          <Lines lines={fr ? ['Dans', 'la boîte'] : ['In', 'the box']} />
+          <ul className="p-box">{(fr ? ['Un pot Core', 'Une base à visser', 'Une mèche en coton'] : ['One Core pot', 'One screw-on base', 'One cotton wick']).map((t) => <li key={t}>{t}</li>)}</ul>
+          <p>{fr ? 'La plante et la terre ne sont pas incluses.' : 'Plant and soil are not included.'}</p>
         </div>
-      </article>
-      <SiteFooter />
+        <dl>{specs.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      </Band>
+
+      <Band ground="pink" className="p-faq">
+        <Lines lines={fr ? ['Bon à', 'savoir'] : ['Good', 'to know']} />
+        <Questions items={questions} />
+      </Band>
+
+      <Band ground="lilac" className="p-cross">
+        <div>
+          <Lines lines={fr ? ['Envie d’un', 'visage ?'] : ['Want one', 'with a face?']} />
+          <p>{fr ? 'Le Screen est le même genre de pot, avec un petit écran rond.' : 'Screen is the same kind of pot, with a small round display.'}</p>
+          <div className="o-actions"><a className="o-btn o-dark" href={localePath(locale, '/shop/screen/')}>{fr ? 'Découvrir le Screen' : 'Meet Screen'}</a><a className="o-link" href={localePath(locale, '/guide/watering-without-an-app/')}>{fr ? 'Arroser avec une mèche' : 'How the wick works'}</a></div>
+        </div>
+        <Photo name="cut-screen" sizes="(min-width: 861px) 36vw, 80vw" />
+      </Band>
     </>
   );
 }

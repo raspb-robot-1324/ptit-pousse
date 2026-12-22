@@ -1,151 +1,82 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import ContentHeader from '@/components/content/ContentHeader';
-import SiteFooter from '@/components/chrome/SiteFooter';
+import Band, { Lines, Questions } from '@/components/order/Band';
+import Photo from '@/components/order/Photo';
+import { readingMinutes, v2Guide, v2Guides } from '@/lib/content/v2-guides';
+import { localePath } from '@/lib/i18n/paths';
+import type { Locale } from '@/lib/i18n/ui';
+import { buildPageMetadata, articleLd, breadcrumbLd, faqLd, graphLd } from '@/lib/seo';
 import PageJsonLd from '@/components/seo/PageJsonLd';
-import { ArrowIcon } from '@/components/ui/Icons';
-import { getGuide, guides } from '@/lib/content/guides';
-import { articleLd, buildPageMetadata } from '@/lib/seo';
-import { isLocale, localePath } from '@/lib/i18n/paths';
 
-export function generateStaticParams() {
-  const locales = ['en', 'fr'] as const;
-  return locales.flatMap((locale) => guides.map((g) => ({ locale, slug: g.slug })));
+type Props = { params: { locale: Locale; slug: string } };
+
+export const generateStaticParams = () => (['en', 'fr'] as const).flatMap((locale) => v2Guides(locale).map((g) => ({ locale, slug: g.slug })));
+
+export function generateMetadata({ params: { locale, slug } }: Props): Metadata {
+  const g = v2Guide(locale, slug);
+  return g ? buildPageMetadata({ title: g.title, description: g.description, path: `/guide/${g.slug}/`, locale, image: g.slug, imageAlt: g.photoAlt, type: 'article' }) : {};
 }
 
-export function generateMetadata({
-  params,
-}: {
-  params: { locale: string; slug: string };
-}): Metadata {
-  const guide = getGuide(params.slug);
-  if (!guide) return {};
-  const locale = isLocale(params.locale) ? params.locale : 'en';
-  return buildPageMetadata({
-    title: guide.title,
-    description: guide.description,
-    path: `/guide/${guide.slug}/`,
-    locale,
-    type: 'article',
-    image: { url: guide.heroImage, alt: guide.heroAlt },
-  });
-}
-
-export default function GuidePage({ params }: { params: { locale: string; slug: string } }) {
-  const locale = isLocale(params.locale) ? params.locale : 'en';
-  const guide = getGuide(params.slug);
-  if (!guide) notFound();
-
-  const others = guides.filter((g) => g.slug !== guide.slug);
-
-  const faqLd =
-    guide.faq.length > 0
-      ? {
-          '@context': 'https://schema.org',
-          '@type': 'FAQPage',
-          mainEntity: guide.faq.map((item) => ({
-            '@type': 'Question',
-            name: item.q,
-            acceptedAnswer: { '@type': 'Answer', text: item.a },
-          })),
-        }
-      : null;
+export default function GuidePage({ params }: Props) {
+  const { locale } = params;
+  const fr = locale === 'fr';
+  const g = v2Guide(locale, params.slug);
+  if (!g) notFound();
+  const id = (i: number) => `s${i + 1}`;
 
   return (
-    <>
-      <PageJsonLd data={articleLd(guide)} />
-      {faqLd && <PageJsonLd data={faqLd} />}
-      <article className="content-page">
-        <ContentHeader
-          eyebrow={guide.eyebrow}
-          title={guide.title}
-          lede={guide.description}
-          crumbs={[
-            { href: localePath(locale, '/'), label: 'Home' },
-            { href: localePath(locale, '/guide/'), label: 'Guides' },
-            { label: guide.title },
-          ]}
-        />
-
-        <div className="wrap">
-          <figure className="guide-hero-fig">
-            <Image
-              src={guide.heroImage}
-              alt={guide.heroAlt}
-              width={1536}
-              height={936}
-              sizes="100vw"
-              priority
-            />
-            <figcaption className="meta">
-              {guide.readingMinutes} min read · Updated {guide.dateModified}
-            </figcaption>
-          </figure>
+    <article>
+      <PageJsonLd data={graphLd(locale, articleLd(locale, g), faqLd(g.faq), breadcrumbLd(locale, [['Guides', '/guide/'], [g.title, `/guide/${g.slug}/`]]))} />
+      <Band ground={g.ground} first className="p-guide-hero">
+        <div>
+          <a className="o-link" href={localePath(locale, '/guide/')}>{fr ? 'Tous les guides' : 'All guides'}</a>
+          <h1 className="p-big">{g.title}</h1>
+          <p className="p-lede">{g.description}</p>
+          <p className="p-min">{readingMinutes(g)} min</p>
         </div>
+        <Photo name={g.photo} alt={g.photoAlt} sizes="(min-width: 861px) 52vw, 100vw" priority />
+      </Band>
 
-        <div className="wrap content-body guide-body">
-          {guide.intro.map((p) => (
-            <p key={p.slice(0, 48)}>{p}</p>
-          ))}
-
-          {guide.sections.map((section) => (
-            <section key={section.heading}>
-              <h2>{section.heading}</h2>
-              {section.paragraphs.map((p) => (
-                <p key={p.slice(0, 48)}>{p}</p>
-              ))}
-              {section.list && (
-                <ul>
-                  {section.list.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
+      <div className="p-read o-cream">
+        <nav aria-label={fr ? 'Dans ce guide' : 'In this guide'}>
+          <ol>{g.sections.map((s, i) => <li key={s.heading}><a href={`#${id(i)}`}>{s.heading}</a></li>)}</ol>
+        </nav>
+        <div className="p-body">
+          {g.intro.map((p) => <p key={p} className="p-intro">{p}</p>)}
+          {g.sections.map((s, i) => (
+            <section key={s.heading} id={id(i)}>
+              <h2>{s.heading}</h2>
+              {s.paragraphs.map((p) => <p key={p}>{p}</p>)}
+              {s.list && <ul>{s.list.map((l) => <li key={l}>{l}</li>)}</ul>}
+              {s.table && (
+                <table>
+                  <thead><tr>{s.table[0].map((c, k) => (c ? <th key={k} scope="col">{c}</th> : <td key={k} />))}</tr></thead>
+                  <tbody>{s.table.slice(1).map(([h, ...cells]) => <tr key={h}><th scope="row">{h}</th>{cells.map((c, k) => <td key={k} data-h={s.table![0][k + 1]}>{c}</td>)}</tr>)}</tbody>
+                </table>
+              )}
+              {s.photo && (
+                <figure className={s.photo.startsWith('cut') ? `p-cut o-${g.ground}` : ''}>
+                  <Photo name={s.photo} alt={s.photoAlt} sizes="(min-width: 861px) 52vw, 92vw" />
+                </figure>
               )}
             </section>
           ))}
-
-          {guide.faq.length > 0 && (
-            <section>
-              <h2>Questions</h2>
-              <dl className="guide-faq">
-                {guide.faq.map((item) => (
-                  <div key={item.q}>
-                    <dt>{item.q}</dt>
-                    <dd>{item.a}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          )}
-
-          <p className="content-cta-row">
-            <Link href={guide.cta.href} className="btn btn-primary btn-cta">
-              {guide.cta.label} <ArrowIcon dir="ne" />
-            </Link>
-            <Link href={localePath(locale, "/guide/")} className="text-link">
-              All guides →
-            </Link>
-          </p>
-
-          <h2>Keep reading</h2>
-          <ul className="content-related">
-            {others.map((g) => (
-              <li key={g.slug}>
-                <Link href={`/guide/${g.slug}/`}>{g.title}</Link>
-              </li>
-            ))}
-            <li>
-              <Link href={localePath(locale, "/shop/core/")}>Shop Core</Link>
-            </li>
-            <li>
-              <Link href={localePath(locale, "/shop/screen/")}>Shop Screen</Link>
-            </li>
-          </ul>
+          <section>
+            <h2>Questions</h2>
+            <Questions items={g.faq} />
+          </section>
         </div>
-      </article>
-      <SiteFooter />
-    </>
+      </div>
+
+      <Band ground="lime" className="p-next">
+        <Lines lines={fr ? ['À lire ensuite'] : ['Read next']} />
+        <ul>
+          {v2Guides(locale).filter((o) => o.slug !== g.slug).map((o) => (
+            <li key={o.slug}><a href={localePath(locale, `/guide/${o.slug}/`)}><Photo name={o.photo} sizes="(min-width: 861px) 30vw, 92vw" /><span>{o.title}</span></a></li>
+          ))}
+          <li><a href={localePath(locale, '/shop/core/')}><Photo name="family" sizes="(min-width: 861px) 30vw, 92vw" /><span>{fr ? 'Découvrir le Core, 19,99 $' : 'Meet Core, $19.99'}</span></a></li>
+        </ul>
+      </Band>
+    </article>
   );
 }

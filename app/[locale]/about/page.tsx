@@ -1,164 +1,79 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import ContentHeader from '@/components/content/ContentHeader';
-import ProductStage from '@/components/content/ProductStage';
-import SiteFooter from '@/components/chrome/SiteFooter';
-import PageJsonLd from '@/components/seo/PageJsonLd';
-import { ArrowIcon } from '@/components/ui/Icons';
+import Band, { Lines } from '@/components/order/Band';
+import Photo from '@/components/order/Photo';
+import { ShopLink } from '@/components/order/OrderChrome';
+import { localePath } from '@/lib/i18n/paths';
 import { siteConfig } from '@/lib/site-config';
-import { buildPageMetadata, organizationLd, SITE_URL } from '@/lib/seo';
-import { isLocale, localePath } from '@/lib/i18n/paths';
+import type { Locale } from '@/lib/i18n/ui';
+import { buildPageMetadata, breadcrumbLd, graphLd } from '@/lib/seo';
+import PageJsonLd from '@/components/seo/PageJsonLd';
 
-const ABOUT_DESCRIPTION =
-  "P'tit Pousse (P'tit, not Petit) is an eco-friendly modular planter from Montréal — each pot has its own reservoir and cotton wick.";
+type Props = { params: { locale: Locale } };
 
-export function generateMetadata({
-  params,
-}: {
-  params: { locale: string };
-}): Metadata {
-  const locale = isLocale(params.locale) ? params.locale : 'en';
-  return buildPageMetadata({
-    title: locale === 'fr' ? "À propos de P'tit Pousse" : "About P'tit Pousse",
-    description: ABOUT_DESCRIPTION,
-    path: '/about/',
-    locale,
-    image: {
-      url: siteConfig.images.macro,
-      alt: "Close detail of P'tit Pousse modular planter",
-    },
-  });
+export function generateMetadata({ params: { locale } }: Props): Metadata {
+  const copy = locale === 'fr'
+    ? { title: 'À propos, 11 élèves à Montréal', description: 'P’tit Pousse est une entreprise étudiante de 11 élèves, avec JA Québec. Nous concevons et fabriquons des pots auto-arrosants modulaires à Montréal.' }
+    : { title: 'About us, 11 students in Montréal', description: 'P’tit Pousse is a student company of 11, run with JA Québec. We design and make modular self-watering planters in Montréal.' };
+  return buildPageMetadata({ ...copy, locale, path: '/about/', image: 'about' });
 }
 
-export default function AboutPage({ params }: { params: { locale: string } }) {
-  const locale = isLocale(params.locale) ? params.locale : 'en';
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'AboutPage',
-    name: "About P'tit Pousse",
-    url: `${SITE_URL}${localePath(locale, '/about/')}`,
-    description: ABOUT_DESCRIPTION,
-    mainEntity: organizationLd(),
-  };
-
+export default function AboutPage({ params }: Props) {
+  const fr = params.locale === 'fr';
+  const { email, instagram, linkedin, climate } = siteConfig.links;
   return (
     <>
-      <PageJsonLd data={jsonLd} />
-      <article className="content-page">
-        <ContentHeader
-          eyebrow="About · Montréal"
-          title="P'tit Pousse."
-          lede="A modular planter with a refillable base and cotton wick — spelled P'tit, not Petit. Designed in Montréal."
-          crumbs={[
-            { href: localePath(locale, '/'), label: 'Home' },
-            { label: 'About' },
-          ]}
-        />
+      <PageJsonLd data={graphLd(params.locale, breadcrumbLd(params.locale, [[fr ? 'À propos' : 'About', '/about/']]))} />
+      <Band ground="lime" first className="p-about-hero">
+        <Lines as="h1" lines={fr ? ['Tout part', 'd’une plante', 'oubliée'] : ['It started', 'with a plant', 'we forgot']} />
+        <p className="p-lede">{fr ? 'Un bureau, une plante, et quelqu’un qui l’oublie un mardi. Nous avons fait un pot qui s’occupe de l’eau.' : 'One desk, one plant, and a person who forgot it on a Tuesday. So we made a pot that looks after the water.'}</p>
+        <Photo name="cut-trio" sizes="(min-width: 861px) 60vw, 100vw" priority alt={fr ? 'Trois pots P’tit Pousse reliés : un cactus, une plante feuillue et des tulipes' : 'Three joined P’tit Pousse pots holding a cactus, a leafy plant and tulips'} />
+      </Band>
 
-        <div className="wrap content-grid">
-          <div className="content-body">
-            <p>
-              <strong>P&apos;tit Pousse</strong> began with a desk plant and a person who forgot it on a Tuesday. Not a
-              data problem — a company problem. We wanted an eco-friendly object that keeps you company instead of
-              asking for more attention.
-            </p>
-            <p>
-              Each pod keeps its own water in a screw-on base; a cotton wick feeds the plant. Pods dock side by side on
-              side connectors. The optional Screen’s USB-C battery stays dry behind the front wall.
-            </p>
-
-            <h2>The name: P&apos;tit, not Petit</h2>
-            <p>
-              The brand is written <strong>P&apos;tit Pousse</strong> — apostrophe after the P — and the domain is{' '}
-              <strong>ptit-pousse.com</strong>. Search engines often suggest “Petit Pousse” because that spelling is
-              more common French and already used by other businesses. Those are not us.
-            </p>
-            <p>
-              If you are looking for the Montréal eco-friendly modular planter with a detachable companion screen, you
-              want <strong>P&apos;tit Pousse</strong> / <strong>ptit pousse</strong> at{' '}
-              <a href={SITE_URL}>{SITE_URL.replace('https://', '')}</a>.
-            </p>
-
-            <h2>Made in Montréal</h2>
-            <p>
-              Every module is eco-friendly PLA, made in Montréal, Québec. The modular planter carries the screw-on reservoir,
-              wick holes, and horizontal connectors. A spare made next year should still dock beside a pot made today —
-              the connectors are the shared language.
-            </p>
-
-            <h2>Stripe Climate</h2>
-            <p>
-              Eco-friendly starts with the object — PLA pods meant to last on a sill — and continues past the desk. We are a{' '}
-              <a href={siteConfig.links.climate} target="_blank" rel="noreferrer">
-                Stripe Climate
-              </a>{' '}
-              member: 1% of our revenue goes to permanent carbon removal, so every purchase helps next-generation removal
-              technologies scale. That is the ecological point, backed in public.
-            </p>
-
-            <h2>What we will not invent</h2>
-            <p>
-              Lifestyle photographs on this site are art-directed stand-ins until the final product shoot. We do not
-              publish fake reviews or unverified battery claims. When real customer photos and reviews exist, they will
-              appear here with honest labels.
-            </p>
-
-            <h2>Talk to us</h2>
-            <p>
-              Questions about modules, the Screen waitlist, or Montréal pickup:{' '}
-              <a href={`mailto:${siteConfig.links.email}`}>{siteConfig.links.email}</a>
-              . Follow the build on{' '}
-              <a href={siteConfig.links.instagram} target="_blank" rel="noreferrer">
-                Instagram
-              </a>{' '}
-              and{' '}
-              <a href={siteConfig.links.linkedin} target="_blank" rel="noreferrer">
-                LinkedIn
-              </a>
-              .
-            </p>
-
-            <p className="content-cta-row">
-              <Link href="/#shop" className="btn btn-primary btn-cta">
-                Shop pots <ArrowIcon dir="ne" />
-              </Link>
-              <Link href={localePath(locale, "/guide/")} className="text-link">
-                Read the guides →
-              </Link>
-            </p>
-          </div>
-
-          <aside className="content-aside">
-            <figure className="content-figure">
-              <ProductStage
-                variant="A"
-                label="P’tit Pousse modular planter with a living plant"
-                className="content-figure-thumb"
-              />
-              <figcaption className="meta">Eco-friendly · horizontal pods · modular planter</figcaption>
-            </figure>
-            <ul className="content-facts">
-              <li>
-                <span>Origin</span>
-                <b>Montréal, QC</b>
-              </li>
-              <li>
-                <span>Material</span>
-                <b>PLA</b>
-              </li>
-              <li>
-                <span>Layout</span>
-                <b>Horizontal pods</b>
-              </li>
-              <li>
-                <span>Software</span>
-                <b>None</b>
-              </li>
-            </ul>
-          </aside>
+      <Band ground="cream" className="p-duo">
+        <Photo name="desk" sizes="(min-width: 861px) 55vw, 100vw" alt={fr ? 'Un pot Screen souriant sur un bureau orange' : 'A smiling Screen pot on an orange desk'} />
+        <div className="p-text">
+          <Lines lines={fr ? ['Un peu de', 'compagnie'] : ['A little', 'company']} />
+          <p>{fr ? 'Chaque pot garde son eau dans une base à visser, et une mèche en coton la fait monter jusqu’aux racines. Un plein dure de 30 à 40 jours pour une plante ordinaire.' : 'Each pot keeps its water in a screw-on base, and a cotton wick draws it up to the roots. One fill lasts an average plant 30 to 40 days.'}</p>
+          <p>{fr ? 'Les pots se relient côte à côte. Le Screen y ajoute un visage, et sa batterie reste au sec derrière la paroi avant.' : 'Pots join side by side. Screen adds a face, and its battery stays dry behind the front wall.'}</p>
         </div>
-      </article>
-      <SiteFooter />
+      </Band>
+
+      <Band ground="pink" className="p-name">
+        <h2>
+          <span className="p-right">P’tit</span>
+          <s>{fr ? 'Petit' : 'Petit'}</s>
+        </h2>
+        <p>{fr ? <>Il y a une apostrophe après le P. Les moteurs de recherche proposent souvent « Petit Pousse », mais ces entreprises, ce n’est pas nous. Notre adresse est <b>ptit-pousse.com</b>.</> : <>There is an apostrophe after the P. Search engines often suggest “Petit Pousse”, but those businesses are not us. You will find us at <b>ptit-pousse.com</b>.</>}</p>
+      </Band>
+
+      <Band ground="sun" className="p-duo p-flip p-team">
+        <Photo name="family" sizes="(min-width: 861px) 55vw, 100vw" alt={fr ? 'Quatre pots reliés avec un cactus, une plante feuillue, des tulipes et une sansevière' : 'Four joined pots with a cactus, a leafy plant, tulips and a snake plant'} />
+        <div className="p-text">
+          <Lines lines={fr ? ['Fait par', '11 élèves'] : ['Made by', '11 students']} />
+          <p>{fr ? 'P’tit Pousse est notre entreprise étudiante, avec JA Québec. Nous avons fait nos 14 premières ventes au Marché des fêtes.' : 'P’tit Pousse is our student company, run with JA Québec. We made our first 14 sales at its holiday market, the Marché des fêtes.'}</p>
+          <p>{fr ? 'Chaque pot est conçu et fabriqué à Montréal, en PLA éco-responsable. Il est fait pour durer sur un rebord de fenêtre.' : 'Every pot is designed and made in Montréal from eco-friendly PLA. It is built to last on a windowsill.'}</p>
+          <p>{fr ? 'Les rails sont notre langue commune : un pot fait l’an prochain devrait encore se fixer à celui d’aujourd’hui.' : 'The rails are our shared language. A pot made next year should still dock beside one made today.'}</p>
+        </div>
+      </Band>
+
+      <Band ground="sky" className="p-climate">
+        <p className="p-one" aria-hidden="true">1{fr ? ' ' : ''}%</p>
+        <div className="p-text">
+          <Lines lines={fr ? ['pour retirer', 'du carbone'] : ['goes to', 'carbon removal']} />
+          <p>{fr ? 'Nous sommes membres de Stripe Climate. 1 % de nos revenus finance l’élimination permanente du carbone.' : 'We are a Stripe Climate member. 1% of our revenue funds permanent carbon removal.'}</p>
+          <a className="o-link" href={climate} target="_blank" rel="noreferrer">{fr ? 'Voir notre engagement' : 'See our commitment'}</a>
+        </div>
+      </Band>
+
+      <Band ground="lilac" className="p-close">
+        <Lines lines={fr ? ['Écrivez-nous'] : ['Say hello']} />
+        <div className="p-cols">
+          <p>{fr ? 'Une question sur les pots, la liste d’attente du Screen ou le ramassage à Montréal ?' : 'Questions about the pots, the Screen waitlist or Montréal pickup?'}<br /><a className="o-link o-email" href={`mailto:${email}`}>{email}</a></p>
+          <p>{fr ? 'Suivez la fabrication sur ' : 'Follow the build on '}<a className="o-link" href={instagram} target="_blank" rel="noreferrer">Instagram</a>{fr ? ' et ' : ' and '}<a className="o-link" href={linkedin} target="_blank" rel="noreferrer">LinkedIn</a>.</p>
+          <p>{fr ? 'Les images de ce site sont des rendus 3D du vrai modèle. Les photos et les avis de clients viendront quand nous en aurons.' : 'The pictures on this site are 3D renders of the real model. Customer photos and reviews will come when we have them.'}</p>
+        </div>
+        <div className="o-actions"><ShopLink className="o-btn o-dark">{fr ? 'Voir les pots' : 'See the pots'}</ShopLink><a className="o-link" href={localePath(params.locale, '/guide/')}>{fr ? 'Lire les guides' : 'Read the guides'}</a></div>
+      </Band>
     </>
   );
 }

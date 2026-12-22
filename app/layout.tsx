@@ -8,18 +8,13 @@ import {
   GoogleTagManager,
   GoogleTagManagerNoscript,
 } from '@/components/seo/GoogleTagManager';
-import {
-  DEFAULT_DESCRIPTION,
-  KEYWORDS,
-  OG_IMAGE,
-  SITE_NAME,
-  SITE_URL,
-} from '@/lib/seo';
+import { homeCopy, SITE_NAME, SITE_URL } from '@/lib/seo';
 
 /** Geometric display cut for headlines and brand. */
 const display = League_Spartan({
   subsets: ['latin'],
   display: 'swap',
+  preload: false,
   variable: '--font-display',
 });
 
@@ -28,67 +23,25 @@ const sans = Source_Sans_3({
   subsets: ['latin'],
   style: ['normal', 'italic'],
   display: 'swap',
+  preload: false,
   variable: '--font-sans',
 });
 
+/** Defaults only: every public page sets its own through buildPageMetadata. */
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: {
-    default: `${SITE_NAME} – Pots modulaires à Montréal`,
-    template: `%s — ${SITE_NAME}`,
-  },
-  description: DEFAULT_DESCRIPTION,
-  keywords: [...KEYWORDS],
+  title: { default: homeCopy.en.title, template: `%s | ${SITE_NAME}` },
+  description: homeCopy.en.description,
   applicationName: SITE_NAME,
-  authors: [{ name: SITE_NAME }],
-  creator: SITE_NAME,
-  publisher: SITE_NAME,
   icons: {
-    icon: [{ url: '/images/ptit-pousse-logo.png', type: 'image/png' }],
-    apple: [{ url: '/images/ptit-pousse-logo.png', type: 'image/png' }],
+    icon: [{ url: '/favicon.ico', sizes: '48x48' }, { url: '/icon.svg', type: 'image/svg+xml' }],
+    apple: '/apple-touch-icon.png',
   },
-  alternates: {
-    canonical: '/',
-    languages: {
-      'en-CA': '/',
-      'fr-CA': '/fr/',
-      'x-default': '/',
-    },
-  },
-  openGraph: {
-    title: `${SITE_NAME} – Pots modulaires à Montréal`,
-    description: DEFAULT_DESCRIPTION,
-    type: 'website',
-    locale: 'en_CA',
-    alternateLocale: ['fr_CA'],
-    url: SITE_URL,
-    siteName: SITE_NAME,
-    images: [OG_IMAGE],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: `${SITE_NAME} – Pots modulaires à Montréal`,
-    description: DEFAULT_DESCRIPTION,
-    images: [OG_IMAGE.url],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-      'max-video-preview': -1,
-    },
-  },
-  category: 'shopping',
+  manifest: '/manifest.webmanifest',
+  robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
 };
 
-export const viewport: Viewport = {
-  themeColor: '#f7f7f7',
-  colorScheme: 'light',
-};
+export const viewport: Viewport = { themeColor: '#a4e34f', colorScheme: 'light' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

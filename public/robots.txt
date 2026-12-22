@@ -1,29 +1,19 @@
-# https://ptit-pousse.com/robots.txt
+# Search engines and AI assistants are welcome.
 User-agent: *
-Allow: /
-Disallow: /api/
-Disallow: /checkout/
-
+User-agent: Googlebot
+User-agent: Bingbot
 User-agent: GPTBot
-Allow: /
-
+User-agent: OAI-SearchBot
 User-agent: ChatGPT-User
-Allow: /
-
-User-agent: Google-Extended
-Allow: /
-
-User-agent: PerplexityBot
-Allow: /
-
 User-agent: ClaudeBot
-Allow: /
-
-User-agent: anthropic-ai
-Allow: /
-
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /api/
+Disallow: /admin/
 
-Sitemap: https://ptit-pousse.com/sitemap.xml
-Host: https://ptit-pousse.com
+Sitemap: https://www.ptit-pousse.com/sitemap.xml

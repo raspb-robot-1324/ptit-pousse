@@ -32,6 +32,9 @@ export function localePath(locale: Locale, path: string): string {
   return `/fr${p}`;
 }
 
+/** The pots on the home page. */
+export const shopPath = (locale: Locale) => `${localePath(locale, '/')}#shop`;
+
 export function alternatePath(pathname: string, next: Locale): string {
   const { path } = stripLocale(pathname);
   return localePath(next, path);

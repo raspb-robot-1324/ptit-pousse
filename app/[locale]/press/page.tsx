@@ -1,156 +1,77 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
-import ContentHeader from '@/components/content/ContentHeader';
-import SiteFooter from '@/components/chrome/SiteFooter';
+import Band, { Lines } from '@/components/order/Band';
+import Photo from '@/components/order/Photo';
+import { photos, type PhotoName } from '@/lib/content/v2-photos';
 import { siteConfig } from '@/lib/site-config';
-import { absoluteUrl } from '@/lib/seo';
+import type { Locale } from '@/lib/i18n/ui';
+import { buildPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Press kit · photos',
-  description:
-    'Download P’tit Pousse product photos — transparent cutouts, studio stills, and lifestyle scenes with a living plant.',
-  alternates: { canonical: absoluteUrl('/press/') },
-};
+type Props = { params: { locale: Locale } };
 
-const CUTOUTS = [
-  {
-    href: siteConfig.downloads.cutoutHero,
-    src: siteConfig.downloads.cutoutHero,
-    label: 'Hero cutout',
-    alt: 'P’tit Pousse modular planter — transparent hero cutout',
-  },
-  {
-    href: siteConfig.downloads.cutoutThreeQuarter,
-    src: siteConfig.downloads.cutoutThreeQuarter,
-    label: 'Three-quarter cutout',
-    alt: 'P’tit Pousse modular planter — transparent three-quarter cutout',
-  },
-  {
-    href: siteConfig.downloads.cutoutDetail,
-    src: siteConfig.downloads.cutoutDetail,
-    label: 'Detail cutout',
-    alt: 'P’tit Pousse modular planter — transparent detail cutout',
-  },
-] as const;
+export function generateMetadata({ params: { locale } }: Props): Metadata {
+  const copy = locale === 'fr'
+    ? { title: 'Presse et photos', description: 'Images détourées, mises en scène et logo de P’tit Pousse à télécharger, en pleine taille.' }
+    : { title: 'Press and photos', description: 'P’tit Pousse cutouts, scenes and logo to download at full size.' };
+  return buildPageMetadata({ ...copy, locale, path: '/press/', image: 'about' });
+}
 
-const LIFESTYLE = [
-  {
-    href: siteConfig.downloads.lifestyleSill,
-    src: siteConfig.images.sill,
-    label: 'Windowsill',
-    alt: 'P’tit Pousse modular planter on a sunlit windowsill',
-  },
-  {
-    href: siteConfig.downloads.lifestyleDesk,
-    src: siteConfig.images.desk,
-    label: 'Desk',
-    alt: 'P’tit Pousse modular planter on a desk',
-  },
-  {
-    href: siteConfig.downloads.lifestyleKitchen,
-    src: siteConfig.images.kitchen,
-    label: 'Kitchen sill',
-    alt: 'P’tit Pousse modular planter on a kitchen windowsill',
-  },
-  {
-    href: siteConfig.downloads.lifestyleShelf,
-    src: siteConfig.images.shelf,
-    label: 'Shelf',
-    alt: 'P’tit Pousse modular planter on a shelf',
-  },
-  {
-    href: siteConfig.downloads.lifestyleBedside,
-    src: siteConfig.images.bedside,
-    label: 'Bedside',
-    alt: 'P’tit Pousse modular planter on a bedside surface',
-  },
-  {
-    href: siteConfig.downloads.lifestyleRoom,
-    src: siteConfig.images.room,
-    label: 'Living room',
-    alt: 'P’tit Pousse modular planter in a living room',
-  },
-] as const;
+const CUTOUTS: [PhotoName, string, string, string][] = [
+  ['cut-trio', 'Three pots', 'Trois pots', 'sun'],
+  ['cut-core', 'Core', 'Core', 'sky'],
+  ['cut-screen', 'Screen', 'Screen', 'pink'],
+  ['cut-open', 'Base off', 'Base retirée', 'lilac'],
+  ['cut-top', 'From above', 'Vue du dessus', 'clay'],
+  ['cut-lush', 'Full plant', 'Plante fournie', 'lime'],
+  ['cut-duo', 'Two pots', 'Deux pots', 'cream'],
+];
+const SCENES: [PhotoName, string, string][] = [
+  ['sill', 'Windowsill', 'Rebord de fenêtre'],
+  ['family', 'Four pots', 'Quatre pots'],
+  ['desk', 'Desk', 'Bureau'],
+  ['shelf', 'Shelf', 'Tablette'],
+  ['kitchen', 'Kitchen', 'Cuisine'],
+  ['bedside', 'Bedside', 'Table de chevet'],
+  ['rim', 'Filling from the rim', 'Remplissage par le rebord'],
+];
 
-const STUDIO = [
-  {
-    href: siteConfig.images.photoshootHero,
-    src: siteConfig.images.photoshootHero,
-    label: 'Studio hero',
-    alt: 'P’tit Pousse modular planter — studio hero still',
-  },
-  {
-    href: siteConfig.images.photoshootThreeQuarter,
-    src: siteConfig.images.photoshootThreeQuarter,
-    label: 'Studio three-quarter',
-    alt: 'P’tit Pousse modular planter — studio three-quarter still',
-  },
-  {
-    href: siteConfig.images.photoshootDetail,
-    src: siteConfig.images.photoshootDetail,
-    label: 'Studio detail',
-    alt: 'P’tit Pousse modular planter — studio detail still',
-  },
-] as const;
-
-function PressGrid({
-  items,
-  cutout = false,
-}: {
-  items: readonly { href: string; src: string; label: string; alt: string }[];
-  cutout?: boolean;
-}) {
+function Tile({ name, label, ground, fr }: { name: PhotoName; label: string; ground?: string; fr: boolean }) {
+  const cut = name.startsWith('cut-');
+  const file = `ptit-pousse-${name.replace('cut-', '')}.${cut ? 'png' : 'jpg'}`;
+  const [w, h] = photos[name];
   return (
-    <ul className="press-grid">
-      {items.map((item) => (
-        <li key={item.href} className="press-card">
-          <a href={item.href} download>
-            <div className={`press-card-frame${cutout ? ' is-cutout' : ''}`}>
-              <Image
-                src={item.src}
-                alt={item.alt}
-                width={900}
-                height={900}
-                sizes="(min-width: 900px) 22vw, 45vw"
-              />
-            </div>
-            <span className="press-card-label">{item.label}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
+    <li className={`p-tile p-${name} ${ground ? `o-${ground}` : ''}`}>
+      <a href={`/photos/press/${file}`} download={file}>
+        <Photo name={name} sizes="(min-width: 861px) 50vw, 92vw" />
+        <span><b>{label}</b><small>{cut ? 'PNG' : 'JPG'}, {w} × {h}</small></span>
+        <span className="sr-only">{fr ? 'Télécharger' : 'Download'}</span>
+      </a>
+    </li>
   );
 }
 
-export default function PressPage() {
+export default function PressPage({ params }: Props) {
+  const fr = params.locale === 'fr';
+  const { email } = siteConfig.links;
   return (
     <>
-      <ContentHeader
-        eyebrow="Press"
-        title="Product photos"
-        lede="Modular planter photos with a living plant. Transparent cutouts for decks and layouts; lifestyle scenes for rooms."
-        crumbs={[
-          { href: '/', label: "P’tit Pousse" },
-          { label: 'Press' },
-        ]}
-      />
-      <main className="wrap section content-page" style={{ paddingTop: 0, paddingBottom: '4rem' }}>
-        <h2 className="d3" style={{ marginBottom: '1rem' }}>
-          Transparent cutouts
-        </h2>
-        <PressGrid items={CUTOUTS} cutout />
-
-        <h2 className="d3" style={{ marginBottom: '1rem' }}>
-          Lifestyle scenes
-        </h2>
-        <PressGrid items={LIFESTYLE} />
-
-        <h2 className="d3" style={{ marginBottom: '1rem' }}>
-          Studio stills
-        </h2>
-        <PressGrid items={STUDIO} />
-      </main>
-      <SiteFooter />
+      <Band ground="sun" first className="p-press-hero">
+        <Lines as="h1" lines={fr ? ['Presse', 'et photos'] : ['Press', 'and photos']} />
+        <p className="p-lede">{fr ? 'Touchez une image pour la télécharger en pleine taille. Ce sont des rendus 3D du vrai modèle.' : 'Tap any picture to download it full size. These are 3D renders of the real model.'}</p>
+      </Band>
+      <Band ground="cream" className="p-press">
+        <Lines lines={fr ? ['Fond transparent'] : ['Transparent cutouts']} />
+        <ul className="p-cuts">{CUTOUTS.map(([n, e, f, g]) => <Tile key={n} name={n} label={fr ? f : e} ground={g} fr={fr} />)}</ul>
+        <Lines lines={fr ? ['Mises en scène'] : ['At home']} />
+        <ul className="p-scenes">{SCENES.map(([n, e, f]) => <Tile key={n} name={n} label={fr ? f : e} fr={fr} />)}</ul>
+        <div className="p-logo">
+          <a href="/images/ptit-pousse-logo.png" download="ptit-pousse-logo.png"><img src="/order/logo.png" alt={fr ? 'Logo de P’tit Pousse' : 'P’tit Pousse logo'} width={256} height={256} loading="lazy" /></a>
+          <div>
+            <Lines lines={fr ? ['Le logo'] : ['The logo']} />
+            <p>{fr ? 'Notre nom s’écrit P’tit Pousse, avec une apostrophe après le P.' : 'Our name is spelled P’tit Pousse, with an apostrophe after the P.'}</p>
+            <div className="o-actions"><a className="o-btn o-dark" href="/images/ptit-pousse-logo.png" download="ptit-pousse-logo.png">{fr ? 'Télécharger le PNG' : 'Download the PNG'}</a><a className="o-link" href={`mailto:${email}`}>{fr ? 'Écrire à l’équipe' : 'Email us'}</a></div>
+          </div>
+        </div>
+      </Band>
     </>
   );
 }

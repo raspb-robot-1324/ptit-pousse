@@ -20,8 +20,6 @@ interface CheckoutBody {
   locale?: unknown;
   pickupAt?: unknown;
   waitlist?: unknown;
-  /** 'v2' when the order comes from the new site, so Stripe returns shoppers there. */
-  site?: unknown;
 }
 
 /**
@@ -121,7 +119,7 @@ export async function POST(req: NextRequest) {
 
   const origin = req.nextUrl.origin;
   const countries = tier.countries as readonly Country[];
-  const base = body.site === 'v2' ? `${origin}/v2/${locale}` : `${origin}${locale === 'fr' ? '/fr' : ''}`;
+  const base = `${origin}${locale === 'fr' ? '/fr' : ''}`;
 
   try {
     const session = await getStripe().checkout.sessions.create({

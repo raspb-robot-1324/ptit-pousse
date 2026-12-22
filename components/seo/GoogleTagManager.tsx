@@ -1,9 +1,9 @@
 import Script from 'next/script';
+import { GTM_ID } from '@/lib/gtm';
 
-const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID?.trim() || 'GTM-KTS2GR56';
 
 /**
- * Google Tag Manager. Loads once in the root layout (every page).
+ * Google Tag Manager. Loads once in the root layout; app/[locale]/route.ts adds it to the home page.
  * Prefer firing GA4 from inside GTM — leave NEXT_PUBLIC_GA_MEASUREMENT_ID
  * empty so the separate gtag snippet does not double-count.
  */

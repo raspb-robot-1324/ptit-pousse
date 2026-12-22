@@ -1,21 +1,17 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useLocale, useUi } from '@/lib/i18n/LocaleProvider';
-import { localePath } from '@/lib/i18n/paths';
+import { useLocale } from '@/lib/i18n/LocaleProvider';
+import { shopPath } from '@/lib/i18n/paths';
 import { useStore } from '@/components/store/StoreProvider';
 import WaitlistFields, { emptyWaitlistForm } from '@/components/store/WaitlistFields';
 import PickupCalendar from '@/components/store/PickupCalendar';
 import { isPayableVariantId, isWaitlistVariantId } from '@/lib/commerce/variants';
 import { getTorontoParts, torontoLocalToUtc } from '@/lib/pickup/hours';
-import { getLenis } from '@/lib/lenis';
-import SiteFooter from '@/components/chrome/SiteFooter';
+import OrderPage from '@/components/order/OrderPage';
 
 export default function PickupPage() {
-  const router = useRouter();
   const { locale } = useLocale();
-  const ui = useUi();
   const { lines, shippingId, setOpen, hydrated } = useStore();
   const payable = useMemo(() => lines.filter((l) => isPayableVariantId(l.variantId)), [lines]);
   const hasWaitlist = useMemo(() => lines.some((l) => isWaitlistVariantId(l.variantId)), [lines]);
@@ -37,43 +33,46 @@ export default function PickupPage() {
   const copy =
     locale === 'fr'
       ? {
-          eyebrow: 'Ramassage Montréal',
-          title: 'Choisissez un créneau',
-          lede: 'Gratuit. Fuseau America/Toronto. Ensuite, paiement sécurisé pour le Core.',
+          title: ['Choisissez', 'une heure'],
+          lede: 'Le ramassage à Montréal est gratuit. Choisissez un jour et une heure, puis payez votre Core.',
           date: 'Date',
           time: 'Heure',
-          none: 'Aucun créneau ce jour-là. Essayez une autre date.',
-          waitlistTitle: 'Screen — liste d’attente',
+          none: 'Aucune heure libre ce jour-là. Essayez une autre date.',
+          waitlistTitle: 'Pour qui est le Screen ?',
+          waitlistNote: 'Il rejoint la liste d’attente et n’est pas facturé aujourd’hui.',
           name: 'Nom',
           email: 'Courriel',
           phone: 'Téléphone',
           quantity: 'Quantité',
           note: 'Note (optionnel)',
-          pay: 'Continuer vers le paiement',
+          choose: 'Choisissez une heure',
+          pay: 'Passer au paiement',
+          failed: 'Impossible de continuer pour le moment. Votre panier est conservé, réessayez dans un instant.',
           pending: 'Ouverture…',
           back: 'Retour au panier',
         }
       : {
-          eyebrow: 'Montréal pickup',
-          title: 'Pick a time',
-          lede: 'Free. America/Toronto. Then secure checkout for your Core.',
+          title: ['Pick', 'a time'],
+          lede: 'Pickup in Montréal is free. Choose a day and a time, then pay for your Core.',
           date: 'Date',
           time: 'Time',
-          none: 'No slots that day. Try another date.',
-          waitlistTitle: 'Screen — waitlist',
+          none: 'No times left that day. Try another date.',
+          waitlistTitle: 'Who is the Screen for?',
+          waitlistNote: 'It joins the waitlist and is not charged today.',
           name: 'Name',
           email: 'Email',
           phone: 'Phone',
           quantity: 'Quantity',
           note: 'Note (optional)',
-          pay: 'Continue to payment',
+          choose: 'Choose a time',
+          pay: 'Go to checkout',
+          failed: 'We could not continue just now. Your cart is saved, so please try again in a moment.',
           pending: 'Opening…',
           back: 'Back to cart',
         };
 
   useEffect(() => {
     setOpen(false);
-    getLenis()?.start();
     setPending(false);
   }, [setOpen]);
 
@@ -81,7 +80,6 @@ export default function PickupPage() {
   useEffect(() => {
     const onShow = () => {
       setPending(false);
-      getLenis()?.start();
     };
     window.addEventListener('pageshow', onShow);
     return () => window.removeEventListener('pageshow', onShow);
@@ -90,9 +88,9 @@ export default function PickupPage() {
   useEffect(() => {
     if (!hydrated) return;
     if (payable.length === 0 || shippingId !== 'mtl') {
-      router.replace(localePath(locale, '/'));
+      window.location.replace(shopPath(locale));
     }
-  }, [hydrated, payable.length, shippingId, router, locale]);
+  }, [hydrated, payable.length, shippingId, locale]);
 
   useEffect(() => {
     let cancelled = false;
@@ -107,7 +105,7 @@ export default function PickupPage() {
       .catch((err) => {
         if (!cancelled) {
           setSlots([]);
-          setError(err instanceof Error ? err.message : 'Could not load slots.');
+          setError(locale === 'en' && err instanceof Error ? err.message : copy.failed);
         }
       })
       .finally(() => {
@@ -116,9 +114,12 @@ export default function PickupPage() {
     return () => {
       cancelled = true;
     };
+    // `copy` only changes with the locale, which reloads the page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [date]);
 
-  const onPay = async () => {
+  const onPay = async (e: React.FormEvent) => {
+    e.preventDefault();
     if (!slot) {
       setError(locale === 'fr' ? 'Choisissez une heure.' : 'Pick a time.');
       return;
@@ -139,116 +140,68 @@ export default function PickupPage() {
         }),
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
-      if (!res.ok || !data.url) throw new Error(data.error ?? 'Checkout unavailable.');
+      if (!res.ok || !data.url) throw new Error(data.error ?? copy.failed);
       window.location.assign(data.url);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Checkout unavailable.');
+      setError(locale === 'en' && err instanceof Error ? err.message : copy.failed);
       setPending(false);
     }
   };
 
-  if (!hydrated) {
-    return (
-      <section className="flow-page">
-        <div className="wrap flow-inner">
-          <p className="meta">…</p>
-        </div>
-      </section>
-    );
+  // Hold the page's place until the saved cart is read; an empty cart is sent back to the shop above.
+  if (!hydrated || payable.length === 0 || shippingId !== 'mtl') {
+    return <section className="o-page o-sky o-status" aria-busy="true" />;
   }
 
-  if (payable.length === 0 || shippingId !== 'mtl') return null;
-
   return (
-    <>
-      <section className="flow-page">
-        <div className="wrap flow-inner">
-          <p className="eyebrow">{copy.eyebrow}</p>
-          <h1 className="d2">{copy.title}</h1>
-          <p className="lede">{copy.lede}</p>
+    <OrderPage
+      ground="sky"
+      pot="lush"
+      title={copy.title}
+      aside={
+        <form className="flow-form" onSubmit={onPay}>
+          <PickupCalendar locale={locale} value={date} onChange={onDateChange} label={copy.date} />
 
-          <div className="flow-form">
-            <div className="pp-field">
-              <span className="meta">{copy.date}</span>
-              <PickupCalendar
-                locale={locale}
-                value={date}
-                onChange={onDateChange}
-                label={copy.date}
-              />
-            </div>
-
-            <fieldset className="pp-slots">
-              <legend className="meta">{copy.time}</legend>
-              {loadingSlots ? (
-                <p className="meta">…</p>
-              ) : slots.length === 0 ? (
-                <p className="body-copy">{copy.none}</p>
-              ) : (
-                <div className="pp-slot-grid" role="radiogroup">
-                  {slots.map((s) => (
-                    <label key={s} className={`pp-slot ${slot === s ? 'is-selected' : ''}`}>
-                      <input
-                        type="radio"
-                        name="slot"
-                        checked={slot === s}
-                        onChange={() => setSlot(s)}
-                      />
-                      <span>{s}</span>
-                    </label>
-                  ))}
-                </div>
-              )}
-            </fieldset>
-
-            {hasWaitlist && (
-              <div className="flow-waitlist">
-                <h2 className="d3" style={{ fontSize: '1.25rem' }}>
-                  {copy.waitlistTitle}
-                </h2>
-                <p className="meta" style={{ marginBottom: '0.75rem' }}>
-                  {ui.waitlistCartNote}
-                </p>
-                <WaitlistFields
-                  value={waitlist}
-                  onChange={setWaitlist}
-                  labels={{
-                    name: copy.name,
-                    email: copy.email,
-                    phone: copy.phone,
-                    quantity: copy.quantity,
-                    note: copy.note,
-                  }}
-                />
+          <fieldset className="pp-slots">
+            <legend>{copy.time}</legend>
+            {loadingSlots ? (
+              <p className="meta">…</p>
+            ) : slots.length === 0 ? (
+              <p className="meta">{copy.none}</p>
+            ) : (
+              <div className="pp-slot-grid">
+                {slots.map((s) => (
+                  <label key={s} className={`pp-slot ${slot === s ? 'is-selected' : ''}`}>
+                    <input type="radio" name="slot" checked={slot === s} onChange={() => setSlot(s)} />
+                    <span>{s}</span>
+                  </label>
+                ))}
               </div>
             )}
+          </fieldset>
 
-            {error && (
-              <p className="cart-alert" role="alert">
-                {error}
-              </p>
-            )}
+          {hasWaitlist && (
+            <div className="flow-waitlist">
+              <h2>{copy.waitlistTitle}</h2>
+              <p className="meta" style={{ marginBottom: '1rem' }}>{copy.waitlistNote}</p>
+              <WaitlistFields
+                value={waitlist}
+                onChange={setWaitlist}
+                labels={{ name: copy.name, email: copy.email, phone: copy.phone, quantity: copy.quantity, note: copy.note }}
+              />
+            </div>
+          )}
 
-            <button
-              type="button"
-              className="btn btn-primary btn-cta"
-              disabled={pending || !slot}
-              onClick={onPay}
-            >
-              {pending ? copy.pending : copy.pay}
-            </button>
-            <button
-              type="button"
-              className="text-link"
-              style={{ marginTop: '1rem', display: 'inline-block' }}
-              onClick={() => setOpen(true)}
-            >
-              {copy.back}
-            </button>
-          </div>
-        </div>
-      </section>
-      <SiteFooter />
-    </>
+          {error && <p className="cart-alert" role="alert">{error}</p>}
+
+          <button type="submit" className="btn btn-primary btn-cta" disabled={pending || !slot}>
+            {pending ? copy.pending : slot ? copy.pay : copy.choose}
+          </button>
+          <button type="button" className="text-link" onClick={() => setOpen(true)}>{copy.back}</button>
+        </form>
+      }
+    >
+      <p>{copy.lede}</p>
+    </OrderPage>
   );
 }

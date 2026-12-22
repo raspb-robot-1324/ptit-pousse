@@ -1,7 +1,8 @@
 import type { Locale } from '@/lib/i18n/ui';
+import type { ShareImage } from '@/lib/seo';
 import type { PhotoName } from '@/lib/content/v2-photos';
 
-/** Guides for the new site, in both languages. The old site keeps lib/content/guides.ts. */
+/** The guides, in both languages. */
 export interface V2Section {
   heading: string;
   paragraphs: string[];
@@ -12,7 +13,7 @@ export interface V2Section {
   photoAlt?: string;
 }
 export interface V2Guide {
-  slug: string;
+  slug: Exclude<ShareImage, 'home' | 'core' | 'screen' | 'about'>;
   ground: 'sky' | 'sun' | 'pink';
   photo: PhotoName;
   photoAlt: string;

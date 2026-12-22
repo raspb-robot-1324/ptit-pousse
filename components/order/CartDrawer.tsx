@@ -10,7 +10,7 @@ import { isPayableVariantId, isWaitlistVariantId } from '@/lib/commerce/variants
 import WaitlistFields, { emptyWaitlistForm, type WaitlistFormState } from '@/components/store/WaitlistFields';
 import { CloseIcon } from '@/components/ui/Icons';
 import PotIcon from '@/components/order/PotIcon';
-import { v2Path } from '@/lib/order-pages';
+import { localePath } from '@/lib/i18n/paths';
 
 const SHIPPING_FR: Record<string, [string, string]> = {
   mtl: ['Ramassage à Montréal', 'Vous choisissez l’heure ensuite'],
@@ -18,7 +18,7 @@ const SHIPPING_FR: Record<string, [string, string]> = {
   us: ['États-Unis, avec suivi', '6 à 10 jours ouvrables'],
 };
 
-/** The new site's cart on its order pages; ../website-v2/cart.js is the same cart on the main page. Routes to waitlist / pickup / Stripe as needed. */
+/** The cart on every page except the home page, where public/home/cart.js is the same cart. Routes to waitlist / pickup / Stripe as needed. */
 export default function CartDrawer() {
   const {
     lines, open, setOpen, remove, setQty, shippingId, setShippingId, count,
@@ -89,12 +89,12 @@ export default function CartDrawer() {
   const onPrimary = async () => {
     if (!hasPayable && hasWaitlist) {
       setOpen(false);
-      router.push(v2Path(locale, '/waitlist/'));
+      router.push(localePath(locale, '/waitlist/'));
       return;
     }
     if (hasPayable && shippingId === 'mtl') {
       setOpen(false);
-      router.push(v2Path(locale, '/pickup/'));
+      router.push(localePath(locale, '/pickup/'));
       return;
     }
     if (hasPayable && hasWaitlist) {

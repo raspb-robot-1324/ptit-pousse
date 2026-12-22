@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="{{lang}}" class="v3">
+<head>
+{{head}}
+</head>
+<body>
+{{noscript}}
+<a class="skip" href="#shop" data-t="skip">Skip to the pots</a>
+<div id="grounds" aria-hidden="true"></div>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<header>
+  <a class="logo" href="#top" aria-label="P’tit Pousse"><img src="/home/logo.png" alt="" width="60" height="60"></a>
+  <div class="tools">
+    <button id="sound" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg><span>Sound off</span></button>
+    <a id="lang" class="btn" href="{{other}}">{{otherLabel}}</a>
+    <a id="nav" class="btn dark" href="#shop" data-t="nav">Shop</a>
+    <button id="buy" class="dark" type="button" data-add="A" data-buy data-t="buyNow" hidden>Buy $19.99</button>
+    <button id="cart-open" type="button" aria-haspopup="dialog" aria-label="Open cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1.6 12H5.6zM8.5 8a3.5 3.5 0 0 1 7 0"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <section id="top" class="hero">
+    <div class="pin">
+      <h1 class="sr" data-t="h1">P’tit Pousse, a modular self-watering planter made in Montréal</h1>
+      <div class="copy">
+        <p class="lead" data-t="lead"><span>Fill the base.</span> <span>Let it grow.</span></p>
+        <div class="side">
+          <p data-t="stand">A planter with a refillable base, made by 11 students in Montréal. A cotton wick draws water up to the roots.</p>
+          <a class="btn dark" href="#shop" data-t="from">Pots from $19.99</a>
+        </div>
+      </div>
+      <div id="offer">
+        <div>
+          <p class="lead" data-t="lead"><span>Fill the base.</span> <span>Let it grow.</span></p>
+          <p data-t="offP">One fill waters an average plant for 30 to 40 days. Made by 11 students in Montréal.</p>
+        </div>
+        <div>
+          <div id="off-sets" role="group" aria-label="Number of pots"></div>
+          <button id="off-add" class="dark" type="button" data-add="A" data-qty="1">Add to cart</button>
+          <p class="fine" data-t="offF">Free pickup in Montréal, or shipping from $14. Plant and soil not included.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="fill">
+    <div class="pin">
+      <div class="copy">
+        <h2 data-t="fillH"><span>Unscrew,</span> <span>fill,</span> <span>screw back</span></h2>
+        <p data-t="fillP">The base comes off, so you can fill it at the sink. Or leave it on and pour water into the holes in the rim.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="wick">
+    <div class="pin">
+      <div class="copy">
+        <h2 data-t="wickH"><span>The wick</span> <span>does the</span> <span>watering</span></h2>
+        <p data-t="wickP">One fill lasts an average plant 30 to 40 days, and cotton rope draws the water up into the soil. When it runs low, pour more into a hole in the rim.</p>
+      </div>
+      <ul id="labels">
+        <li data-part="hole" data-t="l0"><b>Fill hole</b><span>Runs down inside the wall</span></li>
+        <li data-part="soil" data-t="l1"><b>Soil</b><span>On top, with the roots</span></li>
+        <li data-part="rope" data-t="l2"><b>Cotton wick</b><span>Through holes in the floor</span></li>
+        <li data-part="water" data-t="l3"><b>Water</b><span>Below, in the screw-on base</span></li>
+      </ul>
+      <svg id="leaders" aria-hidden="true"></svg>
+    </div>
+  </section>
+
+  <section id="join">
+    <div class="pin">
+      <div class="copy">
+        <h2 data-t="joinH"><span>Room for</span> <span>one more</span></h2>
+        <p data-t="joinP">Rails on the sides hold pots together, and each keeps its own water. Tap a space to add a pot.</p>
+        <div id="comb" role="group" aria-label="Arrange your pots"></div>
+        <p id="sum" aria-live="polite"></p>
+        <div class="row"><button id="take" class="dark" type="button" data-t="take">Add to cart</button><button id="shuffle" type="button" data-t="shuffle">Surprise me</button><button id="clear" type="button" data-t="clear">Start over</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen">
+    <div class="pin">
+      <div class="copy">
+        <h2 data-t="scrH"><span>A little</span> <span>company</span></h2>
+        <p data-t="scrP">Screen is a pot with a round display. Pick an animated face, the time or the weather, and chat with its AI for free in the app.</p>
+        <div id="moods" role="group" aria-label="What the display shows"></div>
+        <p id="says" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="shop">
+    <div class="pin">
+      <h2 data-t="shopH"><span>Choose your pot</span></h2>
+      <article>
+        <h3>Core</h3><p class="price" data-t="p1">$19.99 <small>CAD</small></p>
+        <p data-t="b1">30 to 40 days of water for an average plant, a cotton wick and side rails for adding another pot.</p>
+        <div class="sets"><button type="button" data-add="A" data-qty="2" data-t="set2">2 for $34.99</button><button type="button" data-add="A" data-qty="3" data-t="set3">3 for $44.99</button></div>
+        <a class="btn dark" data-add="A" href="{{base}}/shop/core/" data-t="buy">Add to cart</a>
+        <a class="more" href="{{base}}/shop/core/" data-t="m1">More about Core</a>
+      </article>
+      <article>
+        <h3>Screen</h3><p class="price" data-t="p2">$34.99 <small>CAD</small></p>
+        <p data-t="b2">A pot with a 32 mm round display, Wi-Fi and Bluetooth. Recharges by USB-C.</p>
+        <a class="btn dark" href="{{base}}/waitlist/" data-t="wait">Join the waitlist</a>
+        <a class="more" href="{{base}}/shop/screen/" data-t="m2">More about Screen</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div id="team">
+      <h2 data-t="teamH"><span>Made by</span> <span>11 students</span></h2>
+      <div>
+        <p data-t="teamP">P’tit Pousse is our student company, run with JA Québec. We design and make every pot in Montréal, and made our first 14 sales at JA’s holiday market, the Marché des fêtes.</p>
+        <a class="btn dark" href="{{base}}/about/" data-t="teamA">Our story</a>
+      </div>
+    </div>
+    <h2 data-t="faqH"><span>Before</span> <span>you buy</span></h2>
+    <div id="qs">
+      <details open><summary data-t="q1">Do I need both pots?</summary><p data-t="a1">No. Each pot works on its own. You can connect a Screen to your Core when it launches.</p></details>
+      <details><summary data-t="q9">How big is it, and what fits?</summary><p data-t="a9">Core is 14.8 cm wide, 13.4 cm deep and 12.7 cm tall. The opening is 11.7 cm across and the soil is about 6 cm deep. It suits small plants with shallow roots, like a young pothos or a peperomia.</p></details>
+      <details><summary data-t="q2">Where do you ship?</summary><p data-t="a2">Made in Montréal. City pickup is free, and you pick a time at checkout. Tracked Canada Post and US shipping are also available. We ship each pot separately.</p></details>
+      <details><summary data-t="q3">How does watering work?</summary><p data-t="a3">Pour water into one of the holes in the rim. It runs down inside the wall to the base. You can also unscrew the base and fill it at the sink. A cotton wick then draws the water up into the soil. One fill lasts an average plant 30 to 40 days, and pots never share water.</p></details>
+      <details><summary data-t="q4">How do I get a Screen?</summary><p data-t="a4">Screen is on a waitlist for launch. Leave your name and we will write when it is ready. Core is in stock and can ship or be picked up in Montréal on its own.</p></details>
+      <details><summary data-t="q5">How does Screen connect to the app?</summary><p data-t="a5">Over Bluetooth and Wi-Fi, which is built in. Choose a face, show the time or weather, and chat with the AI for free in the app. The cotton wick keeps working offline.</p></details>
+      <details><summary data-t="q6">Can I stack them?</summary><p data-t="a6">No. Pots join side by side, never on top of each other.</p></details>
+      <details><summary data-t="q7">What is it made of?</summary><p data-t="a7">Eco-friendly PLA, made in Montréal. No electronics sit in the soil: Screen’s battery stays dry behind the front wall.</p></details>
+      <details><summary data-t="q8">How is it eco-friendly?</summary><p data-t="a8">It is built to last on a sill, not to be single-use plastic. As a Stripe Climate member, we give 1% of our revenue to permanent carbon removal. <a href="https://climate.stripe.com/lPVNId">See our commitment</a></p></details>
+    </div>
+  </section>
+
+  <section id="end" class="hero">
+    <div class="pin">
+      <div class="copy">
+        <p class="lead" data-t="endLead">Good things grow slowly.</p>
+        <div class="side">
+          <p data-t="endP">Buy one pot, put a plant in it, and see how it goes.</p>
+          <a class="btn" href="#shop" data-t="from">Pots from $19.99</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <nav aria-label="More">
+    <a href="{{base}}/about/" data-t="f1">About</a>
+    <a href="{{base}}/guide/" data-t="f2">Guides</a>
+    <a href="{{base}}/press/" data-t="f3">Press and photos</a>
+    <a href="https://www.instagram.com/ptit_pousse_official/" target="_blank" rel="noreferrer">Instagram</a>
+    <a href="https://www.linkedin.com/company/p-tit-pousse" target="_blank" rel="noreferrer">LinkedIn</a>
+    <a href="mailto:ptit.pousse.official@gmail.com" data-t="f4">Email us</a>
+  </nav>
+  <p data-t="f5">Designed and made in Montréal, Québec.</p>
+</footer>
+
+<dialog id="cart" aria-labelledby="cart-title">
+  <div class="cart-in">
+    <div class="cart-head"><h2 id="cart-title">Your cart</h2><button id="cart-close" type="button" aria-label="Close cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+    <div id="cart-empty"><p>Nothing in here yet.</p><button class="dark" type="button">Add a Core</button></div>
+    <ul></ul>
+    <form>
+      <fieldset id="cart-ship"><legend>Delivery</legend><div></div></fieldset>
+      <p id="cart-note"></p>
+      <fieldset id="cart-wait" disabled hidden><legend>Who is the Screen for?</legend>
+        <label><span data-l="name">Name</span><input name="name" autocomplete="name" maxlength="120" required></label>
+        <label><span data-l="email">Email</span><input name="email" type="email" autocomplete="email" required></label>
+        <label><span data-l="phone">Phone</span><input name="phone" type="tel" autocomplete="tel" minlength="7" maxlength="40" required></label>
+      </fieldset>
+      <p id="cart-total"></p>
+      <p id="cart-error" role="alert" hidden></p>
+      <button id="cart-go" class="dark" type="submit">Go to checkout</button>
+    </form>
+  </div>
+</dialog>
+<script type="module" src="/home/cart.js"></script>
+<script type="module" src="/home/app.js"></script>
+{{tail}}
+</body>
+</html>

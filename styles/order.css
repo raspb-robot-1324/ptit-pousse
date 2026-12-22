@@ -1,5 +1,5 @@
-/* The new site's pickup, waitlist, success and cancel pages, matching ../website-v2.
-   Loaded only by app/v2/[locale]/layout.tsx and scoped to .order; the old site never uses it. */
+/* The header, footer, cart, pickup, waitlist, success and cancel pages, matching the home page.
+   Loaded by components/order/Frame.tsx and scoped to .order. */
 html:has(.order){background:#17290c}
 html:has(.order .cart-panel){overflow:hidden}
 .order{--ink:#17290c;--lime:#a4e34f;--sky:#86c9ff;--clay:#ff6a3d;--sun:#ffcb3a;--pink:#ffb3cf;--cream:#fff2da;--lilac:#c4a8ff;--light:#fff;--light-2:#fff;--out:cubic-bezier(.16,1,.3,1);--big:var(--font-anybody),"Anybody",sans-serif;--text:var(--font-instrument),"Instrument Sans",system-ui,sans-serif;

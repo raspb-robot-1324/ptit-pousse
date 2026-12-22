@@ -3,10 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "sync:v2": "node scripts/sync-v2.mjs",
-    "predev": "npm run sync:v2",
     "dev": "next dev",
-    "prebuild": "npm run sync:v2",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",

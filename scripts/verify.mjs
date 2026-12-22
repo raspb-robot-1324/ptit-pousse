@@ -23,40 +23,30 @@ function ok(condition, message) {
 
 /* ---------------------------------------------------------------- the export */
 
-const homeHtmlCandidates = [
-  join(root, '.next', 'server', 'app', 'en.html'),
-  join(root, '.next', 'server', 'app', 'en', 'index.html'),
-  join(root, '.next', 'server', 'app', 'index.html'),
-];
-const homeHtml = homeHtmlCandidates.find((p) => existsSync(p));
-if (!homeHtml) {
-  console.error('EN home HTML missing under .next/server/app — run `npm run build` first.');
-  process.exit(1);
+const app = join(root, '.next', 'server', 'app');
+const page = (name) => { const p = [join(app, `${name}.html`), join(app, `${name}.body`)].find((f) => existsSync(f)); if (!p) { console.error(`${name} missing under .next/server/app. Run npm run build first.`); process.exit(1); } return readFileSync(p, 'utf8'); };
+const html = page('en'), homes = { en: html, fr: page('fr') };
+
+const anchors = ['top', 'fill', 'wick', 'join', 'screen', 'shop', 'faq', 'end'];
+for (const [lang, h] of Object.entries(homes)) for (const id of anchors) ok(h.includes(`id="${id}"`), `${lang} home: missing section #${id}`);
+for (const [lang, price] of [['en', '$19.99'], ['en', '2 for $34.99'], ['en', '3 for $44.99'], ['fr', '19,99 $'], ['fr', '2 pour 34,99 $'], ['fr', '3 pour 44,99 $']]) ok(homes[lang].replace(/\u00a0|\u202f/g, ' ').includes(price), `${lang} home does not say ${price}`);
+
+/* ---------------------------------------------------------------- search and sharing */
+
+const SITE = 'https://www.ptit-pousse.com';
+const paths = ['', '/shop/core', '/shop/screen', '/about', '/guide', '/guide/watering-without-an-app', '/guide/desk-plants-small-spaces', '/guide/modular-planter-vs-smart-pot', '/press', '/waitlist'];
+const sitemap = readFileSync(join(app, 'sitemap.xml.body'), 'utf8'), titles = new Set();
+for (const p of paths) for (const lang of ['en', 'fr']) {
+  const h = page(lang + p), url = `${SITE}${lang === 'fr' ? '/fr' : ''}${p}/`, where = `${lang}${p}`;
+  ok(h.includes(`<link rel="canonical" href="${url}"`), `${where}: canonical is not ${url}`);
+  ok((h.match(/hreflang="(en-CA|fr-CA|x-default)" href="https:/gi) ?? []).length === 3, `${where}: needs three language links`);
+  ok(!/<meta name="robots" content="noindex/.test(h), `${where}: hidden from search`);
+  const image = h.match(/property="og:image" content="([^"]+)"/)?.[1] ?? '';
+  ok(image.endsWith(`-${lang}.jpg`) && existsSync(join(root, 'public', image.replace(SITE, ''))), `${where}: share image missing (${image})`);
+  const title = h.match(/<title>([^<]+)/)?.[1]; ok(title && !titles.has(title), `${where}: title missing or repeated (${title})`); titles.add(title);
+  ok(sitemap.includes(`<loc>${url}</loc>`), `${url} is not in the sitemap`);
+  for (const [, json] of h.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) try { JSON.parse(json); } catch { fail(`${where}: broken structured data`); }
 }
-
-const html = readFileSync(homeHtml, 'utf8');
-
-// Landmarks that ship on the current home page.
-const anchors = [
-  ['top', 'hero'],
-  ['anatomy', 'modular architecture'],
-  ['architecture', 'exploded view'],
-  ['features', 'innovative features'],
-  ['companion', 'digital character'],
-  ['shop', 'commerce'],
-  ['final-cta', 'final call to action'],
-];
-
-for (const [id, label] of anchors) {
-  ok(html.includes(`id="${id}"`), `missing section landmark #${id} (${label})`);
-}
-
-// React escapes the apostrophe, so accept either serialisation.
-ok(
-  html.includes("P&#x27;tit Pousse") || html.includes('P’tit Pousse') || html.includes("P'tit Pousse"),
-  'brand name missing from the export',
-);
-
 
 /* ---------------------------------------------------------------- the numbers */
 
@@ -68,11 +58,11 @@ for (const cents of ['1999', '3499']) {
   ok(data.includes(`priceCents: ${cents}`), `variant price ${cents} (cents) missing from product-data.ts`);
 }
 // The homepage cart is plain JS and repeats the prices: they must match what Stripe charges.
-const homeCart = readFileSync(join(root, 'public', 'v2', 'cart.js'), 'utf8');
+const homeCart = readFileSync(join(root, 'public', 'home', 'cart.js'), 'utf8');
 const sets = [...readFileSync(join(root, 'lib', 'commerce', 'bundles.ts'), 'utf8').matchAll(/size: (\d), cents: (\d+)/g)];
 ok(sets.length === 2, 'expected two Core set prices in lib/commerce/bundles.ts');
-for (const [, size, cents] of sets) ok(homeCart.includes(`[${size}, ${cents}]`), `set of ${size} at ${cents} is missing from website-v2/cart.js`);
-for (const cents of ['1999', '3499']) ok(homeCart.includes(`unitCents: ${cents}`), `price ${cents} is missing from website-v2/cart.js`);
+for (const [, size, cents] of sets) ok(homeCart.includes(`[${size}, ${cents}]`), `set of ${size} at ${cents} is missing from public/home/cart.js`);
+for (const cents of ['1999', '3499']) ok(homeCart.includes(`unitCents: ${cents}`), `price ${cents} is missing from public/home/cart.js`);
 ok(!data.includes('placeholderPrice: true'), 'a variant still carries placeholderPrice: true');
 
 // Real CAD figures that are safe to print. If one changes upstream, this trips.
@@ -108,23 +98,15 @@ ok(
   'the checkout route no longer prices from lib/product-data.ts — the browser could set its own price',
 );
 ok(
-  readFileSync(join(root, 'components', 'store', 'CartDrawer.tsx'), 'utf8').includes("'/api/checkout/'"),
+  readFileSync(join(root, 'components', 'order', 'CartDrawer.tsx'), 'utf8').includes("'/api/checkout/'"),
   'the cart no longer posts to /api/checkout/',
 );
-ok(html.includes('Secure checkout by Stripe'), 'the shop no longer names its payment processor');
 
-const guidesSrc = readFileSync(join(root, 'lib', 'content', 'guides.ts'), 'utf8');
-ok(guidesSrc.includes('Bluetooth and Wi-Fi'), 'Screen guide is missing connectivity information');
 for (const term of ['Bluetooth', 'Wi-Fi', 'weather', 'AI for free']) {
   ok(html.includes(term), 'Screen feature missing from homepage: ' + term);
 }
 
-const frHome = join(root, '.next', 'server', 'app', 'fr.html');
-ok(existsSync(frHome), 'FR home HTML missing (.next/server/app/fr.html)');
-
 /* ---------------------------------------------------------------- the report */
-
-notes.push('B3 CAD facts checked via pot-geometry + home export');
 
 if (failures.length > 0) {
   console.error('\nFAIL');

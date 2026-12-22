@@ -1,307 +1,220 @@
 import type { Metadata } from 'next';
-import { product, fromPriceCents } from '@/lib/product-data';
+import { product } from '@/lib/product-data';
 import { siteConfig } from '@/lib/site-config';
-import type { Locale } from '@/lib/i18n/ui';
+import { LOCALE_HTML, type Locale } from '@/lib/i18n/ui';
 import { localePath } from '@/lib/i18n/paths';
 
-/** Canonical production origin — matches the Vercel custom domain. */
-export const SITE_URL = 'https://ptit-pousse.com';
+/** The address the site is served at. The bare domain redirects here, so canonical links must use it. */
+export const SITE_URL = 'https://www.ptit-pousse.com';
 
-/** Official spelling — apostrophe after P. Not “Petit Pousse”. */
+/** Official spelling: an apostrophe after the P. Not “Petit Pousse”. */
 export const SITE_NAME = "P'tit Pousse";
 
-/** Spellings people type / Google may treat as variants of the brand entity. */
-export const SITE_NAME_ALIASES = [
-  "P'tit Pousse",
-  'P’tit Pousse',
-  'Ptit Pousse',
-  'ptit pousse',
-  'ptit-pousse',
-] as const;
+/** Spellings people type for the same brand. */
+export const SITE_NAME_ALIASES = ['P’tit Pousse', 'Ptit Pousse', 'ptit pousse', 'ptit-pousse'] as const;
 
-export const DEFAULT_DESCRIPTION =
-  "P'tit Pousse (spelled P'tit, not Petit) is an eco-friendly modular planter made in Montréal. Pods dock side by side with screw-on water bases and cotton wicks.";
+/** When the words on the site last changed. Used by the sitemap and the guides. */
+export const LAST_UPDATED = '2026-12-22';
 
-export const OG_IMAGE = {
-  url: `${SITE_URL}/images/ptit-pousse-b8-lifestyle-windowsill.webp`,
-  width: 1536,
-  height: 936,
-  alt: "P'tit Pousse modular planter with a green plant on a sunlit windowsill",
-} as const;
+export const homeCopy: Record<Locale, { title: string; description: string }> = {
+  en: {
+    title: `${SITE_NAME} | Modular self-watering planter made in Montréal`,
+    description: 'A modular planter that waters an average plant for 30 to 40 days per fill, with a refillable base and a cotton wick. Made by 11 students in Montréal. From $19.99.',
+  },
+  fr: {
+    title: `${SITE_NAME} | Pot auto-arrosant modulaire fait à Montréal`,
+    description: 'Un pot modulaire qui arrose une plante ordinaire de 30 à 40 jours par plein, avec une base d’eau et une mèche en coton. Fait par 11 élèves à Montréal. Dès 19,99 $.',
+  },
+};
 
-export const KEYWORDS = [
-  "P'tit Pousse",
-  'Ptit Pousse',
-  'ptit pousse',
-  'ptit-pousse',
-  'modular planter Montréal',
-  'eco-friendly planter',
-  'designer plant pot Montréal',
-  'wick irrigation planter',
-  'desk planter',
-  'modular horizontal planter',
-  'screw-on reservoir planter',
-  'companion plant pot',
-] as const;
+/** Share images, drawn by scripts/make-brand-images.mjs as public/og/<name>-<locale>.jpg. */
+export type ShareImage = 'home' | 'core' | 'screen' | 'about' | 'watering-without-an-app' | 'desk-plants-small-spaces' | 'modular-planter-vs-smart-pot';
+export const shareImage = (name: ShareImage, locale: Locale) => ({ url: `${SITE_URL}/og/${name}-${locale}.jpg`, width: 1200, height: 630 });
 
 export function absoluteUrl(path = '/'): string {
   if (path.startsWith('http')) return path;
-  const normalized = path.startsWith('/') ? path : `/${path}`;
-  return `${SITE_URL}${normalized}`;
+  return `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
-/** Shared metadata builder for indexable content routes. */
+/** Title, description, canonical address, language versions and share card for one page. */
 export function buildPageMetadata({
   title,
   description,
   path,
-  locale = 'en',
-  image,
+  locale,
+  image = 'home',
+  imageAlt,
   type = 'website',
-  absoluteTitle = false,
+  index = true,
 }: {
   title: string;
   description: string;
-  /** Bare path without locale prefix, e.g. `/about/`. */
+  /** Without the language, e.g. `/about/`. */
   path: string;
-  locale?: Locale;
-  image?: { url: string; width?: number; height?: number; alt?: string };
+  locale: Locale;
+  image?: ShareImage;
+  imageAlt?: string;
   type?: 'website' | 'article';
-  /** Skip the root `%s — SITE_NAME` template (home brand titles). */
-  absoluteTitle?: boolean;
+  index?: boolean;
 }): Metadata {
-  const localizedPath = localePath(locale, path);
-  const url = absoluteUrl(localizedPath);
-  const ogImage = image
-    ? {
-        url: image.url.startsWith('http') ? image.url : absoluteUrl(image.url),
-        width: image.width ?? 1536,
-        height: image.height ?? 936,
-        alt: image.alt ?? title,
-      }
-    : OG_IMAGE;
-  const socialTitle = absoluteTitle ? title : `${title} — ${SITE_NAME}`;
-
+  const url = absoluteUrl(localePath(locale, path));
+  const full = `${title} | ${SITE_NAME}`;
+  const card = { ...shareImage(image, locale), alt: imageAlt ?? full };
   return {
-    title: absoluteTitle ? { absolute: title } : title,
+    title: { absolute: full },
     description,
-    alternates: {
-      canonical: localizedPath,
-      languages: {
-        'en-CA': localePath('en', path),
-        'fr-CA': localePath('fr', path),
-        'x-default': localePath('en', path),
-      },
-    },
+    ...(index ? { alternates: { canonical: url, languages: languageUrls(path) } } : { robots: { index: false, follow: true } }),
     openGraph: {
-      title: socialTitle,
+      title: full,
       description,
       url,
       type,
       siteName: SITE_NAME,
       locale: locale === 'fr' ? 'fr_CA' : 'en_CA',
-      images: [ogImage],
+      alternateLocale: locale === 'fr' ? 'en_CA' : 'fr_CA',
+      images: [card],
+      ...(type === 'article' && { publishedTime: '2026-11-28', modifiedTime: LAST_UPDATED }),
     },
-    twitter: {
-      card: 'summary_large_image',
-      title: socialTitle,
-      description,
-      images: [ogImage.url],
-    },
+    twitter: { card: 'summary_large_image', title: full, description, images: [card] },
   };
 }
 
-export function organizationLd() {
+/** The same page in each language. */
+export const languageUrls = (path: string) => ({
+  'en-CA': absoluteUrl(localePath('en', path)),
+  'fr-CA': absoluteUrl(localePath('fr', path)),
+  'x-default': absoluteUrl(localePath('en', path)),
+});
+
+/* ---------------------------------------------------------------- structured data */
+
+const ORG = `${SITE_URL}/#organization`;
+const SITE = `${SITE_URL}/#website`;
+
+export function organizationLd(locale: Locale) {
+  const fr = locale === 'fr';
   return {
     '@type': ['Organization', 'Brand'],
-    '@id': `${SITE_URL}/#organization`,
+    '@id': ORG,
     name: SITE_NAME,
     alternateName: [...SITE_NAME_ALIASES],
-    legalName: "P'tit Pousse",
-    slogan: 'Fill the base. Let it grow.',
-    description: DEFAULT_DESCRIPTION,
-    url: SITE_URL,
+    slogan: fr ? 'Un peu d’eau. Ça pousse.' : 'Fill the base. Let it grow.',
+    description: fr
+      ? 'Entreprise étudiante de 11 élèves, avec JA Québec, qui conçoit et fabrique des pots auto-arrosants modulaires à Montréal.'
+      : 'A student company of 11, run with JA Québec, that designs and makes modular self-watering planters in Montréal.',
+    url: `${SITE_URL}/`,
     email: siteConfig.links.email,
-    logo: absoluteUrl('/images/ptit-pousse-b8-lifestyle-windowsill.webp'),
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: 'Montréal',
-      addressRegion: 'QC',
-      addressCountry: 'CA',
-    },
+    logo: { '@type': 'ImageObject', url: absoluteUrl('/icon-512.png'), width: 512, height: 512 },
+    image: shareImage('home', locale).url,
+    address: { '@type': 'PostalAddress', addressLocality: 'Montréal', addressRegion: 'QC', addressCountry: 'CA' },
+    areaServed: [{ '@type': 'Country', name: 'Canada' }, { '@type': 'Country', name: 'United States' }],
+    contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', email: siteConfig.links.email, availableLanguage: ['en', 'fr'] },
     sameAs: [siteConfig.links.instagram, siteConfig.links.linkedin],
   };
 }
 
-export function productLd(variantId: 'A' | 'B') {
+const cm = (value: number) => ({ '@type': 'QuantitativeValue', value, unitCode: 'CMT' });
+
+export function productLd(variantId: 'A' | 'B', locale: Locale) {
   const v = product.variants.find((x) => x.id === variantId)!;
-  const path = variantId === 'A' ? '/shop/core/' : '/shop/screen/';
+  const fr = locale === 'fr';
+  const core = variantId === 'A';
+  const path = core ? '/shop/core/' : '/shop/screen/';
+  const url = absoluteUrl(localePath(locale, path));
+  const photos = core ? ['cut-core-shadow', 'cut-open', 'rim', 'sill'] : ['cut-screen-shadow', 'cut-duo', 'desk'];
   return {
-    '@context': 'https://schema.org',
     '@type': 'Product',
-    '@id': absoluteUrl(`${path}#product`),
-    name: v.name,
-    description: v.blurb,
+    '@id': `${url}#product`,
+    name: `${SITE_NAME} ${v.name}`,
+    description: core
+      ? fr
+        ? 'Pot auto-arrosant modulaire avec une base d’eau à visser et une mèche en coton. Un plein dure de 30 à 40 jours pour une plante ordinaire. Sans électronique.'
+        : 'Modular self-watering planter with a screw-on water base and a cotton wick. One fill lasts an average plant 30 to 40 days. No electronics.'
+      : fr
+        ? 'Pot auto-arrosant modulaire avec un écran rond de 32 mm : visages animés, heure, météo et IA gratuite dans l’appli. Sur liste d’attente.'
+        : 'Modular self-watering planter with a 32 mm round display for animated faces, time, weather and free AI chat in the app. On a waitlist.',
     sku: v.sku,
+    url,
+    category: fr ? 'Pots à plantes' : 'Plant pots',
     brand: { '@type': 'Brand', name: SITE_NAME },
-    image: [
-      absoluteUrl(v.model === 'screen' ? siteConfig.plates.screen : siteConfig.plates.core),
-      absoluteUrl(siteConfig.images.sill),
-    ],
+    manufacturer: { '@id': ORG },
+    image: photos.map((p) => absoluteUrl(`/photos/${p}.webp`)),
     material: 'PLA',
+    width: cm(14.8),
+    depth: cm(core ? 13.4 : 13.3),
+    height: cm(12.7),
     countryOfOrigin: { '@type': 'Country', name: 'Canada' },
     offers: {
       '@type': 'Offer',
-      url: absoluteUrl(path),
+      url,
       priceCurrency: siteConfig.commerce.currency,
       price: (v.priceCents / 100).toFixed(2),
-      availability: v.waitlist
-        ? 'https://schema.org/OutOfStock'
-        : v.preorder
-          ? 'https://schema.org/PreOrder'
-          : 'https://schema.org/InStock',
-      seller: { '@id': `${SITE_URL}/#organization` },
+      itemCondition: 'https://schema.org/NewCondition',
+      availability: v.waitlist ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+      seller: { '@id': ORG },
+      ...(!v.waitlist && {
+        shippingDetails: siteConfig.commerce.shipping.flatMap((s) => (s.days ? [{
+          '@type': 'OfferShippingDetails',
+          shippingRate: { '@type': 'MonetaryAmount', value: (s.priceCents / 100).toFixed(2), currency: siteConfig.commerce.currency },
+          shippingDestination: { '@type': 'DefinedRegion', addressCountry: s.countries[0] },
+        }] : [])),
+      }),
     },
-    isPartOf: { '@id': `${SITE_URL}/#product-group` },
   };
 }
 
-export function articleLd(guide: {
-  slug: string;
-  title: string;
-  description: string;
-  datePublished: string;
-  dateModified: string;
-  heroImage: string;
-}) {
-  const path = `/guide/${guide.slug}/`;
+export const faqLd = (items: { q: string; a: string }[]) => ({
+  '@type': 'FAQPage',
+  mainEntity: items.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+});
+
+export function breadcrumbLd(locale: Locale, crumbs: [name: string, path: string][]) {
   return {
-    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [[SITE_NAME, '/'] as [string, string], ...crumbs].map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: absoluteUrl(localePath(locale, path)) })),
+  };
+}
+
+export function articleLd(locale: Locale, guide: { slug: ShareImage; title: string; description: string; photo: string }) {
+  const url = absoluteUrl(localePath(locale, `/guide/${guide.slug}/`));
+  return {
     '@type': 'Article',
+    '@id': `${url}#article`,
     headline: guide.title,
     description: guide.description,
-    datePublished: guide.datePublished,
-    dateModified: guide.dateModified,
-    author: organizationLd(),
-    publisher: organizationLd(),
-    image: absoluteUrl(guide.heroImage),
-    mainEntityOfPage: absoluteUrl(path),
-    inLanguage: 'en-CA',
+    datePublished: '2026-11-28',
+    dateModified: LAST_UPDATED,
+    author: { '@id': ORG },
+    publisher: { '@id': ORG },
+    image: [shareImage(guide.slug, locale).url, absoluteUrl(`/photos/${guide.photo}.webp`)],
+    mainEntityOfPage: url,
+    inLanguage: LOCALE_HTML[locale],
   };
 }
 
-/** Organization + Product + FAQPage JSON-LD for SEO and AI citation. */
-export function buildJsonLd() {
-  const fromCents = fromPriceCents();
-  const fromPrice = (fromCents / 100).toFixed(2);
+/** Wraps nodes with the organization they all point to. */
+export const graphLd = (locale: Locale, ...nodes: Record<string, unknown>[]) => ({ '@context': 'https://schema.org', '@graph': [organizationLd(locale), ...nodes] });
 
-  const organization = organizationLd();
-
-  const website = {
-    '@type': 'WebSite',
-    '@id': `${SITE_URL}/#website`,
-    url: SITE_URL,
-    name: SITE_NAME,
-    alternateName: [...SITE_NAME_ALIASES],
-    description: DEFAULT_DESCRIPTION,
-    publisher: { '@id': `${SITE_URL}/#organization` },
-    inLanguage: ['en-CA', 'fr-CA'],
-  };
-
-  const products = product.variants.map((v) => ({
-    '@type': 'Product',
-    '@id': `${SITE_URL}/#product-${v.sku.toLowerCase()}`,
-    name: v.name,
-    description: v.blurb,
-    sku: v.sku,
-    brand: { '@type': 'Brand', name: SITE_NAME },
-    image: [
-      absoluteUrl(
-        v.model === 'screen'
-          ? siteConfig.plates.screen
-          : siteConfig.plates.core,
-      ),
-      absoluteUrl(siteConfig.images.sill),
-    ],
-    material: 'PLA',
-    countryOfOrigin: {
-      '@type': 'Country',
-      name: 'Canada',
+export function homeLd(locale: Locale, faq: { q: string; a: string }[]) {
+  const url = absoluteUrl(localePath(locale, '/'));
+  const card = shareImage('home', locale);
+  return graphLd(
+    locale,
+    { '@type': 'WebSite', '@id': SITE, url: `${SITE_URL}/`, name: SITE_NAME, alternateName: [...SITE_NAME_ALIASES], publisher: { '@id': ORG }, inLanguage: ['en-CA', 'fr-CA'] },
+    {
+      '@type': 'WebPage',
+      '@id': `${url}#webpage`,
+      url,
+      name: homeCopy[locale].title,
+      description: homeCopy[locale].description,
+      isPartOf: { '@id': SITE },
+      about: { '@id': ORG },
+      primaryImageOfPage: { '@type': 'ImageObject', url: card.url, width: card.width, height: card.height },
+      dateModified: LAST_UPDATED,
+      inLanguage: LOCALE_HTML[locale],
     },
-    offers: {
-      '@type': 'Offer',
-      url: absoluteUrl(v.id === 'A' ? '/shop/core/' : '/shop/screen/'),
-      priceCurrency: siteConfig.commerce.currency,
-      price: (v.priceCents / 100).toFixed(2),
-      availability: v.waitlist
-        ? 'https://schema.org/OutOfStock'
-        : v.preorder
-          ? 'https://schema.org/PreOrder'
-          : 'https://schema.org/InStock',
-      seller: { '@id': `${SITE_URL}/#organization` },
-      shippingDetails: {
-        '@type': 'OfferShippingDetails',
-        shippingDestination: [
-          { '@type': 'DefinedRegion', addressCountry: 'CA' },
-          { '@type': 'DefinedRegion', addressCountry: 'US' },
-        ],
-      },
-    },
-  }));
-
-  const faq = {
-    '@type': 'FAQPage',
-    '@id': `${SITE_URL}/#faq`,
-    mainEntity: product.faq.map((item) => ({
-      '@type': 'Question',
-      name: item.q,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: item.a,
-      },
-    })),
-  };
-
-  return {
-    '@context': 'https://schema.org',
-    '@graph': [
-      organization,
-      website,
-      {
-        '@type': 'WebPage',
-        '@id': `${SITE_URL}/#webpage`,
-        url: SITE_URL,
-        name: `${SITE_NAME} — Fill the base. Let it grow`,
-        description: DEFAULT_DESCRIPTION,
-        isPartOf: { '@id': `${SITE_URL}/#website` },
-        about: { '@id': `${SITE_URL}/#organization` },
-        primaryImageOfPage: {
-          '@type': 'ImageObject',
-          url: OG_IMAGE.url,
-          width: OG_IMAGE.width,
-          height: OG_IMAGE.height,
-        },
-        inLanguage: 'en-CA',
-      },
-      {
-        '@type': 'ProductGroup',
-        '@id': `${SITE_URL}/#product-group`,
-        name: product.name,
-        description: DEFAULT_DESCRIPTION,
-        brand: { '@type': 'Brand', name: SITE_NAME },
-        productGroupID: product.sku,
-        variesBy: ['https://schema.org/model'],
-        hasVariant: products.map((p) => ({ '@id': p['@id'] })),
-        offers: {
-          '@type': 'AggregateOffer',
-          priceCurrency: siteConfig.commerce.currency,
-          lowPrice: fromPrice,
-          highPrice: (Math.max(...product.variants.map((v) => v.priceCents)) / 100).toFixed(2),
-          offerCount: product.variants.length,
-        },
-      },
-      ...products,
-      faq,
-    ],
-  };
+    productLd('A', locale),
+    productLd('B', locale),
+    faqLd(faq),
+  );
 }

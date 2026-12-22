@@ -1,6 +1,6 @@
 import { product } from '@/lib/product-data';
 
-/** Core set prices, largest first. The new site's homepage repeats them in ../website-v2/cart.js; scripts/verify.mjs checks they match. */
+/** Core set prices, largest first. The home page repeats them in public/home/cart.js; scripts/verify.mjs checks they match. */
 export const CORE_SETS = [
   { size: 3, cents: 4499 },
   { size: 2, cents: 3499 },

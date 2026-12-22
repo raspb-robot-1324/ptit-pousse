@@ -1,0 +1,13 @@
+/* The order pages in the home page's colours: lime, cream and deep green, with orange on whatever buys. */
+.order.order{--sky:#a4e34f;--sun:#a4e34f;--pink:#d4f1a7;--lilac:#d4f1a7}
+.order :is(.o-page,.o-clay){--g:var(--lime)}
+
+/* grounds repeat lime, cream, deep green down each page */
+.order #main>.p-band:nth-of-type(3n+1){--g:var(--lime)}
+.order #main>.p-band:nth-of-type(3n+2){--g:var(--cream)}
+.order #main>.p-guides.p-band{--g:var(--cream)}
+.order #main>.p-band:is(:nth-of-type(3n),.p-next){--g:#1f3d12;--ink:#fff;color:#fff}
+.order .p-band :is(.o-btn,.btn){--ink:#17290c}
+
+.order.order :is(.btn-primary,.o-header button.o-dark,.p-band .o-dark){background:var(--clay);color:#17290c}
+@media(hover:hover){.order.order :is(.btn-primary:not(:disabled),.o-header button.o-dark,.p-band .o-dark):hover{background:#ffcb3a;color:#17290c}}
