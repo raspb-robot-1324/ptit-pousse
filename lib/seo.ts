@@ -153,6 +153,17 @@ export function productLd(variantId: 'A' | 'B', locale: Locale) {
       availability: v.waitlist ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
       seller: { '@id': ORG },
       ...(!v.waitlist && {
+        hasMerchantReturnPolicy: {
+          '@type': 'MerchantReturnPolicy',
+          applicableCountry: ['CA', 'US'],
+          returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+          merchantReturnDays: 14,
+          returnMethod: 'https://schema.org/ReturnByMail',
+          returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility',
+          itemDefectReturnFees: 'https://schema.org/FreeReturn',
+          itemCondition: 'https://schema.org/NewCondition',
+          refundType: 'https://schema.org/FullRefund',
+        },
         shippingDetails: siteConfig.commerce.shipping.flatMap((s) => (s.days ? [{
           '@type': 'OfferShippingDetails',
           shippingRate: { '@type': 'MonetaryAmount', value: (s.priceCents / 100).toFixed(2), currency: siteConfig.commerce.currency },

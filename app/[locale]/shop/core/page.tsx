@@ -29,12 +29,14 @@ export default function CorePage({ params }: Props) {
         { q: 'Est-ce que le Core a besoin du Screen ?', a: 'Non. C’est un pot complet, sans électronique. Un Screen pourra se fixer à côté plus tard, sur les mêmes rails.' },
         { q: 'Peut-on empiler les pots ?', a: 'Non. Ils se relient seulement côte à côte, et chacun garde son eau.' },
         { q: 'Comment est-il expédié ?', a: 'Chaque pot est expédié séparément. Le ramassage à Montréal est gratuit et vous choisissez l’heure.' },
+        { q: 'Puis-je le retourner ?', a: 'Oui, dans les 14 jours suivant la livraison ou le ramassage, si le pot n’a pas servi : ni terre, ni eau, ni plante. Vous payez le retour, ou vous le déposez gratuitement à Montréal. Nous remboursons le pot, mais pas la livraison initiale. S’il arrive brisé, défectueux ou si ce n’est pas le bon, envoyez-nous une photo par courriel dans les 14 jours : nous le remplaçons ou le remboursons sans frais, livraison comprise. Si un défaut apparaît plus tard, écrivez-nous et nous vous aiderons. Si vous retournez une partie d’un lot, nous remboursons ce que vous avez payé, moins le prix courant des pots gardés.' },
       ]
     : [
         { q: 'Which plants fit?', a: 'Small plants with shallow roots, like a young pothos or a peperomia. The soil is about 6 cm deep and the opening is 11.7 cm across.' },
         { q: 'Does Core need a Screen?', a: 'No. It is a complete pot with no electronics. A Screen can dock beside it later, on the same rails.' },
         { q: 'Can I stack them?', a: 'No. Pots join side by side only, and each keeps its own water.' },
         { q: 'How does it ship?', a: 'We ship each pot separately. Montréal pickup is free, and you choose the time.' },
+        { q: 'Can I return it?', a: 'Yes, within 14 days of delivery or pickup, if the pot is unused: no soil, water or plant has been in it. You pay return shipping, or drop it off free in Montréal. We refund the pot, but not the original shipping. If it arrives broken, defective or wrong, email us a photo within 14 days and we replace or refund it for free, shipping included. If a defect shows up later, write to us and we will help. If you return part of a set, we refund what you paid minus the regular price of the pots you keep.' },
       ];
   return (
     <>
