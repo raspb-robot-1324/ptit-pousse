@@ -61,6 +61,10 @@ for (const fr of [false, true]) {
   writeFileSync(`${pub}og/home-${fr ? 'fr' : 'en'}.jpg`, await shot(home(fr), 1200, 630, 'jpeg'));
   for (const [name, c] of Object.entries(CARDS)) writeFileSync(`${pub}og/${name}-${fr ? 'fr' : 'en'}.jpg`, await shot(card(c, fr), 1200, 630, 'jpeg'));
 }
+/* Google Shopping wants the product alone on a plain ground */
+mkdirSync(`${pub}photos/google`, { recursive: true });
+for (const [file, name] of [['core', 'cut-core'], ['core-open', 'cut-open'], ['core-top', 'cut-top']])
+  writeFileSync(`${pub}photos/google/${file}.jpg`, await shot(`<style>body{margin:0;height:100vh;display:grid;place-items:center;background:#fff}img{height:86vh;max-width:86vw;object-fit:contain}</style><img src="${photo(name)}">`, 1500, 1500, 'jpeg'));
 /* icons: transparent for browsers, on a full ground where phones cut their own shape */
 const icon = (size, bg = 'transparent', fill = 1) => shot(`<style>body{margin:0;height:100vh;display:grid;place-items:center;background:${bg}}img{width:${fill * 100}vw}</style><img src="${data('icon.svg', 'image/svg+xml')}">`, size, size, 'png');
 writeFileSync(`${pub}icon-192.png`, await icon(192));

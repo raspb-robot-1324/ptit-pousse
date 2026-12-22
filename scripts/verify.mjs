@@ -76,6 +76,14 @@ for (const value of specs) {
   );
 }
 
+// Google rejects a listing whose price differs from its page.
+const feedPrice = data.match(/id: 'A'[\s\S]*?priceCents: (\d+)/)[1] / 100;
+for (const lang of ['en', 'fr']) {
+  const feed = readFileSync(join(app, 'feeds', `google-${lang}.xml.body`), 'utf8');
+  ok(feed.includes(`<g:price>${feedPrice.toFixed(2)} CAD</g:price>`), `${lang} Google feed: Core price is not ${feedPrice}`);
+  for (const [, img] of feed.matchAll(/image_link>https:\/\/[^/]+([^<]+)/g)) ok(existsSync(join(root, 'public', img)), `${lang} Google feed: ${img} is missing`);
+}
+
 /* ---------------------------------------------------------------- placeholders */
 
 const placeholders = readFileSync(join(root, 'lib', 'placeholders.ts'), 'utf8');
