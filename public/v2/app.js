@@ -148,7 +148,7 @@ $('#lang').onclick = () => { setLang(!fr); requestAnimationFrame(layout); };
 
 /* ───────── three: renderer and the same studio light as Plink ───────── */
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas: $('#stage'), alpha: true, antialias: true, powerPreference: 'high-performance' }); } catch { /* handled below */ }
+try { renderer = new THREE.WebGLRenderer({ canvas: $('#stage'), alpha: true, antialias: true, stencil: true, powerPreference: 'high-performance' }); } catch { /* handled below */ }
 if (!renderer) throw new Error('WebGL is unavailable, so the page is showing its words, prices and arranger only.');
 renderer.toneMapping = THREE.NeutralToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.localClippingEnabled = true;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, .1, 160);
@@ -166,26 +166,34 @@ scene.add(new THREE.HemisphereLight('#ffffff', '#d9efb4', .75));
 
 /* ───────── materials ───────── */
 const cut = new THREE.Plane(new THREE.Vector3(0, 0, -1), 50); // slides back through the first pot to open it
-const slice = { value: 0 };
-/* a flat colour on back faces fills the sliced walls, so the cut reads as a drawing */
-function section(mat, cap, { layers = 0 } = {}) {
-  mat.side = THREE.DoubleSide; mat.shadowSide = THREE.FrontSide;
+/* fine print lines on the plastic */
+function layered(mat, layers = 18) {
+  mat.shadowSide = mat.clippingPlanes ? THREE.DoubleSide : THREE.FrontSide;
   mat.onBeforeCompile = s => {
-    s.uniforms.uOn = slice; s.uniforms.uCap = { value: new THREE.Color(cap).convertLinearToSRGB() };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vH;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvH = position.y;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vH; uniform vec3 uCap; uniform float uOn;')
-      .replace('#include <normal_fragment_maps>', layers ? `#include <normal_fragment_maps>\nfloat q = vH * ${layers.toFixed(1)}; normal = normalize(normal + vec3(0., 1., 0.) * sin(q * 6.2832) * .035 * (1. - smoothstep(.2, .6, fwidth(q))));` : '#include <normal_fragment_maps>')
-      .replace('#include <dithering_fragment>', '#include <dithering_fragment>\nif (!gl_FrontFacing && uOn > .5) gl_FragColor = vec4(uCap, 1.);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vH;')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\nfloat q = vH * ${layers.toFixed(1)}; normal = normalize(normal + vec3(0., 1., 0.) * sin(q * 6.2832) * .035 * (1. - smoothstep(.2, .6, fwidth(q))));`);
   };
-  mat.customProgramCacheKey = () => 'section' + layers; return mat;
+  mat.customProgramCacheKey = () => 'layered' + layers; return mat;
+}
+/* The cut faces are real: the stencil marks where the cutting plane is inside a solid, and one flat sheet on that plane fills it.
+   Every sheet has the same depth, so where two solids overlap the one with the higher order wins on every pixel, with no flicker. */
+const caps = new THREE.Group(), CAPG = new THREE.PlaneGeometry(40, 40); caps.visible = false; scene.add(caps);
+const marks = [], marker = (side, op) => new THREE.MeshBasicMaterial({ side, clippingPlanes: [cut], colorWrite: false, depthWrite: false, depthTest: false, stencilWrite: true, stencilFunc: THREE.AlwaysStencilFunc, stencilFail: op, stencilZFail: op, stencilZPass: op });
+const markBack = marker(THREE.BackSide, THREE.IncrementWrapStencilOp), markFront = marker(THREE.FrontSide, THREE.DecrementWrapStencilOp);
+function capped(solid, color, order, parent = solid) {
+  for (const m of [markBack, markFront]) { const q = new THREE.Mesh(solid.geometry, m); q.renderOrder = order; q.visible = false; parent.add(q); marks.push(q); }
+  const sheet = new THREE.Mesh(CAPG, new THREE.MeshBasicMaterial({ color, toneMapped: false, stencilWrite: true, stencilRef: 0, stencilFunc: THREE.NotEqualStencilFunc, stencilFail: THREE.ZeroStencilOp, stencilZFail: THREE.ZeroStencilOp, stencilZPass: THREE.ZeroStencilOp }));
+  sheet.renderOrder = order + .5; caps.add(sheet); return solid;
 }
 const enamel = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: .5, clearcoat: .5, clearcoatRoughness: .15, envMapIntensity: .62, ...o });
 const print = () => new THREE.MeshStandardMaterial({ color: '#f3e8da', roughness: .62, envMapIntensity: .6 });
 const clip = { clippingPlanes: [cut], clipShadows: true };
-const potMat = section(Object.assign(print(), clip), '#e0c79f', { layers: 18 }), baseMat = section(Object.assign(print(), clip, { color: new THREE.Color('#ecdfcf') }), '#c9ae83', { layers: 18 });
-const plainPot = section(print(), '#e2d5c4', { layers: 18 }), plainBase = section(print(), '#d5c8b6', { layers: 18 }); plainBase.color.set('#ecdfcf');
-const soilMat = section(new THREE.MeshStandardMaterial({ color: '#4a2c1c', roughness: 1, envMapIntensity: .5, ...clip }), '#5b3420');
-const waterMat = section(enamel('#2f7dff', { roughness: .12, clearcoat: 1, ...clip }), C.water), jetMat = enamel('#3d8bff', { roughness: .08, clearcoat: 1, envMapIntensity: 1 });
+const lip = new THREE.Plane(new THREE.Vector3(0, 0, -1), 50), lipClip = { clippingPlanes: [lip], clipShadows: true }; // soil and water surfaces reach just past the cut, so no seam shows
+const potMat = layered(Object.assign(print(), clip)), baseMat = layered(Object.assign(print(), clip, { color: new THREE.Color('#ecdfcf') }));
+const plainPot = layered(print()), plainBase = layered(print()); plainBase.color.set('#ecdfcf');
+const soilMat = new THREE.MeshStandardMaterial({ color: '#4a2c1c', roughness: 1, envMapIntensity: .5, shadowSide: THREE.DoubleSide, ...lipClip });
+const waterMat = enamel('#2f7dff', { roughness: .12, clearcoat: 1, side: THREE.DoubleSide, ...lipClip }), jetMat = enamel('#3d8bff', { roughness: .08, clearcoat: 1, envMapIntensity: 1 });
 const plainSoil = new THREE.MeshStandardMaterial({ color: '#4a2c1c', roughness: 1, envMapIntensity: .5 });
 
 function leafTexture(base, vein, edge) {
@@ -213,9 +221,9 @@ function crease(geo, deg = 32) {
     for (const o of near.get(id(v))) { const q = o * 3; if (u[q] * u[f] + u[q + 1] * u[f + 1] + u[q + 2] * u[f + 2] > lim) { x += w[q]; y += w[q + 1]; z += w[q + 2]; } }
     const l = Math.hypot(x, y, z) || 1; n[v] = x / l; n[v + 1] = y / l; n[v + 2] = z / l;
   }
-  /* share identical corners again, so the GPU shades each one once */
+  /* share identical corners again, so the GPU shades each one once, and snap them so faces meet without hairline cracks */
   const seen = new Map(), P = [], M = [], I = new Uint32Array(p.length / 3);
-  for (let v = 0; v < p.length; v += 3) { const k = id(v) + '|' + ((Math.round(n[v] * 200) + 200) * 160801 + (Math.round(n[v + 1] * 200) + 200) * 401 + Math.round(n[v + 2] * 200) + 200); let q = seen.get(k); if (q === undefined) { q = seen.size; seen.set(k, q); P.push(p[v], p[v + 1], p[v + 2]); M.push(n[v], n[v + 1], n[v + 2]); } I[v / 3] = q; }
+  for (let v = 0; v < p.length; v += 3) { const k = id(v) + '|' + ((Math.round(n[v] * 200) + 200) * 160801 + (Math.round(n[v + 1] * 200) + 200) * 401 + Math.round(n[v + 2] * 200) + 200); let q = seen.get(k); if (q === undefined) { q = seen.size; seen.set(k, q); for (let c = 0; c < 3; c++) P.push(Math.round(p[v + c] * 2e3) / 2e3); M.push(n[v], n[v + 1], n[v + 2]); } I[v / 3] = q; }
   const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(M, 3)); out.setIndex(new THREE.BufferAttribute(I, 1)); out.userData.flat = p; return out;
 }
 /* the project's own CAD, packed by website/scripts/compress-models.mjs. 1 unit = 25 mm, front face to +z */
@@ -227,7 +235,8 @@ async function cad(name) {
   for (let i = 0; i < n * 3; i += 3) { v[i] = -src[i + 1] * S; v[i + 1] = src[i + 2] * S; v[i + 2] = -src[i] * S; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(v, 3)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(b.slice(4 + n * 12)), 1)); return crease(g);
 }
-const FLOOR = 2.58, SOIL = 4.42, WICKX = 1.16;
+/* the soil sinks a little into the pot's wall and floor (its top is at 2.564), so there is no gap between them */
+const FLOOR = 2.5, SEAT = .04, SOIL = 4.42, WICKX = 1.16;
 /* inside outline of the pot at soil height, so the soil meets the wall */
 function outline(geo, y, A = 96) {
   const p = geo.userData.flat, r = new Float32Array(A).fill(9);
@@ -237,13 +246,13 @@ function outline(geo, y, A = 96) {
   }
   for (let i = 0; i < A; i++) if (r[i] > 5) r[i] = r[(i + A - 1) % A]; return r;
 }
-function soilGeometry(r) {
+function soilGeometry(r, top = false) {
   const A = r.length, R = 14, pos = [], idx = [], hump = (x, z) => SOIL + .16 * Math.exp(-(x * x + z * z) * .8) + .05 * Math.sin(x * 5.1 + z * 3) + .045 * Math.sin(z * 7.3 - x * 4);
-  for (let j = 0; j <= R; j++) for (let i = 0; i < A; i++) { const a = i / A * TAU, q = j / R * (r[i] - .025), x = Math.cos(a) * q, z = Math.sin(a) * q; pos.push(x, hump(x, z), z); }
-  for (let i = 0; i < A; i++) { const a = i / A * TAU, q = r[i] - .025; pos.push(Math.cos(a) * q, FLOOR, Math.sin(a) * q); } pos.push(0, FLOOR, 0);
+  for (let j = 0; j <= R; j++) for (let i = 0; i < A; i++) { const a = i / A * TAU, q = j / R * (r[i] + (top ? .008 : SEAT)), x = Math.cos(a) * q, z = Math.sin(a) * q; pos.push(x, hump(x, z), z); }
+  if (!top) for (let i = 0; i < A; i++) { const a = i / A * TAU, q = r[i] + SEAT; pos.push(Math.cos(a) * q, FLOOR, Math.sin(a) * q); } if (!top) pos.push(0, FLOOR, 0);
   const at = (j, i) => j * A + i % A, mid = (R + 2) * A;
-  for (let j = 0; j <= R; j++) for (let i = 0; i < A; i++) { idx.push(at(j, i), at(j, i + 1), at(j + 1, i), at(j, i + 1), at(j + 1, i + 1), at(j + 1, i)); }
-  for (let i = 0; i < A; i++) idx.push(at(R + 1, i), at(R + 1, i + 1), mid);
+  for (let j = 0; j < R + !top; j++) for (let i = 0; i < A; i++) { idx.push(at(j, i), at(j, i + 1), at(j + 1, i), at(j, i + 1), at(j + 1, i + 1), at(j + 1, i)); }
+  if (!top) for (let i = 0; i < A; i++) idx.push(at(R + 1, i), at(R + 1, i + 1), mid);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return crease(g, 50);
 }
 function leafGeometry(wide = .46, droop = .34, fold = .3, point = .62) {
@@ -304,13 +313,15 @@ function wickGeometry(side) {
 const wet = { value: 0 }, wickMat = new THREE.MeshStandardMaterial({ color: '#fff6e4', roughness: .9, envMapIntensity: .7 });
 wickMat.onBeforeCompile = s => { s.uniforms.uWet = wet; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvY = position.y;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vY; uniform float uWet;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(.03, .25, .95), smoothstep(.12, -.12, vY - uWet));'); };
 for (const s of [-1, 1]) mesh(upper, wickGeometry(s), wickMat);
-/* roots, seen only through the cut */
+/* roots, lying on the cut face */
 const rootMat = new THREE.MeshStandardMaterial({ color: '#f0d9b0', roughness: .8 });
-for (let i = 0; i < 11; i++) { const x = lerp(-1.75, 1.75, i / 10) * rnd(.85, 1.1), y = rnd(2.8, 3.35); mesh(upper, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(x * .06, SOIL + .12, -.1), new THREE.Vector3(x * .35, lerp(SOIL, y, .3), -.12), new THREE.Vector3(x * .7 + rnd(-.1, .1), lerp(SOIL, y, .62), -.1), new THREE.Vector3(x, y, -.12)]), 24, .034, 6), rootMat, [0, 0, 0], false); }
+for (let i = 0; i < 11; i++) { const x = lerp(-1.75, 1.75, i / 10) * rnd(.85, 1.1), y = rnd(2.8, 3.35); mesh(upper, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(x * .06, SOIL + .12, .02), new THREE.Vector3(x * .35, lerp(SOIL, y, .3), .02), new THREE.Vector3(x * .7 + rnd(-.1, .1), lerp(SOIL, y, .62), .02), new THREE.Vector3(x, y, .02)]), 24, .034, 6), rootMat, [0, 0, 0], false); }
 
 /* water in the base, the pour, and drops that climb */
-const LMIN = .1, LMAX = .98, WR = 1.99;
-const body = mesh(base, new THREE.CylinderGeometry(WR, WR, 1, 64, 1).translate(0, .5, 0), waterMat, [0, LMIN, 0], false);
+/* the water also reaches into the base: its floor is at .096 and its wall runs from 2.0 to 2.3 */
+const LMIN = .1, LMAX = .98, WR = 2.15, BED = .05;
+/* only its surface is drawn; the solid below just shapes the cut, because its sides are buried in the base */
+const body = new THREE.Group(); body.position.y = BED; base.add(body); capped({ geometry: new THREE.CylinderGeometry(WR, WR, 1, 64, 1).translate(0, .5, 0) }, C.water, 2, body);
 const skin = (() => { const R = 16, A = 64, pos = [0, 0, 0], idx = []; for (let j = 1; j <= R; j++) for (let i = 0; i < A; i++) pos.push(Math.cos(i / A * TAU) * j / R * WR, 0, Math.sin(i / A * TAU) * j / R * WR); for (let i = 0; i < A; i++) idx.push(0, 1 + (i + 1) % A, 1 + i); for (let j = 0; j < R - 1; j++) for (let i = 0; i < A; i++) { const a = 1 + j * A + i, b = 1 + j * A + (i + 1) % A; idx.push(a, b, a + A, b, b + A, a + A); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return mesh(base, g, waterMat, [0, 0, 0], false); })();
 const JA = 14, JL = 46, jet = mesh(base, new THREE.CylinderGeometry(1, 1, 1, JA, JL, true), jetMat, [0, 0, 0], false), jetY = Float32Array.from({ length: jet.geometry.attributes.position.count }, (_, i) => jet.geometry.attributes.position.getY(i) + .5), jetA = Float32Array.from(jetY, (_, i) => Math.atan2(jet.geometry.attributes.position.getZ(i), jet.geometry.attributes.position.getX(i))); jet.frustumCulled = false;
 const BALL = new THREE.SphereGeometry(1, 14, 10), splash = new THREE.InstancedMesh(BALL, jetMat, 26); splash.frustumCulled = false; base.add(splash);
@@ -406,12 +417,12 @@ function tick(dt, time) {
   /* unscrew, part, and come back together */
   const o = view.open, turn = smooth(0, .5, o), split = smooth(.35, 1, o);
   base.rotation.y = -turn * TAU * 5 / 6; base.position.set(-split * 2.5, 0, split * 1.4); upper.position.set(split * 2.35, turn * .7 + split * 1.35 + (1 - land) * 9, -split * 1.6); upper.rotation.z = -split * .13;
-  slice.value = view.cut < .01 ? 0 : 1; cut.constant = view.cut < .01 ? 60 : lerp(3.2, .001, smooth(.05, .95, view.cut));
+  const sliced = view.cut >= .01; caps.visible = sliced; for (const m of marks) m.visible = sliced; cut.constant = view.cut < .01 ? 60 : lerp(3.2, .001, smooth(.05, .95, view.cut)); caps.position.z = cut.constant; lip.constant = cut.constant + .025;
 
   /* pour, then fill */
   const here = chapter < 1 ? 0 : chapter >= 2 ? 1 : inside, pour = chapter >= 1 && chapter < 2 ? 1 : 0, head = smooth(.0, .12, here) * pour, tail = smooth(.68, .84, here) * pour;
   let level = lerp(LMIN, LMAX, clamp((here - .1) / .62)); const topped = chapter >= 2 && chapter < 3 ? smooth(.64, .86, inside) : 1; if (chapter >= 2) level = LMAX - smooth(.08, .56, inside) * .6 * (1 - topped);
-  body.scale.x = body.scale.z = skin.scale.x = skin.scale.z = lerp(.935, 1, smooth(0, .3, o)); body.scale.y = Math.max(.001, level - LMIN); body.visible = skin.visible = level > LMIN + .004; skin.position.y = level;
+  body.scale.y = level - BED; body.visible = skin.visible = level > LMIN + .004; skin.position.y = level;
   const busy = head * (1 - tail), S0 = skin.geometry.attributes.position; if (view.open > .02) { for (let i = 0; i < S0.count; i++) { const r = Math.hypot(S0.getX(i), S0.getZ(i)); S0.setY(i, calm ? 0 : busy * .075 * Math.sin(r * 8 - time * 13) * Math.exp(-r * .8)); } S0.needsUpdate = true; skin.geometry.computeVertexNormals(); }
   const hi = lerp(17, level, tail), lo = lerp(17, level - .05, head); jet.visible = splash.visible = !!pour && hi - lo > .05;
   if (jet.visible) {
@@ -474,10 +485,10 @@ function labels() {
 
 /* ───────── load the CAD, then run ───────── */
 const [potG, scrG, resG] = await Promise.all(['pp-pot-b7', 'pp-pot-b8-lipo', 'pp-reservoir-b6'].map(cad));
-const earth = soilGeometry(outline(potG, SOIL - .1)), PEB = new THREE.DodecahedronGeometry(1, 0), pebMat = new THREE.MeshStandardMaterial({ color: '#f4ead8', roughness: .9 });
+const wall = outline(potG, SOIL - .1), earth = soilGeometry(wall), ground = soilGeometry(wall, true), PEB = new THREE.DodecahedronGeometry(1, 0), pebMat = new THREE.MeshStandardMaterial({ color: '#f4ead8', roughness: .9 });
 const pebbles = g => place(g, PEB, pebMat, 34, (o, i) => { const a = i * 2.4, r = .5 + 1.55 * Math.sqrt(rnd()); o.position.set(Math.cos(a) * r, SOIL + .06, Math.sin(a) * r); o.rotation.set(a, r, 0); o.scale.setScalar(rnd(.03, .075)); });
-for (const g of [potG, scrG, resG, earth]) delete g.userData.flat;
-mesh(upper, potG, potMat); mesh(base, resG, baseMat); mesh(upper, earth, soilMat); pebbles(upper);
+for (const g of [potG, scrG, resG, earth, ground]) delete g.userData.flat;
+mesh(upper, ground, soilMat); capped({ geometry: earth }, '#5b3420', 1, upper); capped(mesh(upper, potG, potMat), '#e0c79f', 3); capped(mesh(base, resG, baseMat), '#c9ae83', 4); pebbles(upper);
 mesh(star, scrG, plainPot); mesh(star, resG, plainBase); mesh(star, earth, plainSoil); pebbles(star);
 for (const s of slots) { s.core = mesh(s.g, potG, plainPot); s.scr = new THREE.Group(); mesh(s.scr, scrG, plainPot); display(s.scr); s.g.add(s.scr); mesh(s.g, resG, plainBase); mesh(s.g, earth, plainSoil); }
 
