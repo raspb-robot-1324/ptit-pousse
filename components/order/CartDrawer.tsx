@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useStore } from '@/components/store/StoreProvider';
 import { useUi, useLocale } from '@/lib/i18n/LocaleProvider';
 import { siteConfig } from '@/lib/site-config';
+import { CORE_SETS, lineCents } from '@/lib/commerce/bundles';
 import { isPayableVariantId, isWaitlistVariantId } from '@/lib/commerce/variants';
 import WaitlistFields, { emptyWaitlistForm, type WaitlistFormState } from '@/components/store/WaitlistFields';
 import { CloseIcon } from '@/components/ui/Icons';
@@ -34,12 +35,22 @@ export default function CartDrawer() {
 
   const money = (cents: number) => formatMoney(cents);
 
+  /** What this many Cores save, and the next set price. */
+  const deal = (qty: number) => {
+    const saved = lineCents('A', 1) * qty - lineCents('A', qty);
+    const next = qty < 3 ? CORE_SETS.find((s) => s.size === qty + 1) : undefined;
+    return [
+      saved > 0 && (locale === 'fr' ? `Vous économisez ${money(saved)}.` : `You save ${money(saved)}.`),
+      next && (locale === 'fr' ? `${next.size} pour ${money(next.cents)}.` : `${next.size} for ${money(next.cents)}.`),
+    ].filter(Boolean).join(' ');
+  };
+
   const payableLines = useMemo(() => lines.filter((l) => isPayableVariantId(l.variantId)), [lines]);
   const waitlistLines = useMemo(() => lines.filter((l) => isWaitlistVariantId(l.variantId)), [lines]);
   const hasWaitlist = waitlistLines.length > 0;
   const hasPayable = payableLines.length > 0;
 
-  const payableSubtotal = payableLines.reduce((n, l) => n + l.qty * l.unitCents, 0);
+  const payableSubtotal = payableLines.reduce((n, l) => n + lineCents(l.variantId, l.qty), 0);
   const shippingCents = hasPayable
     ? (siteConfig.commerce.shipping.find((s) => s.id === shippingId)?.priceCents ?? 0)
     : 0;
@@ -145,6 +156,7 @@ export default function CartDrawer() {
                     <div className="cart-line-copy">
                       <h3>{line.variantName}</h3>
                       <p className="sub">{line.finishName}</p>
+                      {!waitlisted && <p className="cart-deal">{deal(line.qty)}</p>}
                       <div className="cart-qty" role="group" aria-label={line.variantName}>
                         <button type="button" onClick={() => setQty(line.key, line.qty - 1)} disabled={line.qty <= 1} aria-label={ui.decreaseQty}>−</button>
                         <span>{line.qty}</span>
@@ -153,7 +165,7 @@ export default function CartDrawer() {
                       </div>
                     </div>
                     <span className="price">
-                      {waitlisted ? ui.waitlistBadge : money(line.unitCents * line.qty)}
+                      {waitlisted ? ui.waitlistBadge : money(lineCents(line.variantId, line.qty))}
                     </span>
                   </li>
                 );

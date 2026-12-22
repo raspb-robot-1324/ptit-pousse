@@ -1,15 +1,24 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { useStore } from '@/components/store/StoreProvider';
 import { useLocale, useUi } from '@/lib/i18n/LocaleProvider';
-import { v2Home, v2Path, v2Shop } from '@/lib/order-pages';
+import { HOME, savedHome, v2Home, v2Path, v2Shop } from '@/lib/order-pages';
 import { siteConfig } from '@/lib/site-config';
+import { product } from '@/lib/product-data';
+
+/** The homepage this shopper came from. Known only in the browser, so the first render uses the default. */
+function useHome() {
+  const [home, setHome] = useState(HOME);
+  useEffect(() => setHome(savedHome()), []);
+  return home;
+}
 
 export function ShopLink({ className, children }: { className?: string; children: ReactNode }) {
   const { locale } = useLocale();
-  return <a href={v2Shop(locale)} className={className}>{children}</a>;
+  const home = useHome();
+  return <a href={v2Shop(locale, home)} className={className}>{children}</a>;
 }
 
 export function OpenCart({ children }: { children: ReactNode }) {
@@ -17,7 +26,30 @@ export function OpenCart({ children }: { children: ReactNode }) {
   return <button type="button" className="o-btn o-dark" onClick={() => setOpen(true)}>{children}</button>;
 }
 
+/** Once the page's opening is out of view, the header's shop link becomes a way to buy a Core. */
+function HeaderBuy({ children }: { children: ReactNode }) {
+  const { add, lines, setOpen } = useStore();
+  const { locale, formatMoney } = useLocale();
+  const pathname = usePathname() || '';
+  const [past, setPast] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setPast(window.scrollY > window.innerHeight * 0.8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [pathname]);
+
+  if (!past || !/^\/v2\/(en|fr)\/(about|guide|press|shop\/core)\//.test(pathname)) return <>{children}</>;
+  const core = product.variants.find((v) => v.id === 'A')!;
+  const buy = () => {
+    if (lines.some((l) => l.variantId === 'A')) return setOpen(true);
+    add({ variantId: core.id, variantName: core.name, sku: core.sku, finishId: 'pla', finishName: 'PLA', unitCents: core.priceCents, qty: 1, model: core.model });
+  };
+  return <button type="button" className="o-btn o-dark" onClick={buy}>{locale === 'fr' ? 'Acheter' : 'Buy'} {formatMoney(core.priceCents)}</button>;
+}
+
 export function OrderHeader() {
+  const home = useHome();
   const { count, setOpen } = useStore();
   const { locale } = useLocale();
   const ui = useUi();
@@ -27,7 +59,7 @@ export function OrderHeader() {
 
   return (
     <header className="o-header">
-      <a className="o-logo" href={v2Home(locale)} aria-label="P’tit Pousse">
+      <a className="o-logo" href={v2Home(locale, home)} aria-label="P’tit Pousse">
         <img src="/order/logo.png" alt="" width={60} height={60} />
       </a>
       <div className="o-tools">
@@ -44,7 +76,7 @@ export function OrderHeader() {
         >
           {next.toUpperCase()}
         </a>
-        <ShopLink className="o-btn o-dark">{locale === 'fr' ? 'Boutique' : 'Shop'}</ShopLink>
+        <HeaderBuy><ShopLink className="o-btn o-dark">{locale === 'fr' ? 'Boutique' : 'Shop'}</ShopLink></HeaderBuy>
         <button type="button" className="o-btn o-round o-cart" data-n={count || ''} onClick={() => setOpen(true)} aria-label={ui.cartAria(count)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1.6 12H5.6zM8.5 8a3.5 3.5 0 0 1 7 0" /></svg>
         </button>

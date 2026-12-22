@@ -67,6 +67,12 @@ const config = readFileSync(join(root, 'lib', 'site-config.ts'), 'utf8');
 for (const cents of ['1999', '3499']) {
   ok(data.includes(`priceCents: ${cents}`), `variant price ${cents} (cents) missing from product-data.ts`);
 }
+// The homepage cart is plain JS and repeats the prices: they must match what Stripe charges.
+const homeCart = readFileSync(join(root, 'public', 'v2', 'cart.js'), 'utf8');
+const sets = [...readFileSync(join(root, 'lib', 'commerce', 'bundles.ts'), 'utf8').matchAll(/size: (\d), cents: (\d+)/g)];
+ok(sets.length === 2, 'expected two Core set prices in lib/commerce/bundles.ts');
+for (const [, size, cents] of sets) ok(homeCart.includes(`[${size}, ${cents}]`), `set of ${size} at ${cents} is missing from website-v2/cart.js`);
+for (const cents of ['1999', '3499']) ok(homeCart.includes(`unitCents: ${cents}`), `price ${cents} is missing from website-v2/cart.js`);
 ok(!data.includes('placeholderPrice: true'), 'a variant still carries placeholderPrice: true');
 
 // Real CAD figures that are safe to print. If one changes upstream, this trips.

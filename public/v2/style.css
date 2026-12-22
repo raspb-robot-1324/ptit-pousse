@@ -12,10 +12,13 @@ body{color:var(--ink);font:500 17px/1.5 "Instrument Sans",system-ui,sans-serif;p
 #grounds{position:absolute;inset:0;z-index:0;overflow:clip}
 .ground{position:absolute;left:0;right:0;background:var(--g)}
 .blades{position:absolute;left:0;width:100%;bottom:calc(100% - 1px);height:30vh;fill:var(--g);overflow:visible}
+#grounds:not(.set) .ground:not(:first-child){display:none}
 .word{position:absolute;inset:0 0 auto;height:100svh;padding:9vh 4.5vw 0;font:900 22vw/.78 "Anybody",sans-serif;color:var(--green);user-select:none}
 .word div{display:flex;justify-content:space-between;align-items:baseline}
 .word b{display:block;font-weight:900;will-change:transform}
 .word .gap{width:27vw}
+@media(prefers-reduced-motion:no-preference){.ground:first-child .word :is(b,svg){animation:rise .85s calc(var(--i)*32ms) cubic-bezier(.16,1,.3,1) backwards}}
+@keyframes rise{from{transform:translateY(110vh)}}
 .word svg{width:6.4vw;height:9.6vw;align-self:flex-start;margin-top:1.4vw;fill:currentColor;will-change:transform}
 .ground.last .word{color:var(--lime)}
 #stage{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
@@ -75,10 +78,13 @@ header>*{pointer-events:auto}
 h3{font:850 clamp(1.8rem,2.8vw,2.8rem)/1 "Anybody",sans-serif}
 .price{font:750 1.45rem/1.2 "Anybody",sans-serif;margin:8px 0 12px}.price small{font:600 14px "Instrument Sans",sans-serif}
 #shop article .btn{margin-top:18px}
+[hidden]{display:none!important}
+.sets{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.sets button{height:44px;padding:0 14px}#cart .deal{margin-top:6px;font-weight:600}
 #shop .more{display:inline-block;padding:10px 0;font-weight:600;font-size:15px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}#shop .btn+.more{margin-left:0;display:table}
 
 #faq{height:auto;min-height:125vh;padding:16vh clamp(20px,5vw,84px) 50vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:start}
-#faq h2{position:sticky;top:16vh}
+#faq>h2{position:sticky;top:16vh}
+#team{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px 6vw;align-items:end;padding-bottom:14vh}#team h2{font-size:clamp(3rem,7.4vw,8.4rem);margin:0}#team p{max-width:44ch;margin-bottom:20px;font-size:1.15rem}
 details{border-top:2px solid var(--ink)}details:last-child{border-bottom:2px solid var(--ink)}
 summary{font:750 1.3rem/1.25 "Anybody",sans-serif;padding:19px 44px 19px 0;cursor:pointer;list-style:none;position:relative}
 summary::-webkit-details-marker{display:none}
@@ -109,7 +115,7 @@ html:has(#cart[open]){overflow:hidden}
 #cart-ship label{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:center;min-height:52px;cursor:pointer}#cart-ship input{width:22px;height:22px;margin:0;accent-color:var(--ink)}#cart small{display:block;font:500 14px/1.4 "Instrument Sans",sans-serif}#cart-ship span{line-height:1.3}
 #cart-note{background:var(--pink);padding:12px 14px;border-radius:12px;font-size:15px;line-height:1.4;margin-bottom:16px}
 #cart-wait label{display:block;margin-top:10px;font-size:15px;font-weight:600}#cart-wait input{display:block;width:100%;height:48px;margin-top:4px;padding:0 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:inherit;font:500 16px "Instrument Sans",sans-serif}
-#cart-total{margin-top:auto;border-top:2px solid var(--ink);padding:16px 0;display:flex;justify-content:space-between;gap:20px;align-items:start;font:750 1.35rem/1.2 "Anybody",sans-serif}#cart-total b{white-space:nowrap}#cart-total b small{display:inline}
+#cart-total{margin-top:auto;border-top:2px solid var(--ink);padding:16px 0;display:flex;justify-content:space-between;gap:20px;align-items:start;font:750 1.35rem/1.2 "Anybody",sans-serif}#cart-total b{white-space:nowrap;flex:none}#cart-total b small{display:inline}
 #cart-error{background:var(--clay);padding:12px 14px;border-radius:12px;font-size:15px;line-height:1.4;margin-bottom:14px}
 #cart-go{width:100%;height:56px;font-size:17px;flex:none}#cart-go:disabled{opacity:.6;cursor:progress}
 #sound.lit,#sound[aria-pressed=true]{background:var(--ink)!important;color:var(--lime)!important}
@@ -131,11 +137,11 @@ html:has(#cart[open]){overflow:hidden}
   #moods{margin:14px 0}#moods button{height:44px;padding:0 13px}
   #shop h2{top:80px;font-size:9.2vw}
   :lang(fr) #shop h2{font-size:7.1vw}:lang(fr) #end .lead{font-size:7vw;max-width:none!important;text-wrap:balance}
-  #shop article,#shop article+article{left:20px;right:20px;width:auto;bottom:24px;display:grid;grid-template-columns:1fr auto;column-gap:16px;align-items:center;border-top:2px solid var(--ink);padding-top:12px}
-  #shop article:first-of-type{bottom:calc(24px + 21vh)}
+  #shop .pin{display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding:0 20px 20px}
+  #shop article,#shop article+article{position:static;width:auto;display:grid;grid-template-columns:1fr auto;column-gap:16px;align-items:center;border-top:2px solid var(--ink);padding-top:12px}
   #shop article h3{font-size:1.6rem}#shop article .price{margin:0;text-align:right}
-  #shop article p:not(.price){font-size:15px;line-height:1.35;margin-top:6px}#shop article .btn{margin:6px 0 0}#shop .btn+.more{display:inline-block;padding:10px 0 2px;justify-self:start}
-  #faq{display:block;padding-top:12vh}#faq h2{position:static;margin-bottom:28px}summary{font-size:1.15rem}
+  #shop article p:not(.price){grid-column:1/-1;font-size:15px;line-height:1.35;margin-top:4px}#shop article .btn{margin:8px 0 0;justify-self:start}#shop .btn+.more{display:inline-block;padding:14px 0 6px;justify-self:end}
+  #faq{display:block;padding-top:12vh}#faq>h2{position:static;margin-bottom:28px}#team{display:block;padding-bottom:12vh}#team h2{font-size:12.4vw;margin-bottom:18px}#team p{font-size:1.05rem}#buy{padding:0 14px}.sets{grid-column:1/-1;margin-top:8px}.sets button{flex:1}summary{font-size:1.15rem}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 body:not(.live) main>section:not(#faq){height:100svh;min-height:680px}body:not(.live) .ground.last{display:none}body:not(.live) .word div+div b{font-variation-settings:"wdth" 70}

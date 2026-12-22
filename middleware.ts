@@ -10,6 +10,8 @@ export function middleware(request: NextRequest) {
     pathname.startsWith('/admin') ||
     pathname === '/v2' ||
     pathname.startsWith('/v2/') ||
+    pathname === '/v3' ||
+    pathname === '/v3/' ||
     pathname.startsWith('/_next') ||
     pathname.startsWith('/favicon') ||
     PUBLIC_FILE.test(pathname)

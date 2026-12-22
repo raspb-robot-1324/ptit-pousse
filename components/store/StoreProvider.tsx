@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { lineCents } from '@/lib/commerce/bundles';
 import { product } from '@/lib/product-data';
 import { siteConfig } from '@/lib/site-config';
 
@@ -114,7 +115,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<StoreState>(() => {
     const count = lines.reduce((n, l) => n + l.qty, 0);
-    const subtotalCents = lines.reduce((n, l) => n + l.qty * l.unitCents, 0);
+    const subtotalCents = lines.reduce((n, l) => n + lineCents(l.variantId, l.qty), 0);
     const tier = siteConfig.commerce.shipping.find((s) => s.id === shippingId);
     const shippingCents = count === 0 ? 0 : (tier?.priceCents ?? 0);
     return {

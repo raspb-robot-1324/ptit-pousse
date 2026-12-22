@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useStore, formatCad } from '@/components/store/StoreProvider';
 import { useUi, useLocale } from '@/lib/i18n/LocaleProvider';
 import { siteConfig } from '@/lib/site-config';
+import { lineCents } from '@/lib/commerce/bundles';
 import { getLenis } from '@/lib/lenis';
 import { localePath, stripLocale } from '@/lib/i18n/paths';
 import { isPayableVariantId, isWaitlistVariantId } from '@/lib/commerce/variants';
@@ -34,7 +35,7 @@ export default function CartDrawer() {
   const hasWaitlist = waitlistLines.length > 0;
   const hasPayable = payableLines.length > 0;
 
-  const payableSubtotal = payableLines.reduce((n, l) => n + l.qty * l.unitCents, 0);
+  const payableSubtotal = payableLines.reduce((n, l) => n + lineCents(l.variantId, l.qty), 0);
   const shippingCents = hasPayable
     ? (siteConfig.commerce.shipping.find((s) => s.id === shippingId)?.priceCents ?? 0)
     : 0;
@@ -163,7 +164,7 @@ export default function CartDrawer() {
                       </div>
                     </div>
                     <span className="price">
-                      {waitlisted ? ui.waitlistBadge : money(line.unitCents * line.qty)}
+                      {waitlisted ? ui.waitlistBadge : money(lineCents(line.variantId, line.qty))}
                     </span>
                   </li>
                 );

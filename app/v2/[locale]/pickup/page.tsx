@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale } from '@/lib/i18n/LocaleProvider';
-import { v2Shop } from '@/lib/order-pages';
+import { savedHome, v2Shop } from '@/lib/order-pages';
 import { useStore } from '@/components/store/StoreProvider';
 import WaitlistFields, { emptyWaitlistForm } from '@/components/store/WaitlistFields';
 import PickupCalendar from '@/components/store/PickupCalendar';
@@ -88,7 +88,7 @@ export default function PickupPage() {
   useEffect(() => {
     if (!hydrated) return;
     if (payable.length === 0 || shippingId !== 'mtl') {
-      window.location.replace(v2Shop(locale));
+      window.location.replace(v2Shop(locale, savedHome()));
     }
   }, [hydrated, payable.length, shippingId, locale]);
 

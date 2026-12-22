@@ -42,10 +42,11 @@ export default function AboutPage({ params }: Props) {
         <p>{fr ? <>Il y a une apostrophe après le P. Les moteurs de recherche proposent souvent « Petit Pousse », mais ces entreprises, ce n’est pas nous. Notre adresse est <b>ptit-pousse.com</b>.</> : <>There is an apostrophe after the P. Search engines often suggest “Petit Pousse”, but those businesses are not us. You will find us at <b>ptit-pousse.com</b>.</>}</p>
       </Band>
 
-      <Band ground="sun" className="p-duo p-flip">
+      <Band ground="sun" className="p-duo p-flip p-team">
         <Photo name="family" sizes="(min-width: 861px) 55vw, 100vw" alt={fr ? 'Quatre pots reliés avec un cactus, une plante feuillue, des tulipes et une sansevière' : 'Four joined pots with a cactus, a leafy plant, tulips and a snake plant'} />
         <div className="p-text">
-          <Lines lines={fr ? ['Fait à', 'Montréal'] : ['Made in', 'Montréal']} />
+          <Lines lines={fr ? ['Fait par', '11 élèves'] : ['Made by', '11 students']} />
+          <p>{fr ? 'P’tit Pousse est notre entreprise étudiante, avec JA Québec. Nous avons fait nos 14 premières ventes au Marché des fêtes.' : 'P’tit Pousse is our student company, run with JA Québec. We made our first 14 sales at its holiday market, the Marché des fêtes.'}</p>
           <p>{fr ? 'Chaque pot est conçu et fabriqué à Montréal, en PLA éco-responsable. Il est fait pour durer sur un rebord de fenêtre.' : 'Every pot is designed and made in Montréal from eco-friendly PLA. It is built to last on a windowsill.'}</p>
           <p>{fr ? 'Les rails sont notre langue commune : un pot fait l’an prochain devrait encore se fixer à celui d’aujourd’hui.' : 'The rails are our shared language. A pot made next year should still dock beside one made today.'}</p>
         </div>

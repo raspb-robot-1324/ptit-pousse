@@ -4,6 +4,7 @@ import { getStripe } from '@/lib/stripe';
 import { product } from '@/lib/product-data';
 import { productFr } from '@/lib/i18n/product-fr';
 import { siteConfig } from '@/lib/site-config';
+import { packs } from '@/lib/commerce/bundles';
 import { isWaitlistVariantId } from '@/lib/commerce/variants';
 import { getSupabase } from '@/lib/supabase/server';
 import { isValidPickupAt, rowsToWindows } from '@/lib/pickup/hours';
@@ -99,22 +100,23 @@ export async function POST(req: NextRequest) {
   const locale = body.locale === 'fr' ? 'fr' : 'en';
   const catalog = locale === 'fr' ? productFr : product;
   const currency = siteConfig.commerce.currency.toLowerCase();
-  const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [...qtyByVariant].map(([id, qty]) => {
+  const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [...qtyByVariant].flatMap(([id, qty]) => {
     const priced = product.variants.find((x) => x.id === id)!;
     const labeled = catalog.variants.find((x) => x.id === id) ?? priced;
-    return {
-      quantity: qty,
+    // priceCents and the set prices both come from lib/, never from the browser.
+    return packs(id, qty).map(({ size, count, cents }) => ({
+      quantity: count,
       price_data: {
         currency,
-        unit_amount: priced.priceCents,
-        tax_behavior: 'exclusive',
+        unit_amount: cents,
+        tax_behavior: 'exclusive' as const,
         product_data: {
-          name: `P’tit Pousse ${labeled.name}`,
+          name: `P’tit Pousse ${labeled.name}${size > 1 ? (locale === 'fr' ? `, lot de ${size}` : `, set of ${size}`) : ''}`,
           description: labeled.blurb,
-          metadata: { sku: priced.sku },
+          metadata: { sku: priced.sku, pots: String(size) },
         },
       },
-    };
+    }));
   });
 
   const origin = req.nextUrl.origin;

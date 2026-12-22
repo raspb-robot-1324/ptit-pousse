@@ -1,5 +1,6 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';
 import FR from './fr.js';
+import { coreCents, money } from './cart.js';
 
 /* ───────── helpers ───────── */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -10,7 +11,6 @@ const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
 let seed = 7; const rnd = (a = 0, b = 1) => { seed = (seed * 16807) % 2147483647; return a + (b - a) * seed / 2147483647; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const C = { ink: '#17290c', lime: '#a4e34f', green: '#2f5a19', sky: '#86c9ff', clay: '#ff6a3d', sun: '#ffcb3a', pink: '#ffb3cf', cream: '#fff2da', lilac: '#c4a8ff', water: '#1f6bff' };
-const PRICE = 19.99, total = n => (n * PRICE).toFixed(n ? 2 : 0);
 
 /* ───────── language ───────── */
 const EN = {}; $$('[data-t]').forEach(e => EN[e.dataset.t] = e.innerHTML);
@@ -22,7 +22,7 @@ function setLang(v) {
   $$('[data-v2]').forEach(a => a.href = (fr ? '/v2/fr' : '/v2/en') + a.dataset.v2);
   const b = $('#lang'); b.textContent = fr ? 'EN' : 'FR'; b.lang = fr ? 'en' : 'fr'; b.setAttribute('aria-label', fr ? 'View the site in English' : 'Voir le site en français');
   $('#comb').setAttribute('aria-label', t('Arrange your pots', 'Disposez vos pots')); $('#moods').setAttribute('aria-label', t('What the display shows', 'Ce que montre l’écran'));
-  soundLabel(); paintComb(); paintMoods();
+  soundLabel(); paintComb(); paintMoods(); paintOffer();
 }
 
 /* ───────── sound: water drops and a small wooden bar ───────── */
@@ -55,7 +55,9 @@ $('#sound').onclick = async () => {
 
 /* ───────── page furniture: colour grounds, leaf-blade edges, wordmark ───────── */
 const sections = $$('main section'), LAST = sections.length - 1, FAQ = LAST - 1, SHOPI = FAQ - 1;
-const groundColour = [C.lime, C.sky, C.lilac, C.sun, C.pink, C.cream, C.cream, C.green];
+/* at /v3 the same page uses three colours and sells the pot on its first screen */
+const v3Look = document.documentElement.classList.contains('v3'); let pick = 1;
+const groundColour = v3Look ? [C.lime, C.cream, '#1f3d12', C.lime, '#1f3d12', C.cream, C.cream, '#1f3d12'] : [C.lime, C.sky, C.lilac, C.sun, C.pink, C.cream, C.cream, C.green];
 const BLADES = 20, bladeRows = [], words = [], letter = new Float32Array(11), blade = new Float32Array(BLADES), bladeH = Array.from({ length: BLADES }, () => rnd(.35, 1));
 const LEAF = 'M34 2C6 22-6 58 14 106C44 84 64 44 34 2ZM30 20C30 48 24 72 15 98L12 97C20 70 26 46 27 20Z';
 const grounds = sections.map((s, i) => {
@@ -63,14 +65,16 @@ const grounds = sections.map((s, i) => {
   if (i && groundColour[i] !== groundColour[i - 1]) {
     g.innerHTML = '<svg class="blades" viewBox="0 0 1200 100" preserveAspectRatio="none"><path/></svg>'; bladeRows.push({ g, p: g.querySelector('path') });
   }
-  if (i === 0 || i === LAST) {
+  if (i === LAST || (i === 0 && !v3Look)) {
     const w = document.createElement('div'); w.className = 'word';
     w.innerHTML = `<div><b>P</b><svg viewBox="0 0 56 108" fill-rule="evenodd"><path fill-rule="evenodd" d="${LEAF}"/></svg><b>t</b><b>i</b><b>t</b></div><div><b>P</b><b>o</b><b>u</b><i class="gap"></i><b>s</b><b>s</b><b>e</b></div>`;
-    g.append(w); words.push({ g, els: [...w.querySelectorAll('b,svg')] });
+    g.append(w); const els = [...w.querySelectorAll('b,svg')]; words.push({ g, els });
+    /* the same widths the first frame sets, so nothing jumps when the pot has loaded */
+    els.forEach((b, k) => { b.style.setProperty('--i', k); if (b.tagName === 'B') b.style.fontVariationSettings = `"wdth" ${k < 5 ? (innerWidth <= 760 ? 136 : 142) : innerWidth <= 760 ? 53 : 70}`; });
   }
   $('#grounds').append(g); return g;
 });
-const heads = $$('main h2');
+const heads = $$('main h2'), pins = sections.slice(0, FAQ).map(s => s.querySelector('.pin')); let buying = null;
 function sing(n, v = 1) { letter[n % 11] += v; blade[(n * 7) % BLADES] += v; blade[(n * 7 + 1) % BLADES] += v * .6; pluck(n, v); }
 
 /* ───────── arrange your pots: the real pots tile like honeycomb, seven to a flower ───────── */
@@ -89,7 +93,7 @@ function paintComb() {
     s === 'me' ? b.setAttribute('aria-disabled', 'true') : 0;
   });
   const core = cells.filter(c => c.s === 1 || c.s === 'me').length, scr = cells.filter(c => c.s === 2).length;
-  $('#sum').textContent = t(`${core} Core, $${total(core)}.`, `${core} Core, ${total(core).replace('.', ',')} $.`) + (scr ? t(` ${scr} Screen, on the waitlist.`, ` ${scr} Screen, sur la liste d’attente.`) : '');
+  $('#sum').textContent = `${core} Core, ${money(coreCents(core))}.` + (scr ? t(` ${scr} Screen, on the waitlist.`, ` ${scr} Screen, sur la liste d’attente.`) : '');
 }
 $('#shuffle').onclick = () => { do cells.forEach((c, i) => { if (i) c.s = Math.random() < .3 ? 0 : c.face && Math.random() < .4 ? 2 : 1; }); while (cells.filter(c => c.s).length < 4); clack(); paintComb(); };
 $('#take').onclick = () => document.dispatchEvent(new CustomEvent('cart:add', { detail: { A: cells.filter(c => c.s === 1 || c.s === 'me').length, B: cells.filter(c => c.s === 2).length } }));
@@ -133,6 +137,12 @@ function drawLcd(dt, time, look) {
   cx.restore();
 }
 
+function paintOffer() {
+  $('#off-price').innerHTML = `${money(coreCents(pick))} <small>CAD</small>`; $('#off-add').dataset.qty = pick;
+  $('#off-sets').setAttribute('aria-label', t('Number of pots', 'Nombre de pots'));
+  $$('#off-sets button').forEach((b, i) => { b.setAttribute('aria-pressed', pick === i + 1); b.innerHTML = `<b>${i + 1} ${i ? 'pots' : 'pot'}</b><span>${money(coreCents(i + 1))}</span>`; });
+}
+for (const n of [1, 2, 3]) { const b = document.createElement('button'); b.type = 'button'; b.onclick = () => { pick = n; paintOffer(); frameOffer(); }; $('#off-sets').append(b); }
 setLang(new URLSearchParams(location.search).get('lang') === 'fr');
 $('#lang').onclick = () => { setLang(!fr); requestAnimationFrame(layout); };
 
@@ -340,14 +350,17 @@ const wide = [
   { p: [0, 9, 29], t: [0, 3.6, 0], sy: .09, ry: .5, rs: -.22, fm: .365, fs: .845, leaves: 9, shadow: .2 },
   { p: [-6, 9.5, 27], t: [0, 4.15, 0], sy: -.05, ry: .45, fm: .5, fs: 9, leaves: 15, shadow: .3 }];
 const tall = [
-  { p: [-7, 12.5, 33], t: [0, 3.4, 0], sy: -.02 }, { p: [0, 19, 38], t: [0, 3.5, 0], sy: -.15 }, { p: [0, 6.5, 28], t: [0, 3.4, 0], sy: -.15 },
-  { p: [0, 40, 45], t: [0, 1.5, .4], sx: 0, sy: -.295 }, { p: [-5, 7.5, 29], t: [0, 4.2, 1], sy: -.24 }, { p: [0, 12, 45], t: [0, 3.6, 0], sy: -.13, fm: .26, fs: .74 }, { p: [-7, 12.5, 37], t: [0, 3.9, 0], sy: -.03 }].map((k, i) => ({ ...wide[i], sx: 0, ...k }));
+  { p: [-7.4, 13, 35], t: [0, 3.4, 0], sy: -.045 }, { p: [0, 19, 38], t: [0, 3.5, 0], sy: -.15 }, { p: [0, 6.5, 28], t: [0, 3.4, 0], sy: -.15 },
+  { p: [0, 46, 51.5], t: [0, 1.5, .4], sx: 0, sy: -.315 }, { p: [-6, 8.3, 34.5], t: [0, 4.2, 1], sy: -.255 }, { p: [0, 13.2, 51], t: [0, 3.6, 0], sy: -.17, fm: .26, fs: .74 }, { p: [-7, 12.5, 37], t: [0, 3.9, 0], sy: -.03 }].map((k, i) => ({ ...wide[i], sx: 0, ...k }));
+/* step back when more pots join, so none is cut off */
+function frameOffer() { const w = [1, 1.12, 1.2][pick - 1], h = [1, 1.35, 1.45][pick - 1]; Object.assign(wide[0], { p: [-3 * w, 13 * w, 29 * w], sx: .22, sy: -.01 }); Object.assign(tall[0], { p: [-3.5 * h, 19 * h, 42 * h], sy: -.235 }); }
+if (v3Look) frameOffer();
 const KEYS = ['sx', 'sy', 'ry', 'rs', 'open', 'cut', 'row', 'fm', 'fs', 'leaves', 'shadow'], goal = { p: new THREE.Vector3(), t: new THREE.Vector3() }, view = { p: new THREE.Vector3(), t: new THREE.Vector3(), ready: false }, va = new THREE.Vector3(), vb = new THREE.Vector3();
 let W = 1, H = 1, top = [], bottom = [], chapter = 0, inside = 0, glue = 0, half = 0;
 function layout() {
   W = innerWidth; H = innerHeight; renderer.setSize(W, H, false); camera.aspect = W / H;
   sections.forEach((s, i) => { grounds[i].style.top = s.offsetTop + 'px'; grounds[i].style.height = s.offsetHeight + 'px'; top[i] = s.offsetTop; bottom[i] = Math.max(s.offsetTop, s.offsetTop + s.offsetHeight - H); });
-  document.body.classList.add('live');
+  $('#grounds').classList.add('set'); document.body.classList.add('live');
 }
 let dpr = Math.min(devicePixelRatio, 2); renderer.setPixelRatio(dpr); addEventListener('resize', layout);
 
@@ -426,7 +439,8 @@ function tick(dt, time) {
 
   /* neighbours drop onto the rails */
   slots.forEach((s, i) => {
-    const want = goal.row > .55 + i * .05 && s.c.s ? 1 : 0; if (s.c.s) s.shown = s.c.s; if (calm) s.y = 1 - want; else if (want) { s.v -= 34 * dt * (s.y > 0 ? 1 : 0); s.y += s.v * dt; if (s.y <= 0) { if (s.v < -1.2) { clack(); blade[i * 4] += .8; } s.v = s.v < -1.2 ? -s.v * .22 : 0; s.y = 0; } } else { s.v = 0; s.y = Math.min(1, s.y + dt * (.4 + s.y * 5)); }
+    const set = v3Look && chapter < .5, on = set ? i < pick - 1 : s.c.s; /* on the first screen, the chosen set stands on the table */
+    const want = (set || goal.row > .55 + i * .05) && on ? 1 : 0; if (on) s.shown = set ? 1 : s.c.s; if (calm) s.y = 1 - want; else if (want) { s.v -= 34 * dt * (s.y > 0 ? 1 : 0); s.y += s.v * dt; if (s.y <= 0) { if (s.v < -1.2) { clack(); blade[i * 4] += .8; } s.v = s.v < -1.2 ? -s.v * .22 : 0; s.y = 0; } } else { s.v = 0; s.y = Math.min(1, s.y + dt * (.4 + s.y * 5)); }
     s.g.visible = s.y < .99; s.g.position.set(s.c.gx * 4.505, s.y * 13, s.c.gz * 2.602); if (s.core) { s.core.visible = s.shown === 1; s.scr.visible = s.shown === 2; } });
 
   /* the display */
@@ -436,12 +450,14 @@ function tick(dt, time) {
   /* type and leaf edges answer the same notes */
   const mean = letter.reduce((a, b) => a + b, 0) / 11; for (let i = 0; i < 11; i++) letter[i] *= Math.exp(-dt * 3.2); for (let i = 0; i < BLADES; i++) blade[i] *= Math.exp(-dt * 2.6);
   for (const w of words) if (onScreen(w.g)) w.els.forEach((b, i) => {
-    const first = w === words[0], e = first ? 1 - (1 - clamp(intro * 2.1 - i * .07)) ** 4 : 1, rise = `translateY(${((1 - e) * 110).toFixed(1)}vh)`;
-    if (b.tagName === 'B') { b.style.fontVariationSettings = `"wdth" ${clamp((i < 5 ? (W <= 760 ? 136 : 142) : W <= 760 ? 53 : 70) + (letter[i] - mean) * 46, 50, 150).toFixed(1)}`; b.style.transform = rise; }
-    else b.style.transform = `${rise} rotate(${(letter[i] * 22 + gust * 30 + (calm ? 0 : Math.sin(time * 1.1) * 4)).toFixed(1)}deg)`; });
+    if (b.tagName === 'B') { b.style.fontVariationSettings = `"wdth" ${clamp((i < 5 ? (W <= 760 ? 136 : 142) : W <= 760 ? 53 : 70) + (letter[i] - mean) * 46, 50, 150).toFixed(1)}`; }
+    else b.style.transform = `rotate(${(letter[i] * 22 + gust * 30 + (calm ? 0 : Math.sin(time * 1.1) * 4)).toFixed(1)}deg)`; });
   for (const r of bladeRows) { const y = r.g.getBoundingClientRect().top; if (y > H * 1.4 || y < -10) continue; const up = smooth(H * 1.15, H * .5, y); let s = 'M0 101'; const w = 1200 / BLADES;
     for (let i = 0; i < BLADES; i++) { const x = i * w, h = 100 * clamp((.12 + bladeH[i] * .62 * up) + blade[i] * .25, .05, 1.2), tip = x + w / 2 + gust * 46 + (calm ? 0 : Math.sin(time * 1.2 + i) * 4); s += `L${x - w * .35} 101Q${x - w * .42} ${100 - h * .62} ${tip} ${100 - h}Q${x + w * 1.42} ${100 - h * .62} ${x + w * 1.35} 101`; } r.p.setAttribute('d', s + 'Z'); }
   for (const h of heads) { const b = h.getBoundingClientRect(); if (b.bottom < -80 || b.top > H + 80) continue; const sec = h.closest('section').getBoundingClientRect(), inn = smooth(H * .85, H * .1, sec.top), out = smooth(H * .95, H * .35, sec.bottom); h.style.setProperty('--w', calm || h.closest('#faq') ? 100 : lerp(lerp(50, 104, inn), 60, out).toFixed(1)); }
+  /* on a phone the words sit over the pots, so they fade while one scene hands over to the next */
+  pins.forEach((p, i) => { const r = p.parentElement.getBoundingClientRect(), o = W > 760 ? 1 : Math.min(i ? smooth(H * .3, H * .04, r.top) : 1, i < SHOPI ? smooth(H * .8, H * .97, r.bottom) : 1); if (p.o !== o) p.style.opacity = p.o = o; });
+  const past = scrollY > H * .8; if (past !== buying) { buying = past; $('#nav').hidden = past; $('#buy').hidden = !past; }
   const home = words.some(w => onScreen(w.g, -H * .5)); if (home !== atHome) { atHome = home; document.body.classList.toggle('home', home); }
   labels(); brush(); renderer.render(scene, camera);
 }

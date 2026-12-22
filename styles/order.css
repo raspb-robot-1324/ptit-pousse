@@ -137,3 +137,4 @@ html:has(.order .cart-panel){overflow:hidden}
   .order .pp-cal-weekdays,.order .pp-cal-grid{gap:3px}
 }
 @media(prefers-reduced-motion:reduce){.order *,.order *::after{animation:none!important;transition:none!important}}
+.order .cart-deal{margin:2px 0 8px;font-size:14px;line-height:1.35;font-weight:600}

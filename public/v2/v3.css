@@ -1,0 +1,27 @@
+/* The home page at /v3. On /v2 nothing here applies, except hiding the offer. */
+html:not(.v3) #offer{display:none}
+
+/* lime, cream and deep green, with orange on whatever buys */
+.v3 :is(#wick,#screen){color:#fff}.v3 #leaders{stroke:#fff;fill:#fff}
+.v3 #moods [aria-pressed=true]{background:var(--lime);color:var(--ink)}
+.v3 :is(#buy,#off-add,#shop article:first-of-type .btn,#end .btn,#take,#cart-go){background:var(--clay);color:var(--ink)}
+.v3 #comb [data-s="1"]{background:var(--cream)}
+@media(hover:hover){.v3 :is(#buy,#off-add,#shop article:first-of-type .btn,#end .btn,#take,#cart-go):hover{background:var(--sun)}}
+
+/* first screen: price, set and cart button before any scrolling */
+.v3 #top .copy{display:none}
+.v3 #offer{position:absolute;left:clamp(20px,5vw,84px);top:50%;transform:translateY(-46%);width:min(46vw,760px)}
+.v3 #offer h2{font-size:min(6.2vw,12vh);font-variation-settings:"wdth" 100;margin-bottom:20px;text-wrap:balance}
+#offer>p{max-width:36ch;font-size:1.2rem;line-height:1.4}
+#offer #off-price{font:850 2.7rem/1 "Anybody",sans-serif;margin:24px 0 16px}#off-price small{font:600 1rem "Instrument Sans",sans-serif}
+#off-sets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,400px);margin-bottom:10px}
+#off-sets button{display:block;height:66px;padding:0;border-radius:18px;font-weight:500;line-height:1.35}#off-sets :is(b,span){display:block}#off-sets [aria-pressed=true],#off-sets [aria-pressed=true]:hover{background:var(--ink);color:#fff}
+#off-add{width:min(100%,400px);height:60px;font-size:18px}
+#offer .fine{font-size:15px;margin-top:14px;max-width:44ch}
+
+@media(max-width:760px){
+  .v3 #labels li{color:var(--ink)}
+  .v3 #offer{top:auto;bottom:max(16px,2.4vh);right:20px;transform:none;width:auto}
+  .v3 #offer h2{font-size:min(9.6vw,6vh);margin-bottom:8px}#offer>p{font-size:1rem;line-height:1.35}
+  #offer #off-price{font-size:1.9rem;margin:12px 0 10px}#off-sets{width:100%;margin-bottom:8px}#off-sets button{height:56px;border-radius:15px;font-size:14px}#off-add{width:100%;height:52px;font-size:17px}#offer .fine{font-size:13px;margin-top:8px}
+}

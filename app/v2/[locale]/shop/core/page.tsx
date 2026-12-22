@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import AddToCartButton from '@/components/content/AddToCartButton';
+import BuyCore from '@/components/order/BuyCore';
 import Band, { Lines, Questions } from '@/components/order/Band';
 import Photo from '@/components/order/Photo';
 import PotViews from '@/components/order/PotViews';
@@ -18,16 +18,15 @@ export default function CorePage({ params }: Props) {
   const { locale } = params;
   const fr = locale === 'fr';
   const specs = fr
-    ? [['Eau', 'De 30 à 40 jours par plein, pour une plante ordinaire'], ['Remplissage', 'Par le rebord ou base à visser'], ['Arrosage', 'Mèche en coton'], ['Assemblage', 'Rails latéraux, côte à côte'], ['Matière', 'PLA éco-responsable'], ['Fabrication', 'Montréal, Québec']]
-    : [['Water', '30 to 40 days per fill, for an average plant'], ['Filling', 'Through the rim, or screw-on base'], ['Watering', 'Cotton wick'], ['Joining', 'Side rails, side by side'], ['Material', 'Eco-friendly PLA'], ['Made in', 'Montréal, Québec']];
+    ? [['Taille', '14,8 cm de large, 13,4 cm de profond et 12,7 cm de haut'], ['Ouverture', '11,7 cm'], ['Terre', 'Environ 6 cm de profond, un demi-litre'], ['Eau', 'Base d’environ 200 ml. De 30 à 40 jours par plein, pour une plante ordinaire'], ['Remplissage', 'Par le rebord ou base à visser'], ['Arrosage', 'Mèche en coton'], ['Assemblage', 'Rails latéraux, côte à côte'], ['Matière', 'PLA éco-responsable'], ['Fabrication', 'Montréal, Québec']]
+    : [['Size', '14.8 cm wide, 13.4 cm deep and 12.7 cm tall'], ['Opening', '11.7 cm across'], ['Soil', 'About 6 cm deep, half a litre'], ['Water', 'The base holds about 200 ml. 30 to 40 days per fill, for an average plant'], ['Filling', 'Through the rim, or screw-on base'], ['Watering', 'Cotton wick'], ['Joining', 'Side rails, side by side'], ['Material', 'Eco-friendly PLA'], ['Made in', 'Montréal, Québec']];
   return (
     <>
       <Band ground="sky" first className="p-product">
         <div className="p-buy">
           <h1 className="p-big">Core</h1>
           <p className="p-lede">{fr ? 'Un pot qui arrose une plante ordinaire pendant 30 à 40 jours, petit à petit.' : 'A pot that waters an average plant for 30 to 40 days, bit by bit.'}</p>
-          <p className="p-price">{fr ? '19,99 $' : '$19.99'} <small>CAD</small></p>
-          <AddToCartButton variantId="A" />
+          <BuyCore />
           <p>{fr ? 'Ramassage gratuit à Montréal, ou livraison suivie au Canada et aux États-Unis. Les taxes, s’il y a lieu, s’affichent au paiement.' : 'Free pickup in Montréal, or tracked shipping to Canada and the US. Taxes, if any, show at checkout.'}</p>
         </div>
         <PotViews
@@ -53,7 +52,7 @@ export default function CorePage({ params }: Props) {
         <div>
           <Lines lines={fr ? ['Dans', 'la boîte'] : ['In', 'the box']} />
           <ul className="p-box">{(fr ? ['Un pot Core', 'Une base à visser', 'Une mèche en coton'] : ['One Core pot', 'One screw-on base', 'One cotton wick']).map((t) => <li key={t}>{t}</li>)}</ul>
-          <p>{fr ? 'La plante et la terre ne sont pas incluses. Les dimensions exactes se précisent encore.' : 'Plant and soil are not included. Exact outer dimensions are still settling.'}</p>
+          <p>{fr ? 'La plante et la terre ne sont pas incluses.' : 'Plant and soil are not included.'}</p>
         </div>
         <dl>{specs.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       </Band>
@@ -63,11 +62,13 @@ export default function CorePage({ params }: Props) {
         <Questions
           items={fr
             ? [
+                { q: 'Quelles plantes conviennent ?', a: 'De petites plantes aux racines peu profondes, comme un jeune pothos ou un pépéromia. La terre fait environ 6 cm de profond et l’ouverture, 11,7 cm.' },
                 { q: 'Est-ce que le Core a besoin du Screen ?', a: 'Non. C’est un pot complet, sans électronique. Un Screen pourra se fixer à côté plus tard, sur les mêmes rails.' },
                 { q: 'Peut-on empiler les pots ?', a: 'Non. Ils se relient seulement côte à côte, et chacun garde son eau.' },
                 { q: 'Comment est-il expédié ?', a: 'Chaque pot est expédié séparément. Le ramassage à Montréal est gratuit et vous choisissez l’heure.' },
               ]
             : [
+                { q: 'Which plants fit?', a: 'Small plants with shallow roots, like a young pothos or a peperomia. The soil is about 6 cm deep and the opening is 11.7 cm across.' },
                 { q: 'Does Core need a Screen?', a: 'No. It is a complete pot with no electronics. A Screen can dock beside it later, on the same rails.' },
                 { q: 'Can I stack them?', a: 'No. Pots join side by side only, and each keeps its own water.' },
                 { q: 'How does it ship?', a: 'We ship each pot separately. Montréal pickup is free, and you choose the time.' },

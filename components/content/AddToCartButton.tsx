@@ -6,7 +6,7 @@ import { ArrowIcon } from '@/components/ui/Icons';
 import { useProduct, useUi } from '@/lib/i18n/LocaleProvider';
 
 /** Minimal cart CTA for product pages (no full shop card chrome). */
-export default function AddToCartButton({ variantId }: { variantId: 'A' | 'B' }) {
+export default function AddToCartButton({ variantId, qty = 1 }: { variantId: 'A' | 'B'; qty?: number }) {
   const { add } = useStore();
   const product = useProduct();
   const ui = useUi();
@@ -22,7 +22,7 @@ export default function AddToCartButton({ variantId }: { variantId: 'A' | 'B' })
       finishId: 'pla',
       finishName: waitlist ? `${ui.waitlistBadge} · PLA` : 'PLA',
       unitCents: v.priceCents,
-      qty: 1,
+      qty,
       model: v.model,
     });
     setSent(true);

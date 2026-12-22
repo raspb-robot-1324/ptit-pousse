@@ -18,8 +18,8 @@ export default function ScreenPage({ params }: Props) {
   const { locale } = params;
   const fr = locale === 'fr';
   const specs = fr
-    ? [['Écran', 'Rond, 32 mm'], ['Connexion', 'Bluetooth et Wi-Fi intégré'], ['Batterie', 'Rechargeable par USB-C'], ['Eau', 'De 30 à 40 jours par plein, pour une plante ordinaire'], ['Assemblage', 'Mêmes rails que le Core'], ['Fabrication', 'Montréal, Québec']]
-    : [['Display', 'Round, 32 mm'], ['Connection', 'Bluetooth and built-in Wi-Fi'], ['Battery', 'Recharges by USB-C'], ['Water', '30 to 40 days per fill, for an average plant'], ['Joining', 'Same rails as Core'], ['Made in', 'Montréal, Québec']];
+    ? [['Taille', '14,8 cm de large, 13,3 cm de profond et 12,7 cm de haut'], ['Écran', 'Rond, 32 mm'], ['Connexion', 'Bluetooth et Wi-Fi intégré'], ['Batterie', 'Rechargeable par USB-C'], ['Eau', 'De 30 à 40 jours par plein, pour une plante ordinaire'], ['Assemblage', 'Mêmes rails que le Core'], ['Fabrication', 'Montréal, Québec']]
+    : [['Size', '14.8 cm wide, 13.3 cm deep and 12.7 cm tall'], ['Display', 'Round, 32 mm'], ['Connection', 'Bluetooth and built-in Wi-Fi'], ['Battery', 'Recharges by USB-C'], ['Water', '30 to 40 days per fill, for an average plant'], ['Joining', 'Same rails as Core'], ['Made in', 'Montréal, Québec']];
   const wait = v2Path(locale, '/waitlist/');
   return (
     <>

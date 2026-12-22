@@ -11,9 +11,13 @@ const SHIPPING = [
   { id: 'ca', cents: 1400, en: ['Canada Post, tracked', '3–6 business days'], fr: ['Postes Canada, avec suivi', '3 à 6 jours ouvrables'] },
   { id: 'us', cents: 2200, en: ['US, tracked', '6–10 business days'], fr: ['États-Unis, avec suivi', '6 à 10 jours ouvrables'] }];
 
+/* Core sets, as in lib/commerce/bundles.ts */
+const SETS = [[3, 4499], [2, 3499]];
+export const coreCents = n => { let sum = 0; for (const [size, cents] of [...SETS, [1, PRODUCTS.A.unitCents]]) { sum += Math.floor(n / size) * cents; n %= size; } return sum; };
+const lineCents = l => l.variantId === 'A' ? coreCents(l.qty) : PRODUCTS[l.variantId].unitCents * l.qty;
 const isFr = () => document.documentElement.lang.startsWith('fr'), t = (en, fr) => isFr() ? fr : en;
 const page = path => (isFr() ? '/v2/fr' : '/v2/en') + path;
-const money = c => new Intl.NumberFormat(isFr() ? 'fr-CA' : 'en-CA', { style: 'currency', currency: 'CAD', minimumFractionDigits: c % 100 ? 2 : 0 }).format(c / 100);
+export const money = c => new Intl.NumberFormat(isFr() ? 'fr-CA' : 'en-CA', { style: 'currency', currency: 'CAD', minimumFractionDigits: c % 100 ? 2 : 0 }).format(c / 100);
 
 let cart = { lines: [], shippingId: 'mtl' }, pending = false;
 function read() {
@@ -31,19 +35,25 @@ function add(id, qty = 1) {
 }
 function setQty(id, qty) { cart.lines = qty < 1 ? cart.lines.filter(l => l.variantId !== id) : cart.lines.map(l => l.variantId === id ? { ...l, qty: Math.min(99, qty) } : l); save(); }
 
+/* what this many Cores save, and the next set price */
+function deal(n) {
+  const saved = PRODUCTS.A.unitCents * n - coreCents(n), next = SETS.find(s => s[0] === n + 1);
+  return [saved > 0 && t(`You save ${money(saved)}.`, `Vous économisez ${money(saved)}.`), next && t(`${next[0]} for ${money(next[1])}.`, `${next[0]} pour ${money(next[1])}.`)].filter(Boolean).join(' ');
+}
+
 /* ───────── drawing ───────── */
 const box = $('#cart'), form = $('#cart form'), list = $('#cart ul');
 const pot = screen => `<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 27C39 14 30 7 17 8C19 20 28 25 40 27ZM41 27C41 12 50 3 66 4C65 18 55 26 41 27Z" fill="#3f9a2e"/><path d="M11 28h58l-3 34H14z" fill="#f3e8da"/><path d="M50 28h19l-3 34H50z" fill="#dfcfb8"/><path d="M19 62h42l-2 12H21z" fill="#cfbb9e"/>${screen ? '<circle cx="31" cy="45" r="10" fill="#a4e34f" stroke="#17290c" stroke-width="2"/><path d="M26 43q2-3 4 0M33 43q2-3 4 0M28 48q3 3 6 0" fill="none" stroke="#17290c" stroke-width="1.8" stroke-linecap="round"/>' : ''}</svg>`;
 function paint() {
   const pay = cart.lines.filter(l => !PRODUCTS[l.variantId].waitlist), wait = cart.lines.filter(l => PRODUCTS[l.variantId].waitlist);
-  const count = cart.lines.reduce((n, l) => n + l.qty, 0), sub = pay.reduce((n, l) => n + l.qty * PRODUCTS[l.variantId].unitCents, 0), ship = SHIPPING.find(s => s.id === cart.shippingId);
+  const count = cart.lines.reduce((n, l) => n + l.qty, 0), sub = pay.reduce((n, l) => n + lineCents(l), 0), ship = SHIPPING.find(s => s.id === cart.shippingId);
   const open = $('#cart-open'); open.dataset.n = count || ''; open.setAttribute('aria-label', t(`Open cart, ${count} item${count === 1 ? '' : 's'}`, `Ouvrir le panier, ${count} article${count > 1 ? 's' : ''}`));
   $('#cart h2').textContent = t('Your cart', 'Votre panier'); $('#cart-close').setAttribute('aria-label', t('Close cart', 'Fermer le panier'));
 
   const held = document.activeElement?.dataset?.act;
   list.innerHTML = cart.lines.map(l => { const p = PRODUCTS[l.variantId], id = l.variantId; return `<li>${pot(id === 'B')}<div><h3>${p.variantName}</h3><div class="qty">
-    <button type="button" data-act="${id}-" aria-label="${t('One fewer', 'Un de moins')} ${p.variantName}">−</button><output>${l.qty}</output><button type="button" data-act="${id}+" aria-label="${t('One more', 'Un de plus')} ${p.variantName}"${l.qty >= 99 ? ' disabled' : ''}>+</button></div></div>
-    <strong>${p.waitlist ? t('Waitlist', 'Liste d’attente') : money(p.unitCents * l.qty)}</strong></li>`; }).join('');
+    <button type="button" data-act="${id}-" aria-label="${t('One fewer', 'Un de moins')} ${p.variantName}">−</button><output>${l.qty}</output><button type="button" data-act="${id}+" aria-label="${t('One more', 'Un de plus')} ${p.variantName}"${l.qty >= 99 ? ' disabled' : ''}>+</button></div>${p.waitlist ? '' : `<small class="deal">${deal(l.qty)}</small>`}</div>
+    <strong>${p.waitlist ? t('Waitlist', 'Liste d’attente') : money(lineCents(l))}</strong></li>`; }).join('');
   if (held) (list.querySelector(`[data-act="${held}"]`) || $('#cart-close')).focus();
 
   $('#cart-empty').hidden = !!count; $('#cart-empty p').textContent = t('Nothing in here yet.', 'Rien ici pour l’instant.'); $('#cart-empty button').textContent = t('Add a Core', 'Ajouter un Core');
@@ -70,7 +80,7 @@ box.addEventListener('click', e => { if (e.target === box) box.close(); });
 list.addEventListener('click', e => { const act = e.target.closest('button')?.dataset.act; if (!act) return; const l = cart.lines.find(x => x.variantId === act[0]); if (l) setQty(act[0], l.qty + (act[1] === '+' ? 1 : -1)); });
 $('#cart-ship').addEventListener('change', e => { cart.shippingId = e.target.value; fail(); save(); $(`#cart-ship [value=${cart.shippingId}]`).focus(); });
 $('#cart-empty button').onclick = () => { read(); add('A'); save(); };
-document.addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (!b) return; e.preventDefault(); read(); add(b.dataset.add); save(); open(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (!b) return; e.preventDefault(); read(); if (!('buy' in b.dataset) || !cart.lines.some(l => l.variantId === b.dataset.add)) add(b.dataset.add, +b.dataset.qty || 1); save(); open(); });
 document.addEventListener('cart:add', e => { read(); for (const [id, n] of Object.entries(e.detail)) if (n) add(id, n); save(); open(); });
 
 form.addEventListener('submit', async e => {
