@@ -27,7 +27,7 @@ export default function ScreenPage({ params }: Props) {
         <div className="p-buy">
           <h1 className="p-big">Screen</h1>
           <p className="p-lede">{fr ? 'Le pot qui vous rend votre sourire. Il arrose aussi votre plante.' : 'The pot that smiles back. It waters your plant, too.'}</p>
-          <p className="p-price">{fr ? '35 $' : '$35'} <small>CAD</small></p>
+          <p className="p-price">{fr ? '34,99 $' : '$34.99'} <small>CAD</small></p>
           <a className="o-btn o-dark p-wide" href={wait}>{fr ? 'Rejoindre la liste d’attente' : 'Join the waitlist'}</a>
           <p>{fr ? 'Le Screen n’est pas encore en vente. L’inscription est gratuite et nous vous écrirons au lancement.' : 'Screen is not for sale yet. Joining is free, and we will write to you at launch.'}</p>
         </div>
@@ -83,7 +83,7 @@ export default function ScreenPage({ params }: Props) {
       <Band ground="lime" className="p-cross">
         <div>
           <Lines lines={fr ? ['Le Core', 'est prêt'] : ['Core is', 'ready now']} />
-          <p>{fr ? 'Commencez avec un pot simple à 20 $. Le Screen pourra s’y ajouter plus tard.' : 'Start with the plain pot for $20. Screen can join it later.'}</p>
+          <p>{fr ? 'Commencez avec un pot simple à 19,99 $. Le Screen pourra s’y ajouter plus tard.' : 'Start with the plain pot for $19.99. Screen can join it later.'}</p>
           <div className="o-actions"><a className="o-btn o-dark" href={v2Path(locale, '/shop/core/')}>{fr ? 'Découvrir le Core' : 'Meet Core'}</a><a className="o-link" href={v2Path(locale, '/guide/modular-planter-vs-smart-pot/')}>{fr ? 'Comparer avec un pot intelligent' : 'Compare with smart pots'}</a></div>
         </div>
         <Photo name="cut-lush" sizes="(min-width: 861px) 36vw, 80vw" />

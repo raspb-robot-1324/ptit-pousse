@@ -35,7 +35,7 @@ export function LocaleProvider({
       locale,
       product: catalog,
       ui: copy,
-      formatMoney: (cents: number, digits = 0) =>
+      formatMoney: (cents: number, digits = cents % 100 ? 2 : 0) =>
         new Intl.NumberFormat(tag, {
           style: 'currency',
           currency: 'CAD',

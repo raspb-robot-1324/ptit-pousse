@@ -64,7 +64,7 @@ export default function AboutPage({ params }: Props) {
         <Lines lines={fr ? ['Écrivez-nous'] : ['Say hello']} />
         <div className="p-cols">
           <p>{fr ? 'Une question sur les pots, la liste d’attente du Screen ou le ramassage à Montréal ?' : 'Questions about the pots, the Screen waitlist or Montréal pickup?'}<br /><a className="o-link o-email" href={`mailto:${email}`}>{email}</a></p>
-          <p>{fr ? 'Suivez la fabrication sur ' : 'Follow the build on '}<a className="o-link" href={instagram}>Instagram</a>{fr ? ' et ' : ' and '}<a className="o-link" href={linkedin}>LinkedIn</a>.</p>
+          <p>{fr ? 'Suivez la fabrication sur ' : 'Follow the build on '}<a className="o-link" href={instagram} target="_blank" rel="noreferrer">Instagram</a>{fr ? ' et ' : ' and '}<a className="o-link" href={linkedin} target="_blank" rel="noreferrer">LinkedIn</a>.</p>
           <p>{fr ? 'Les images de ce site sont des rendus 3D du vrai modèle. Les photos et les avis de clients viendront quand nous en aurons.' : 'The pictures on this site are 3D renders of the real model. Customer photos and reviews will come when we have them.'}</p>
         </div>
         <div className="o-actions"><ShopLink className="o-btn o-dark">{fr ? 'Voir les pots' : 'See the pots'}</ShopLink><a className="o-link" href={v2Path(params.locale, '/guide/')}>{fr ? 'Lire les guides' : 'Read the guides'}</a></div>

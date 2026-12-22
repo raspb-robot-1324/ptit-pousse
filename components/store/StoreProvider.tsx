@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { product } from '@/lib/product-data';
 import { siteConfig } from '@/lib/site-config';
 
 export interface CartLine {
@@ -54,11 +55,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         const parsed = JSON.parse(raw) as { lines?: CartLine[]; shippingId?: string };
         if (Array.isArray(parsed.lines)) {
           setLines(
-            parsed.lines.filter(
-              (l) =>
-                (l.variantId === 'A' || l.variantId === 'B') &&
-                (l.sku === 'CORE' || l.sku === 'SCREEN' || l.sku === 'PP-A' || l.sku === 'PP-B'),
-            ),
+            parsed.lines
+              .filter(
+                (l) =>
+                  (l.variantId === 'A' || l.variantId === 'B') &&
+                  (l.sku === 'CORE' || l.sku === 'SCREEN' || l.sku === 'PP-A' || l.sku === 'PP-B'),
+              )
+              // A saved cart may hold an old price; Stripe charges the current one.
+              .map((l) => ({
+                ...l,
+                unitCents: product.variants.find((v) => v.id === l.variantId)?.priceCents ?? l.unitCents,
+              })),
           );
         }
         if (parsed.shippingId) setShippingId(parsed.shippingId);

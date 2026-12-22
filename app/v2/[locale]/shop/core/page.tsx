@@ -10,8 +10,8 @@ type Props = { params: { locale: Locale } };
 
 export function generateMetadata({ params }: Props): Metadata {
   return params.locale === 'fr'
-    ? { title: 'Core', description: 'Un pot modulaire avec une base à visser, une mèche en coton et de 30 à 40 jours d’eau pour une plante ordinaire. Fait à Montréal, 20 $.' }
-    : { title: 'Core', description: 'A modular planter with a screw-on base, a cotton wick and 30 to 40 days of water for an average plant. Made in Montréal, $20.' };
+    ? { title: 'Core', description: 'Un pot modulaire avec une base à visser, une mèche en coton et de 30 à 40 jours d’eau pour une plante ordinaire. Fait à Montréal, 19,99 $.' }
+    : { title: 'Core', description: 'A modular planter with a screw-on base, a cotton wick and 30 to 40 days of water for an average plant. Made in Montréal, $19.99.' };
 }
 
 export default function CorePage({ params }: Props) {
@@ -26,7 +26,7 @@ export default function CorePage({ params }: Props) {
         <div className="p-buy">
           <h1 className="p-big">Core</h1>
           <p className="p-lede">{fr ? 'Un pot qui arrose une plante ordinaire pendant 30 à 40 jours, petit à petit.' : 'A pot that waters an average plant for 30 to 40 days, bit by bit.'}</p>
-          <p className="p-price">{fr ? '20 $' : '$20'} <small>CAD</small></p>
+          <p className="p-price">{fr ? '19,99 $' : '$19.99'} <small>CAD</small></p>
           <AddToCartButton variantId="A" />
           <p>{fr ? 'Ramassage gratuit à Montréal, ou livraison suivie au Canada et aux États-Unis. Les taxes, s’il y a lieu, s’affichent au paiement.' : 'Free pickup in Montréal, or tracked shipping to Canada and the US. Taxes, if any, show at checkout.'}</p>
         </div>

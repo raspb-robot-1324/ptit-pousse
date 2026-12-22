@@ -71,7 +71,7 @@ export default function GuidePage({ params }: Props) {
           {v2Guides(locale).filter((o) => o.slug !== g.slug).map((o) => (
             <li key={o.slug}><a href={v2Path(locale, `/guide/${o.slug}/`)}><Photo name={o.photo} sizes="(min-width: 861px) 30vw, 92vw" /><span>{o.title}</span></a></li>
           ))}
-          <li><a href={v2Path(locale, '/shop/core/')}><Photo name="family" sizes="(min-width: 861px) 30vw, 92vw" /><span>{fr ? 'Découvrir le Core, 20 $' : 'Meet Core, $20'}</span></a></li>
+          <li><a href={v2Path(locale, '/shop/core/')}><Photo name="family" sizes="(min-width: 861px) 30vw, 92vw" /><span>{fr ? 'Découvrir le Core, 19,99 $' : 'Meet Core, $19.99'}</span></a></li>
         </ul>
       </Band>
     </article>

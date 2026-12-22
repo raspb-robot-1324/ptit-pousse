@@ -32,7 +32,7 @@ export default function CartDrawer() {
   const [error, setError] = useState<string | null>(null);
   const [waitlist, setWaitlist] = useState<WaitlistFormState>(emptyWaitlistForm);
 
-  const money = (cents: number) => formatMoney(cents, cents % 100 ? 2 : 0);
+  const money = (cents: number) => formatMoney(cents);
 
   const payableLines = useMemo(() => lines.filter((l) => isPayableVariantId(l.variantId)), [lines]);
   const waitlistLines = useMemo(() => lines.filter((l) => isWaitlistVariantId(l.variantId)), [lines]);

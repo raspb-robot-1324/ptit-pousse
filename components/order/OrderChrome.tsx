@@ -65,7 +65,7 @@ export function OrderFooter() {
         <a href={v2Path(locale, '/about/')}>{fr ? 'À propos' : 'About'}</a>
         <a href={v2Path(locale, '/guide/')}>Guides</a>
         <a href={v2Path(locale, '/press/')}>{fr ? 'Presse et photos' : 'Press and photos'}</a>
-        <a href={siteConfig.links.instagram}>Instagram</a>
+        <a href={siteConfig.links.instagram} target="_blank" rel="noreferrer">Instagram</a>
         <a href={`mailto:${siteConfig.links.email}`}>{fr ? 'Nous écrire' : 'Email us'}</a>
       </nav>
       <p>{fr ? 'Conçu et fabriqué à Montréal, Québec.' : 'Designed and made in Montréal, Québec.'}</p>

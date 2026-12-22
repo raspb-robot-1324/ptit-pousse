@@ -4,8 +4,8 @@
    and lib/site-config.ts. If you change a price there, change it here too. */
 const KEY = 'pp.cart.v2', $ = s => document.querySelector(s);
 const PRODUCTS = {
-  A: { variantName: 'Core', sku: 'CORE', unitCents: 2000, model: 'core' },
-  B: { variantName: 'Screen', sku: 'SCREEN', unitCents: 3500, model: 'screen', waitlist: true } };
+  A: { variantName: 'Core', sku: 'CORE', unitCents: 1999, model: 'core' },
+  B: { variantName: 'Screen', sku: 'SCREEN', unitCents: 3499, model: 'screen', waitlist: true } };
 const SHIPPING = [
   { id: 'mtl', cents: 0, en: ['Montréal pickup', 'You pick a time next'], fr: ['Ramassage à Montréal', 'Vous choisissez l’heure ensuite'] },
   { id: 'ca', cents: 1400, en: ['Canada Post, tracked', '3–6 business days'], fr: ['Postes Canada, avec suivi', '3 à 6 jours ouvrables'] },

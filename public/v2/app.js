@@ -10,7 +10,7 @@ const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
 let seed = 7; const rnd = (a = 0, b = 1) => { seed = (seed * 16807) % 2147483647; return a + (b - a) * seed / 2147483647; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const C = { ink: '#17290c', lime: '#a4e34f', green: '#2f5a19', sky: '#86c9ff', clay: '#ff6a3d', sun: '#ffcb3a', pink: '#ffb3cf', cream: '#fff2da', lilac: '#c4a8ff', water: '#1f6bff' };
-const PRICE = 20;
+const PRICE = 19.99, total = n => (n * PRICE).toFixed(n ? 2 : 0);
 
 /* ───────── language ───────── */
 const EN = {}; $$('[data-t]').forEach(e => EN[e.dataset.t] = e.innerHTML);
@@ -89,7 +89,7 @@ function paintComb() {
     s === 'me' ? b.setAttribute('aria-disabled', 'true') : 0;
   });
   const core = cells.filter(c => c.s === 1 || c.s === 'me').length, scr = cells.filter(c => c.s === 2).length;
-  $('#sum').textContent = t(`${core} Core, $${core * PRICE}.`, `${core} Core, ${core * PRICE} $.`) + (scr ? t(` ${scr} Screen, on the waitlist.`, ` ${scr} Screen, sur la liste d’attente.`) : '');
+  $('#sum').textContent = t(`${core} Core, $${total(core)}.`, `${core} Core, ${total(core).replace('.', ',')} $.`) + (scr ? t(` ${scr} Screen, on the waitlist.`, ` ${scr} Screen, sur la liste d’attente.`) : '');
 }
 $('#shuffle').onclick = () => { do cells.forEach((c, i) => { if (i) c.s = Math.random() < .3 ? 0 : c.face && Math.random() < .4 ? 2 : 1; }); while (cells.filter(c => c.s).length < 4); clack(); paintComb(); };
 $('#take').onclick = () => document.dispatchEvent(new CustomEvent('cart:add', { detail: { A: cells.filter(c => c.s === 1 || c.s === 'me').length, B: cells.filter(c => c.s === 2).length } }));
