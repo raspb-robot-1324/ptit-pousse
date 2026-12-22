@@ -65,7 +65,7 @@ const grounds = sections.map((s, i) => {
   if (i && groundColour[i] !== groundColour[i - 1]) {
     g.innerHTML = '<svg class="blades" viewBox="0 0 1200 100" preserveAspectRatio="none"><path/></svg>'; bladeRows.push({ g, p: g.querySelector('path') });
   }
-  if (i === LAST || (i === 0 && !v3Look)) {
+  if (i === 0 || i === LAST) {
     const w = document.createElement('div'); w.className = 'word';
     w.innerHTML = `<div><b>P</b><svg viewBox="0 0 56 108" fill-rule="evenodd"><path fill-rule="evenodd" d="${LEAF}"/></svg><b>t</b><b>i</b><b>t</b></div><div><b>P</b><b>o</b><b>u</b><i class="gap"></i><b>s</b><b>s</b><b>e</b></div>`;
     g.append(w); const els = [...w.querySelectorAll('b,svg')]; words.push({ g, els });
@@ -138,7 +138,7 @@ function drawLcd(dt, time, look) {
 }
 
 function paintOffer() {
-  $('#off-price').innerHTML = `${money(coreCents(pick))} <small>CAD</small>`; $('#off-add').dataset.qty = pick;
+  $('#off-add').dataset.qty = pick; $('#off-add').innerHTML = `${t('Add to cart', 'Ajouter au panier')} <span>${money(coreCents(pick))}</span>`;
   $('#off-sets').setAttribute('aria-label', t('Number of pots', 'Nombre de pots'));
   $$('#off-sets button').forEach((b, i) => { b.setAttribute('aria-pressed', pick === i + 1); b.innerHTML = `<b>${i + 1} ${i ? 'pots' : 'pot'}</b><span>${money(coreCents(i + 1))}</span>`; });
 }
@@ -353,7 +353,7 @@ const tall = [
   { p: [-7.4, 13, 35], t: [0, 3.4, 0], sy: -.045 }, { p: [0, 19, 38], t: [0, 3.5, 0], sy: -.15 }, { p: [0, 6.5, 28], t: [0, 3.4, 0], sy: -.15 },
   { p: [0, 46, 51.5], t: [0, 1.5, .4], sx: 0, sy: -.315 }, { p: [-6, 8.3, 34.5], t: [0, 4.2, 1], sy: -.255 }, { p: [0, 13.2, 51], t: [0, 3.6, 0], sy: -.17, fm: .26, fs: .74 }, { p: [-7, 12.5, 37], t: [0, 3.9, 0], sy: -.03 }].map((k, i) => ({ ...wide[i], sx: 0, ...k }));
 /* step back when more pots join, so none is cut off */
-function frameOffer() { const w = [1, 1.12, 1.2][pick - 1], h = [1, 1.35, 1.45][pick - 1]; Object.assign(wide[0], { p: [-3 * w, 13 * w, 29 * w], sx: .22, sy: -.01 }); Object.assign(tall[0], { p: [-3.5 * h, 19 * h, 42 * h], sy: -.235 }); }
+function frameOffer() { const w = [1, 1.25, 1.32][pick - 1], h = [1.22, 1.6, 1.75][pick - 1]; Object.assign(wide[0], { p: [-6 * w, 9.5 * w, 25 * w], sx: [0, .04, 0][pick - 1], sy: -.06 }); Object.assign(tall[0], { p: [-7.4 * h, 13 * h, 35 * h], sx: [0, .06, 0][pick - 1], sy: -.14 }); }
 if (v3Look) frameOffer();
 const KEYS = ['sx', 'sy', 'ry', 'rs', 'open', 'cut', 'row', 'fm', 'fs', 'leaves', 'shadow'], goal = { p: new THREE.Vector3(), t: new THREE.Vector3() }, view = { p: new THREE.Vector3(), t: new THREE.Vector3(), ready: false }, va = new THREE.Vector3(), vb = new THREE.Vector3();
 let W = 1, H = 1, top = [], bottom = [], chapter = 0, inside = 0, glue = 0, half = 0;

@@ -7,6 +7,7 @@ import { LocaleProvider } from '@/lib/i18n/LocaleProvider';
 import { isLocale } from '@/lib/i18n/paths';
 import '@/styles/order.css';
 import '@/styles/pages.css';
+import '@/styles/v3.css';
 
 /* The new site's order pages. The rest of it is static and lives in ../website-v2. */
 const anybody = Anybody({ subsets: ['latin'], axes: ['wdth'], display: 'swap', variable: '--font-anybody' });

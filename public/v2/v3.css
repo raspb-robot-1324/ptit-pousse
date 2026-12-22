@@ -8,20 +8,21 @@ html:not(.v3) #offer{display:none}
 .v3 #comb [data-s="1"]{background:var(--cream)}
 @media(hover:hover){.v3 :is(#buy,#off-add,#shop article:first-of-type .btn,#end .btn,#take,#cart-go):hover{background:var(--sun)}}
 
-/* first screen: price, set and cart button before any scrolling */
+/* first screen: the wordmark, the pot, and everything needed to buy it */
 .v3 #top .copy{display:none}
-.v3 #offer{position:absolute;left:clamp(20px,5vw,84px);top:50%;transform:translateY(-46%);width:min(46vw,760px)}
-.v3 #offer h2{font-size:min(6.2vw,12vh);font-variation-settings:"wdth" 100;margin-bottom:20px;text-wrap:balance}
-#offer>p{max-width:36ch;font-size:1.2rem;line-height:1.4}
-#offer #off-price{font:850 2.7rem/1 "Anybody",sans-serif;margin:24px 0 16px}#off-price small{font:600 1rem "Instrument Sans",sans-serif}
-#off-sets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,400px);margin-bottom:10px}
-#off-sets button{display:block;height:66px;padding:0;border-radius:18px;font-weight:500;line-height:1.35}#off-sets :is(b,span){display:block}#off-sets [aria-pressed=true],#off-sets [aria-pressed=true]:hover{background:var(--ink);color:#fff}
-#off-add{width:min(100%,400px);height:60px;font-size:18px}
-#offer .fine{font-size:15px;margin-top:14px;max-width:44ch}
+.v3 .ground:first-child .word{font-size:min(22vw,37vh)}
+#offer{position:absolute;left:clamp(20px,5vw,84px);right:clamp(20px,5vw,84px);bottom:clamp(20px,4vh,44px);display:flex;justify-content:space-between;align-items:end;gap:20px 48px}
+#offer>div:first-child{max-width:31ch}#offer .lead{margin-bottom:14px}#offer .lead span{display:block}
+#offer>div:last-child{width:min(34vw,400px)}
+#off-sets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+#off-sets button{display:block;height:62px;padding:0;border-radius:18px;font-weight:500;line-height:1.35}#off-sets :is(b,span){display:block}#off-sets [aria-pressed=true],#off-sets [aria-pressed=true]:hover{background:var(--ink);color:#fff}
+#off-add{width:100%;height:58px;font-size:18px;padding:0 26px;justify-content:space-between}
+#offer .fine{font-size:14px;line-height:1.4;margin-top:10px}
 
 @media(max-width:760px){
   .v3 #labels li{color:var(--ink)}
-  .v3 #offer{top:auto;bottom:max(16px,2.4vh);right:20px;transform:none;width:auto}
-  .v3 #offer h2{font-size:min(9.6vw,6vh);margin-bottom:8px}#offer>p{font-size:1rem;line-height:1.35}
-  #offer #off-price{font-size:1.9rem;margin:12px 0 10px}#off-sets{width:100%;margin-bottom:8px}#off-sets button{height:56px;border-radius:15px;font-size:14px}#off-add{width:100%;height:52px;font-size:17px}#offer .fine{font-size:13px;margin-top:8px}
+  .v3 .ground:first-child .word{font-size:min(29vw,16vh)}
+  #offer{display:block;left:20px;right:20px;bottom:max(14px,2vh)}#offer>div{max-width:none!important;width:auto!important}
+  #offer .lead{font-size:1.75rem;margin-bottom:6px;max-width:none!important}#offer p{font-size:15px;line-height:1.35}#offer .lead{line-height:1}
+  #off-sets{margin:12px 0 8px}#off-sets button{height:54px;border-radius:15px;font-size:14px}#off-add{height:52px;font-size:17px}#offer .fine{font-size:13px;margin-top:8px}
 }

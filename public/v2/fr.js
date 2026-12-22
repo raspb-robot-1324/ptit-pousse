@@ -1,7 +1,7 @@
 /* French copy. Keys match the data-t attributes in index.html. */
 export default {
   skip: 'Aller aux pots', nav: 'Acheter',
-  offH: 'Le pot qui arrose tout seul', offP: 'Remplissez la base une fois. Elle arrose une plante ordinaire de 30 à 40 jours.', offF: 'Ramassage gratuit à Montréal, ou livraison dès 14 $. Plante et terre non incluses.',
+  offP: 'Un plein arrose une plante ordinaire de 30 à 40 jours. Fait par 11 élèves à Montréal.', offF: 'Ramassage gratuit à Montréal, ou livraison dès 14 $. Plante et terre non incluses.',
   lead: '<span>Un peu d’eau.</span> <span>Ça pousse.</span>',
   stand: 'Un pot à réserve d’eau, fait par 11 élèves à Montréal. Une mèche en coton amène l’eau aux racines.',
   from: 'Dès 19,99 $',

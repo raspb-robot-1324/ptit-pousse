@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Instrument+Sans:wght@400..700&display=block">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="v3.css">
-<script>{ const v3 = location.pathname.startsWith('/v3'); if (v3) document.documentElement.classList.add('v3'); try { sessionStorage.setItem('pp.home', v3 ? '/v3/' : '/v2/index.html'); } catch {} }</script>
+<script>{ const v3 = location.pathname.startsWith('/v3'); if (v3) document.documentElement.classList.add('v3'); try { localStorage.setItem('pp.home', v3 ? '/v3/' : '/v2/index.html'); } catch {} }</script>
 </head>
 <body>
 <a class="skip" href="#shop" data-t="skip">Skip to the pots</a>
@@ -43,12 +43,15 @@
         </div>
       </div>
       <div id="offer">
-        <h2 data-t="offH">The pot that waters itself</h2>
-        <p data-t="offP">Fill the base once. It waters an average plant for 30 to 40 days.</p>
-        <p id="off-price" aria-live="polite"></p>
-        <div id="off-sets" role="group" aria-label="Number of pots"></div>
-        <button id="off-add" class="dark" type="button" data-add="A" data-qty="1" data-t="buy">Add to cart</button>
-        <p class="fine" data-t="offF">Free pickup in Montréal, or shipping from $14. Plant and soil not included.</p>
+        <div>
+          <p class="lead" data-t="lead"><span>Fill the base.</span> <span>Let it grow.</span></p>
+          <p data-t="offP">One fill waters an average plant for 30 to 40 days. Made by 11 students in Montréal.</p>
+        </div>
+        <div>
+          <div id="off-sets" role="group" aria-label="Number of pots"></div>
+          <button id="off-add" class="dark" type="button" data-add="A" data-qty="1">Add to cart</button>
+          <p class="fine" data-t="offF">Free pickup in Montréal, or shipping from $14. Plant and soil not included.</p>
+        </div>
       </div>
     </div>
   </section>
