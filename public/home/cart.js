@@ -8,7 +8,7 @@ const PRODUCTS = {
   B: { variantName: 'Screen', sku: 'SCREEN', unitCents: 3499, model: 'screen', waitlist: true } };
 const SHIPPING = [
   { id: 'mtl', cents: 0, en: ['Montréal pickup', 'You pick a time next'], fr: ['Ramassage à Montréal', 'Vous choisissez l’heure ensuite'] },
-  { id: 'ca', cents: 1400, en: ['Canada Post, tracked', '3–6 business days'], fr: ['Postes Canada, avec suivi', '3 à 6 jours ouvrables'] },
+  { id: 'ca', cents: 1400, en: ['Canada Post, tracked', '3–8 business days'], fr: ['Postes Canada, avec suivi', '3 à 8 jours ouvrables'] },
   { id: 'us', cents: 2200, en: ['US, tracked', '6–10 business days'], fr: ['États-Unis, avec suivi', '6 à 10 jours ouvrables'] }];
 
 /* Core sets, as in lib/commerce/bundles.ts */

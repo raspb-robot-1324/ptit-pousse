@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { GTM_ID } from '@/lib/gtm';
 import { homeFr } from '@/lib/content/home-fr';
 import { localePath } from '@/lib/i18n/paths';
 import { LOCALE_HTML, type Locale } from '@/lib/i18n/ui';
@@ -88,14 +87,12 @@ export function GET(_req: Request, { params }: { params: { locale: string } }) {
   ].join('\n');
 
   const tail = [
-    `<script>addEventListener('load',function(){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;d.head.append(j)})(window,document,'script','dataLayer','${GTM_ID}')})</script>`,
     '<script defer src="/_vercel/insights/script.js"></script>',
     '<script defer src="/_vercel/speed-insights/script.js"></script>',
   ].join('\n');
-  const noscript = `<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=${GTM_ID}" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>`;
 
   const slots: Record<string, string> = {
-    lang: LOCALE_HTML[locale], head, tail, noscript, base: fr ? '/fr' : '',
+    lang: LOCALE_HTML[locale], head, tail, base: fr ? '/fr' : '',
     other: `${localePath(fr ? 'en' : 'fr', '/')}" lang="${fr ? 'en' : 'fr'}" hreflang="${fr ? 'en-CA' : 'fr-CA'}" aria-label="${fr ? 'View the site in English' : 'Voir le site en français'}`,
     otherLabel: fr ? 'EN' : 'FR',
   };

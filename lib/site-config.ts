@@ -95,7 +95,7 @@ export const siteConfig = {
     /** `countries` is where Stripe will accept a shipping address; empty means no address is asked for. */
     shipping: [
       { id: 'mtl', label: 'Montréal pickup', detail: 'Free · pick a time', priceCents: 0, countries: [], days: null, placeholder: false },
-      { id: 'ca', label: 'Canada Post, tracked', detail: '3–6 business days', priceCents: 1400, countries: ['CA'], days: [3, 6], placeholder: true },
+      { id: 'ca', label: 'Canada Post, tracked', detail: '3–8 business days', priceCents: 1400, countries: ['CA'], days: [3, 8], placeholder: true },
       { id: 'us', label: 'US, tracked', detail: '6–10 business days', priceCents: 2200, countries: ['US'], days: [6, 10], placeholder: true },
     ],
     taxNote: 'Taxes, if any, are shown at checkout.',

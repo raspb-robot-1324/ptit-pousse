@@ -3,11 +3,6 @@ import { League_Spartan, Source_Sans_3 } from 'next/font/google';
 import '../styles/globals.css';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
-import GoogleAnalytics from '@/components/seo/GoogleAnalytics';
-import {
-  GoogleTagManager,
-  GoogleTagManagerNoscript,
-} from '@/components/seo/GoogleTagManager';
 import { homeCopy, SITE_NAME, SITE_URL } from '@/lib/seo';
 
 /** Geometric display cut for headlines and brand. */
@@ -47,9 +42,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-CA" className={`${display.variable} ${sans.variable}`}>
       <body>
-        <GoogleTagManagerNoscript />
-        <GoogleTagManager />
-        <GoogleAnalytics />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:bg-black focus:px-4 focus:py-2 focus:text-white"

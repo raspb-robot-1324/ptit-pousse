@@ -7,7 +7,7 @@ import { siteConfig } from '@/lib/site-config';
 export default function PolicyPage({ name, locale }: { name: PolicyName; locale: Locale }) {
   const fr = locale === 'fr';
   const p = policies[name][locale];
-  const { email } = siteConfig.links;
+  const email = p.contact?.email ?? siteConfig.links.email;
   return (
     <article>
       <Band ground="lime" first>
@@ -30,6 +30,7 @@ export default function PolicyPage({ name, locale }: { name: PolicyName; locale:
           ))}
           <section>
             <h2>{fr ? 'Nous joindre' : 'Contact us'}</h2>
+            {p.contact && <p>{p.contact.name}<br />{p.contact.role}</p>}
             <p><a className="o-link o-email" href={`mailto:${email}`}>{email}</a></p>
           </section>
         </div>

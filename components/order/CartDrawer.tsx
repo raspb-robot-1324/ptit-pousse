@@ -14,7 +14,7 @@ import { localePath } from '@/lib/i18n/paths';
 
 const SHIPPING_FR: Record<string, [string, string]> = {
   mtl: ['Ramassage à Montréal', 'Vous choisissez l’heure ensuite'],
-  ca: ['Postes Canada, avec suivi', '3 à 6 jours ouvrables'],
+  ca: ['Postes Canada, avec suivi', '3 à 8 jours ouvrables'],
   us: ['États-Unis, avec suivi', '6 à 10 jours ouvrables'],
 };
 
