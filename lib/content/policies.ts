@@ -45,7 +45,7 @@ export const policies: Record<PolicyName, Record<Locale, Policy>> = {
   privacy: {
     en: {
       title: 'Privacy policy',
-      contact: { role: 'Person in charge of personal information', name: 'Yuchen Wu', email: 'thomasyuchen2010@gmail.com' },
+      contact: { role: 'Person in charge of personal information', name: 'Yuchen Wu', email: 'privacy@ptit-pousse.com' },
       lines: ['Your', 'privacy'],
       description: 'What P’tit Pousse collects when you visit, order or join the waitlist, who handles it, and how to see, correct or delete it.',
       sections: [
@@ -63,7 +63,7 @@ export const policies: Record<PolicyName, Record<Locale, Policy>> = {
     },
     fr: {
       title: 'Politique de confidentialité',
-      contact: { role: 'Responsable de la protection des renseignements personnels', name: 'Yuchen Wu', email: 'thomasyuchen2010@gmail.com' },
+      contact: { role: 'Responsable de la protection des renseignements personnels', name: 'Yuchen Wu', email: 'privacy@ptit-pousse.com' },
       lines: ['Votre vie', 'privée'],
       description: 'Ce que P’tit Pousse recueille quand vous visitez, commandez ou rejoignez la liste d’attente, qui le traite, et comment le consulter, le corriger ou le supprimer.',
       sections: [
