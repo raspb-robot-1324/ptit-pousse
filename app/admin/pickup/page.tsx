@@ -1,14 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-
-type HourRow = {
-  id?: string;
-  weekday: number;
-  start_time: string;
-  end_time: string;
-  updated_by?: string | null;
-};
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import PickupDays from '@/components/admin/PickupDays';
+import { getTorontoParts, type OpenDays } from '@/lib/pickup/hours';
 
 type Booking = {
   id: string;
@@ -31,51 +25,58 @@ type WaitlistEntry = {
   source: string;
 };
 
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-
-function toHm(t: string) {
-  return t.slice(0, 5);
-}
+const formatWhen = (iso: string) =>
+  new Intl.DateTimeFormat('en-CA', {
+    weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    timeZone: 'America/Toronto',
+  }).format(new Date(iso));
 
 export default function AdminPickupPage() {
   const [admin, setAdmin] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
-  const [hours, setHours] = useState<HourRow[]>([]);
+  const [days, setDays] = useState<OpenDays>({});
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [waitlist, setWaitlist] = useState<WaitlistEntry[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const loadAll = useCallback(async () => {
-    const [hRes, bRes, wRes] = await Promise.all([
-      fetch('/api/admin/pickup-hours/'),
+    const [dRes, bRes, wRes] = await Promise.all([
+      fetch('/api/admin/pickup-days/'),
       fetch('/api/admin/pickup-bookings/'),
       fetch('/api/admin/waitlist/'),
     ]);
-    if (hRes.status === 401) {
+    if (dRes.status === 401) {
       setAdmin(null);
       return;
     }
-    const hData = (await hRes.json()) as { hours?: HourRow[]; admin?: string; error?: string };
-    const bData = (await bRes.json()) as { bookings?: Booking[] };
-    const wData = (await wRes.json()) as { entries?: WaitlistEntry[] };
-    if (!hRes.ok) throw new Error(hData.error ?? 'Failed to load');
-    setAdmin(hData.admin ?? 'admin');
-    setHours(
-      (hData.hours ?? []).map((h) => ({
-        ...h,
-        start_time: toHm(h.start_time),
-        end_time: toHm(h.end_time),
-      })),
-    );
+    const dData = (await dRes.json()) as { days?: OpenDays; admin?: string; error?: string };
+    const bData = (await bRes.json()) as { bookings?: Booking[]; error?: string };
+    const wData = (await wRes.json()) as { entries?: WaitlistEntry[]; error?: string };
+    if (!dRes.ok) throw new Error(dData.error ?? 'Could not load pickup days.');
+    setAdmin(dData.admin ?? 'admin');
+    setDays(dData.days ?? {});
     setBookings(bData.bookings ?? []);
     setWaitlist(wData.entries ?? []);
+    setError(bData.error ?? wData.error ?? null);
   }, []);
 
   useEffect(() => {
-    loadAll().catch(() => setAdmin(null));
+    loadAll()
+      .catch((err) => setError(err instanceof Error ? err.message : 'Could not load the admin.'))
+      .finally(() => setLoading(false));
   }, [loadAll]);
+
+  const bookedByDate = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const b of bookings) {
+      if (b.status !== 'confirmed') continue;
+      const date = getTorontoParts(new Date(b.starts_at)).dateStr;
+      counts[date] = (counts[date] ?? 0) + 1;
+    }
+    return counts;
+  }, [bookings]);
 
   const login = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,7 +92,7 @@ export default function AdminPickupPage() {
       return;
     }
     setPassword('');
-    await loadAll();
+    await loadAll().catch((err) => setError(err instanceof Error ? err.message : 'Could not load the admin.'));
   };
 
   const logout = async () => {
@@ -99,58 +100,14 @@ export default function AdminPickupPage() {
     setAdmin(null);
   };
 
-  const addWindow = (weekday: number) => {
-    setHours((prev) => [...prev, { weekday, start_time: '10:00', end_time: '16:00' }]);
-  };
-
-  const updateHour = (index: number, patch: Partial<HourRow>) => {
-    setHours((prev) => prev.map((h, i) => (i === index ? { ...h, ...patch } : h)));
-  };
-
-  const removeHour = (index: number) => {
-    setHours((prev) => prev.filter((_, i) => i !== index));
-  };
-
-  const saveHours = async () => {
-    setSaving(true);
-    setError(null);
-    try {
-      const res = await fetch('/api/admin/pickup-hours/', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          hours: hours.map((h) => ({
-            weekday: h.weekday,
-            start_time: h.start_time,
-            end_time: h.end_time,
-          })),
-        }),
-      });
-      const data = (await res.json().catch(() => ({}))) as { hours?: HourRow[]; error?: string };
-      if (!res.ok) throw new Error(data.error ?? 'Save failed');
-      setHours(
-        (data.hours ?? []).map((h) => ({
-          ...h,
-          start_time: toHm(h.start_time),
-          end_time: toHm(h.end_time),
-        })),
-      );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Save failed');
-    } finally {
-      setSaving(false);
-    }
-  };
+  if (loading) return <main className="admin-page" aria-busy="true" />;
 
   if (!admin) {
     return (
       <main className="admin-page">
         <div className="admin-card">
-          <p className="eyebrow">P’tit Pousse</p>
-          <h1 className="d3">Pickup admin</h1>
-          <p className="meta" style={{ marginBottom: '1.25rem' }}>
-            Shared password · enter your name so edits are attributed
-          </p>
+          <h1>Pickup admin</h1>
+          <p>Everyone uses the same password. Your name is saved with the changes you make.</p>
           <form className="admin-form" onSubmit={login}>
             <label className="pp-field">
               <span className="meta">Your name</span>
@@ -180,9 +137,8 @@ export default function AdminPickupPage() {
     <main className="admin-page admin-page-wide">
       <header className="admin-head">
         <div>
-          <p className="eyebrow">P’tit Pousse · America/Toronto</p>
-          <h1 className="d3">Pickup & waitlist</h1>
-          <p className="meta">Signed in as {admin}</p>
+          <h1>Pickup admin</h1>
+          <p className="meta">Signed in as {admin}. All times are Montréal time.</p>
         </div>
         <button type="button" className="btn" onClick={logout}>
           Sign out
@@ -192,57 +148,14 @@ export default function AdminPickupPage() {
       {error && <p className="cart-alert">{error}</p>}
 
       <section className="admin-section">
-        <div className="admin-section-head">
-          <h2>Open hours</h2>
-          <button type="button" className="btn btn-primary" disabled={saving} onClick={saveHours}>
-            {saving ? 'Saving…' : 'Save hours'}
-          </button>
-        </div>
-        <div className="admin-weekday-grid">
-          {WEEKDAYS.map((label, weekday) => {
-            const dayHours = hours
-              .map((h, index) => ({ h, index }))
-              .filter(({ h }) => h.weekday === weekday);
-            return (
-              <div key={weekday} className="admin-day">
-                <div className="admin-day-head">
-                  <strong>{label}</strong>
-                  <button type="button" className="text-link" onClick={() => addWindow(weekday)}>
-                    + window
-                  </button>
-                </div>
-                {dayHours.length === 0 ? (
-                  <p className="meta">Closed</p>
-                ) : (
-                  dayHours.map(({ h, index }) => (
-                    <div key={index} className="admin-window">
-                      <input
-                        type="time"
-                        value={h.start_time}
-                        onChange={(e) => updateHour(index, { start_time: e.target.value })}
-                      />
-                      <span className="meta">to</span>
-                      <input
-                        type="time"
-                        value={h.end_time}
-                        onChange={(e) => updateHour(index, { end_time: e.target.value })}
-                      />
-                      <button type="button" className="cart-remove" onClick={() => removeHour(index)}>
-                        Remove
-                      </button>
-                    </div>
-                  ))
-                )}
-              </div>
-            );
-          })}
-        </div>
+        <h2>Pickup days</h2>
+        <PickupDays days={days} bookedByDate={bookedByDate} onSaved={setDays} />
       </section>
 
       <section className="admin-section">
         <h2>Upcoming pickups</h2>
         {bookings.length === 0 ? (
-          <p className="meta">No bookings yet.</p>
+          <p className="meta">No upcoming pickups.</p>
         ) : (
           <div className="admin-table-wrap">
             <table className="admin-table">
@@ -258,7 +171,7 @@ export default function AdminPickupPage() {
               <tbody>
                 {bookings.map((b) => (
                   <tr key={b.id}>
-                    <td>{new Date(b.starts_at).toLocaleString('en-CA', { timeZone: 'America/Toronto' })}</td>
+                    <td>{formatWhen(b.starts_at)}</td>
                     <td>{b.customer_name ?? '—'}</td>
                     <td>{b.customer_email}</td>
                     <td>{b.customer_phone ?? '—'}</td>
@@ -274,7 +187,7 @@ export default function AdminPickupPage() {
       <section className="admin-section">
         <h2>Screen waitlist</h2>
         {waitlist.length === 0 ? (
-          <p className="meta">Empty.</p>
+          <p className="meta">Nobody is on the waitlist yet.</p>
         ) : (
           <div className="admin-table-wrap">
             <table className="admin-table">
@@ -292,7 +205,7 @@ export default function AdminPickupPage() {
               <tbody>
                 {waitlist.map((e) => (
                   <tr key={e.id}>
-                    <td>{new Date(e.created_at).toLocaleString('en-CA', { timeZone: 'America/Toronto' })}</td>
+                    <td>{formatWhen(e.created_at)}</td>
                     <td>{e.name}</td>
                     <td>{e.email}</td>
                     <td>{e.phone}</td>

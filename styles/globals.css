@@ -1650,9 +1650,7 @@ body:has(.mobile-menu) .bottom-bar { visibility: hidden; pointer-events: none; }
 .pp-field-narrow { max-width: 8rem; }
 .pp-field input,
 .pp-field textarea,
-.pp-field select,
-.admin-window input[type='time'],
-.admin-form input {
+.pp-field select {
   font: inherit;
   color: inherit;
   background: var(--light-2);
@@ -1663,9 +1661,7 @@ body:has(.mobile-menu) .bottom-bar { visibility: hidden; pointer-events: none; }
 }
 .pp-field textarea { resize: vertical; min-height: 4.5rem; }
 .pp-field input:focus,
-.pp-field textarea:focus,
-.admin-window input:focus,
-.admin-form input:focus {
+.pp-field textarea:focus {
   outline: 2px solid var(--ink);
   outline-offset: 1px;
 }
@@ -1762,10 +1758,6 @@ button.pp-cal-cell { cursor: pointer; }
 }
 .pp-cal-cell.is-selected::after { background: var(--light); }
 .pp-cal-cell.is-loading { opacity: 0.45; }
-.pp-cal-open {
-  margin: 0 0 0.65rem;
-  opacity: 0.55;
-}
 .pp-cal-legend {
   display: flex;
   align-items: center;
@@ -1805,79 +1797,6 @@ button.pp-cal-cell { cursor: pointer; }
   color: var(--light);
   border-color: var(--ink);
 }
-
-/* ============================================================ admin */
-
-.admin-shell { min-height: 100svh; background: var(--light); color: var(--ink); }
-.admin-page {
-  max-width: 28rem;
-  margin: 0 auto;
-  padding: clamp(2rem, 6vw, 4rem) 1.25rem;
-}
-.admin-page-wide { max-width: 64rem; }
-.admin-card {
-  background: var(--light-2);
-  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
-  padding: 1.5rem;
-}
-.admin-form { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 0.5rem; }
-.admin-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
-  margin-bottom: 2rem;
-}
-.admin-section { margin-bottom: 2.5rem; }
-.admin-section-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-.admin-section h2 {
-  font-size: 1.15rem;
-  margin: 0 0 0.85rem;
-}
-.admin-weekday-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-  gap: 0.75rem;
-}
-.admin-day {
-  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
-  padding: 0.75rem;
-  background: var(--light-2);
-}
-.admin-day-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin-bottom: 0.55rem;
-}
-.admin-window {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem;
-  margin-bottom: 0.4rem;
-}
-.admin-window input[type='time'] { width: auto; min-width: 6.5rem; }
-.admin-table-wrap { overflow-x: auto; }
-.admin-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.8125rem;
-}
-.admin-table th,
-.admin-table td {
-  text-align: left;
-  padding: 0.55rem 0.65rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
-  vertical-align: top;
-}
-.admin-table th { opacity: 0.55; font-weight: 500; }
 
 @media (max-width: 640px) {
   .pp-form-grid { grid-template-columns: 1fr; }

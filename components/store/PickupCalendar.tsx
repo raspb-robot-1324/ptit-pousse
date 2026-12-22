@@ -21,9 +21,6 @@ function leadingBlanks(year: number, month: number) {
   return new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
 }
 
-const WEEKDAY_NAMES_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const WEEKDAY_NAMES_FR = ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'];
-
 export default function PickupCalendar({
   locale,
   value,
@@ -40,7 +37,7 @@ export default function PickupCalendar({
   const [viewYear, setViewYear] = useState(() => Number(initial.slice(0, 4)));
   const [viewMonth, setViewMonth] = useState(() => Number(initial.slice(5, 7)));
   const [available, setAvailable] = useState<Set<string>>(new Set());
-  const [openWeekdays, setOpenWeekdays] = useState<number[]>([]);
+  const [noDays, setNoDays] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [didAutoAdvance, setDidAutoAdvance] = useState(false);
@@ -58,12 +55,6 @@ export default function PickupCalendar({
     ? ['D', 'L', 'M', 'M', 'J', 'V', 'S']
     : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
-  const openLabel = useMemo(() => {
-    if (openWeekdays.length === 0) return null;
-    const names = locale === 'fr' ? WEEKDAY_NAMES_FR : WEEKDAY_NAMES_EN;
-    return openWeekdays.map((d) => names[d]).join(', ');
-  }, [openWeekdays, locale]);
-
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -74,21 +65,20 @@ export default function PickupCalendar({
       .then(async (res) => {
         const data = (await res.json()) as {
           available?: string[];
-          weekdays?: number[];
+          next?: string | null;
           error?: string;
         };
         if (!res.ok) throw new Error(data.error ?? 'Could not load calendar.');
         if (cancelled) return;
         const dates = data.available ?? [];
         setAvailable(new Set(dates));
-        setOpenWeekdays((data.weekdays ?? []).map(Number));
+        setNoDays(!data.next);
 
-        // If this month has no upcoming open days, jump forward once (e.g. late Sunday → December).
-        if (dates.length === 0 && !didAutoAdvance) {
-          const next = shiftMonth(viewYear, viewMonth, 1);
+        // Nothing left this month: open on the month of the next pickup day, once.
+        if (dates.length === 0 && data.next && !didAutoAdvance) {
           setDidAutoAdvance(true);
-          setViewYear(next.year);
-          setViewMonth(next.month);
+          setViewYear(Number(data.next.slice(0, 4)));
+          setViewMonth(Number(data.next.slice(5, 7)));
         }
       })
       .catch((err) => {
@@ -152,13 +142,6 @@ export default function PickupCalendar({
         </button>
       </div>
 
-      {openLabel && (
-        <p className="meta pp-cal-open">
-          {locale === 'fr' ? 'Ouvert : ' : 'Open: '}
-          {openLabel}
-        </p>
-      )}
-
       <div className="pp-cal-weekdays" aria-hidden="true">
         {weekdayLabels.map((w, i) => (
           <span key={`${w}-${i}`}>{w}</span>
@@ -201,6 +184,10 @@ export default function PickupCalendar({
 
       {error ? (
         <p className="cart-alert" role="alert">{error}</p>
+      ) : noDays && !loading ? (
+        <p className="meta pp-cal-legend">
+          {locale === 'fr' ? 'Aucun jour de ramassage n’est ouvert pour le moment.' : 'No pickup days are open right now.'}
+        </p>
       ) : (
         <p className="meta pp-cal-legend">
           <span className="pp-cal-dot" aria-hidden="true" />

@@ -6,8 +6,8 @@ import { productFr } from '@/lib/i18n/product-fr';
 import { siteConfig } from '@/lib/site-config';
 import { packs } from '@/lib/commerce/bundles';
 import { isWaitlistVariantId } from '@/lib/commerce/variants';
-import { getSupabase } from '@/lib/supabase/server';
-import { isValidPickupAt, rowsToWindows } from '@/lib/pickup/hours';
+import { isValidPickupAt } from '@/lib/pickup/hours';
+import { loadOpenDays } from '@/lib/pickup/open-days';
 import { parseWaitlistBody } from '@/lib/waitlist/validate';
 
 export const dynamic = 'force-dynamic';
@@ -62,9 +62,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Pick a Montréal pickup time.' }, { status: 400 });
     }
     try {
-      const { data, error } = await getSupabase().from('pickup_hours').select('*');
-      if (error) throw error;
-      if (!isValidPickupAt(raw, rowsToWindows(data ?? []))) {
+      if (!isValidPickupAt(raw, await loadOpenDays())) {
         return NextResponse.json({ error: 'That pickup time is not available.' }, { status: 400 });
       }
       pickupAtIso = new Date(raw).toISOString();

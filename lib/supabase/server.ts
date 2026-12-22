@@ -30,7 +30,7 @@ export function getSupabaseHost(): string {
 
 /**
  * Next.js App Router caches `fetch` by default. supabase-js uses fetch under
- * the hood, so without `cache: 'no-store'` the first pickup_hours response
+ * the hood, so without `cache: 'no-store'` the first pickup_days response
  * can stick forever on Vercel while the DB moves on.
  */
 const noStoreFetch: typeof fetch = (input, init) =>
@@ -52,12 +52,9 @@ export function getSupabase(): SupabaseClient {
   return client;
 }
 
-export type PickupHourRow = {
-  id: string;
-  weekday: number;
-  start_time: string;
-  end_time: string;
-  timezone: string;
+export type PickupDayRow = {
+  date: string; // YYYY-MM-DD
+  windows: { start: string; end: string }[]; // empty = closed
   updated_by: string | null;
   updated_at: string;
 };

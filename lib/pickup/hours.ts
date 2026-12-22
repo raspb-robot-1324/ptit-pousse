@@ -1,13 +1,12 @@
-import type { PickupHourRow } from '@/lib/supabase/server';
+import type { PickupDayRow } from '@/lib/supabase/server';
 
 export const PICKUP_TZ = 'America/Toronto';
 export const SLOT_MINUTES = 15;
 
-export type HourWindow = {
-  weekday: number;
-  start_time: string; // HH:MM or HH:MM:SS
-  end_time: string;
-};
+export type TimeWindow = { start: string; end: string }; // HH:MM
+
+/** Open hours by Toronto date (YYYY-MM-DD). A date that is not here is closed. */
+export type OpenDays = Record<string, TimeWindow[]>;
 
 function pad(n: number) {
   return String(n).padStart(2, '0');
@@ -76,25 +75,27 @@ export function torontoLocalToUtc(dateStr: string, hm: string): Date {
   return new Date(guess);
 }
 
-export function weekdayForDateStr(dateStr: string): number {
-  return getTorontoParts(torontoLocalToUtc(dateStr, '12:00')).weekday;
+/** True for a real calendar date written YYYY-MM-DD (rejects 2027-02-30). */
+export function isDateStr(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const d = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
 }
 
 /** 15-minute slot starts for a local date, excluding times already in the past. */
 export function slotsForDate(
   dateStr: string,
-  hours: readonly HourWindow[],
+  days: OpenDays,
   now = new Date(),
 ): string[] {
-  const weekday = weekdayForDateStr(dateStr);
-  const windows = hours.filter((h) => Number(h.weekday) === weekday);
+  const windows = days[dateStr] ?? [];
   const slots: string[] = [];
   const nowParts = getTorontoParts(now);
   const isToday = nowParts.dateStr === dateStr;
 
   for (const w of windows) {
-    const start = timeToMinutes(w.start_time);
-    const end = timeToMinutes(w.end_time);
+    const start = timeToMinutes(w.start);
+    const end = timeToMinutes(w.end);
     for (let t = start; t + SLOT_MINUTES <= end; t += SLOT_MINUTES) {
       const hm = minutesToTime(t);
       if (isToday) {
@@ -109,7 +110,7 @@ export function slotsForDate(
 
 export function isValidPickupAt(
   pickupAtIso: string,
-  hours: readonly HourWindow[],
+  days: OpenDays,
   now = new Date(),
 ): boolean {
   const at = new Date(pickupAtIso);
@@ -118,39 +119,19 @@ export function isValidPickupAt(
   if (p.minute % SLOT_MINUTES !== 0 || p.second !== 0) return false;
   const dateStr = p.dateStr;
   const hm = `${pad(p.hour)}:${pad(p.minute)}`;
-  return slotsForDate(dateStr, hours, now).includes(hm);
+  return slotsForDate(dateStr, days, now).includes(hm);
 }
 
-export function rowsToWindows(rows: readonly PickupHourRow[]): HourWindow[] {
-  return rows.map((r) => ({
-    weekday: Number(r.weekday),
-    start_time: String(r.start_time),
-    end_time: String(r.end_time),
-  }));
+export function rowsToDays(rows: readonly Pick<PickupDayRow, 'date' | 'windows'>[]): OpenDays {
+  return Object.fromEntries(rows.filter((r) => r.windows.length > 0).map((r) => [r.date, r.windows]));
 }
 
-/** All YYYY-MM-DD dates in a month that still have at least one bookable slot. */
-export function availableDatesInMonth(
-  year: number,
-  month: number, // 1–12
-  hours: readonly HourWindow[],
-  now = new Date(),
-): string[] {
+/** Dates, in order, that still have at least one bookable slot. */
+export function bookableDates(days: OpenDays, now = new Date()): string[] {
   const today = getTorontoParts(now).dateStr;
-  const openWeekdays = new Set(hours.map((h) => Number(h.weekday)));
-  if (openWeekdays.size === 0) return [];
-
-  const dates: string[] = [];
-  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
-  for (let day = 1; day <= daysInMonth; day++) {
-    const dateStr = `${year}-${pad(month)}-${pad(day)}`;
-    if (dateStr < today) continue;
-    const weekday = weekdayForDateStr(dateStr);
-    if (!openWeekdays.has(weekday)) continue;
-    if (slotsForDate(dateStr, hours, now).length === 0) continue;
-    dates.push(dateStr);
-  }
-  return dates;
+  return Object.keys(days)
+    .filter((date) => date >= today && slotsForDate(date, days, now).length > 0)
+    .sort();
 }
 
 export function shiftMonth(year: number, month: number, delta: number): { year: number; month: number } {

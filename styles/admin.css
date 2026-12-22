@@ -1,0 +1,43 @@
+/* Pickup admin. Builds on order.css, so it shares the storefront's colours, type and buttons. */
+.admin-shell{min-height:100svh;background:var(--cream)}
+html:has(.admin-shell){background:#fff2da}
+.admin-page{max-width:480px;margin:0 auto;padding:clamp(32px,9vh,96px) 20px}
+.admin-page-wide{max-width:1120px;padding-top:clamp(24px,5vh,56px)}
+.admin-page h1{font:850 clamp(2.4rem,5vw,4rem)/.95 var(--big);letter-spacing:-.02em;margin:0 0 12px}
+.admin-page h2{font:750 1.45rem/1.2 var(--big);margin:0 0 14px}
+.admin-page p{margin:0}
+.admin-form{display:flex;flex-direction:column;gap:16px;margin-top:24px}
+.admin-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:36px}
+.admin-section{margin-bottom:48px}
+
+.admin-pickup{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+.order .admin-cal-cell{aspect-ratio:auto;clip-path:none;min-height:84px;padding:9px 10px;border-radius:12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px;text-align:left}
+.order .admin-cal-cell:not(:disabled):not(.is-available){background:rgba(23,41,12,.07);opacity:1}
+.order .admin-cal-cell.is-selected,.order .admin-cal-cell.is-available.is-selected{background:var(--ink)!important;color:#fff}
+.order .admin-cal-cell:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:none}
+@media(hover:hover){.order .admin-cal-cell:not(:disabled):not(.is-selected):hover{background:var(--lime)}}
+.admin-cal-hours{font:500 14px/1.25 var(--text)}
+.admin-cal-short{display:none}
+.admin-cal-booked{font:650 13px/1 var(--text);background:var(--sun);color:var(--ink);border-radius:99px;padding:4px 8px}
+
+.admin-panel{background:#fff;border-radius:20px;padding:22px}
+.admin-panel h3{font:750 1.3rem/1.2 var(--big);margin:0 0 12px}
+.admin-window{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+.admin-window input{flex:1 1 0;min-width:124px;height:50px;padding:0 8px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font:500 16px/1 var(--text);letter-spacing:-.01em}
+.admin-window input:focus{outline:3px solid var(--ink);outline-offset:0;box-shadow:none}
+.admin-window .cart-remove{font:600 15px/1 var(--text);background:none;border:0;padding:10px 0;color:inherit;opacity:1;text-decoration:underline;cursor:pointer}
+.admin-panel-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.order .admin-panel-actions .btn:not(.btn-primary){background:var(--cream)}
+.admin-panel-actions .text-link{flex-basis:100%;text-align:left}
+
+.admin-table-wrap{overflow-x:auto;background:#fff;border-radius:20px;padding:6px 20px}
+.admin-table{width:100%;border-collapse:collapse;font-size:15px}
+.admin-table th,.admin-table td{text-align:left;padding:13px 16px 13px 0;vertical-align:top}
+.admin-table th{font-weight:650;white-space:nowrap}
+.admin-table tbody tr{border-top:1px solid rgba(23,41,12,.16)}
+
+@media(max-width:900px){.admin-pickup{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+  .order .admin-cal-cell{min-height:62px;padding:8px 2px;align-items:center}
+  .admin-cal-full{display:none}.admin-cal-short{display:block;font-size:13px}
+}
