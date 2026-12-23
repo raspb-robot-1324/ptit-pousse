@@ -354,6 +354,16 @@ export const product: ProductCatalog = {
       model: 'screen' as const,
       waitlist: true,
     },
+    {
+      id: 'C',
+      sku: 'CUSTOM',
+      name: 'Custom',
+      blurb: 'A Core made in the width you choose. Printed after you order.',
+      priceCents: 2499,
+      includes: ['1 × Core in your size', 'Screw-on water reservoir', 'Cotton wick'],
+      placeholderPrice: false,
+      model: 'core' as const,
+    },
   ],
 
   faq: [

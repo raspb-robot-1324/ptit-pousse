@@ -5,7 +5,13 @@
 const KEY = 'pp.cart.v2', $ = s => document.querySelector(s);
 const PRODUCTS = {
   A: { variantName: 'Core', sku: 'CORE', unitCents: 1999, model: 'core' },
-  B: { variantName: 'Screen', sku: 'SCREEN', unitCents: 3499, model: 'screen', waitlist: true } };
+  B: { variantName: 'Screen', sku: 'SCREEN', unitCents: 3499, model: 'screen', waitlist: true },
+  C: { variantName: 'Custom', fr: 'Sur mesure', sku: 'CUSTOM', unitCents: 2499, model: 'core' } };
+/* widths a custom pot comes in, as in lib/commerce/custom.ts */
+const SIZE = { min: 10, max: 22, step: 0.5 };
+const sizeOk = n => typeof n === 'number' && n >= SIZE.min && n <= SIZE.max && Number.isInteger(n / SIZE.step);
+const EXTRA = { most: 500, round: 50 };
+const customCents = w => PRODUCTS.C.unitCents + Math.round((w - SIZE.min) / (SIZE.max - SIZE.min) * (EXTRA.most / EXTRA.round)) * EXTRA.round;
 const SHIPPING = [
   { id: 'mtl', cents: 0, en: ['Montréal pickup', 'You pick a time next'], fr: ['Ramassage à Montréal', 'Vous choisissez l’heure ensuite'] },
   { id: 'ca', cents: 1400, en: ['Canada Post, tracked', '3–8 business days'], fr: ['Postes Canada, avec suivi', '3 à 8 jours ouvrables'] },
@@ -14,7 +20,7 @@ const SHIPPING = [
 /* Core sets, as in lib/commerce/bundles.ts */
 const SETS = [[3, 4499], [2, 3499]];
 export const coreCents = n => { let sum = 0; for (const [size, cents] of [...SETS, [1, PRODUCTS.A.unitCents]]) { sum += Math.floor(n / size) * cents; n %= size; } return sum; };
-const lineCents = l => l.variantId === 'A' ? coreCents(l.qty) : PRODUCTS[l.variantId].unitCents * l.qty;
+const lineCents = l => l.variantId === 'A' ? coreCents(l.qty) : l.variantId === 'C' ? customCents(l.sizeCm) * l.qty : PRODUCTS[l.variantId].unitCents * l.qty;
 const isFr = () => document.documentElement.lang.startsWith('fr'), t = (en, fr) => isFr() ? fr : en;
 const page = path => (isFr() ? '/fr' : '') + path;
 export const money = c => new Intl.NumberFormat(isFr() ? 'fr-CA' : 'en-CA', { style: 'currency', currency: 'CAD', minimumFractionDigits: c % 100 ? 2 : 0 }).format(c / 100);
@@ -23,7 +29,7 @@ let cart = { lines: [], shippingId: 'mtl' }, pending = false;
 function read() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY)) || {};
-    cart.lines = (Array.isArray(s.lines) ? s.lines : []).filter(l => PRODUCTS[l.variantId] && Number.isInteger(l.qty) && l.qty > 0);
+    cart.lines = (Array.isArray(s.lines) ? s.lines : []).filter(l => PRODUCTS[l.variantId] && Number.isInteger(l.qty) && l.qty > 0 && (l.variantId !== 'C' || sizeOk(l.sizeCm)));
     if (SHIPPING.some(x => x.id === s.shippingId)) cart.shippingId = s.shippingId;
   } catch { /* a damaged draft is not worth a broken page */ }
 }
@@ -33,7 +39,7 @@ function add(id, qty = 1) {
   if (line) line.qty = Math.min(99, line.qty + qty);
   else cart.lines.push({ key, variantId: id, variantName: p.variantName, sku: p.sku, finishId: 'pla', finishName: p.waitlist ? 'Waitlist · PLA' : 'PLA', unitCents: p.unitCents, qty: Math.min(99, qty), model: p.model });
 }
-function setQty(id, qty) { cart.lines = qty < 1 ? cart.lines.filter(l => l.variantId !== id) : cart.lines.map(l => l.variantId === id ? { ...l, qty: Math.min(99, qty) } : l); save(); }
+function setQty(key, qty) { cart.lines = qty < 1 ? cart.lines.filter(l => l.key !== key) : cart.lines.map(l => l.key === key ? { ...l, qty: Math.min(99, qty) } : l); save(); }
 
 /* what this many Cores save, and the next set price */
 function deal(n) {
@@ -51,8 +57,8 @@ function paint() {
   $('#cart h2').textContent = t('Your cart', 'Votre panier'); $('#cart-close').setAttribute('aria-label', t('Close cart', 'Fermer le panier'));
 
   const held = document.activeElement?.dataset?.act;
-  list.innerHTML = cart.lines.map(l => { const p = PRODUCTS[l.variantId], id = l.variantId; return `<li>${pot(id === 'B')}<div><h3>${p.variantName}</h3><div class="qty">
-    <button type="button" data-act="${id}-" aria-label="${t('One fewer', 'Un de moins')} ${p.variantName}">−</button><output>${l.qty}</output><button type="button" data-act="${id}+" aria-label="${t('One more', 'Un de plus')} ${p.variantName}"${l.qty >= 99 ? ' disabled' : ''}>+</button></div>${p.waitlist ? '' : `<small class="deal">${deal(l.qty)}</small>`}</div>
+  list.innerHTML = cart.lines.map(l => { const p = PRODUCTS[l.variantId], id = l.variantId, key = l.key, title = t(p.variantName, p.fr || p.variantName), wide = l.sizeCm ? `${l.sizeCm.toLocaleString(isFr() ? 'fr-CA' : 'en-CA')}\u00a0cm ${t('wide', 'de large')}` : '', name = wide ? `${title}, ${wide}` : title; return `<li>${pot(id === 'B')}<div><h3>${title}</h3><div class="qty">
+    <button type="button" data-act="${key}-" aria-label="${t('One fewer', 'Un de moins')} ${name}">−</button><output>${l.qty}</output><button type="button" data-act="${key}+" aria-label="${t('One more', 'Un de plus')} ${name}"${l.qty >= 99 ? ' disabled' : ''}>+</button></div>${p.waitlist ? '' : `<small class="deal">${wide ? `${wide}. ${t('Ready in 5 days.', 'Prêt en 5 jours.')}` : deal(l.qty)}</small>`}</div>
     <strong>${p.waitlist ? t('Waitlist', 'Liste d’attente') : money(lineCents(l))}</strong></li>`; }).join('');
   if (held) (list.querySelector(`[data-act="${held}"]`) || $('#cart-close')).focus();
 
@@ -77,7 +83,7 @@ function open() { read(); fail(); paint(); if (!box.open) box.showModal(); }
 /* ───────── actions ───────── */
 $('#cart-open').onclick = open; $('#cart-close').onclick = () => box.close();
 box.addEventListener('click', e => { if (e.target === box) box.close(); });
-list.addEventListener('click', e => { const act = e.target.closest('button')?.dataset.act; if (!act) return; const l = cart.lines.find(x => x.variantId === act[0]); if (l) setQty(act[0], l.qty + (act[1] === '+' ? 1 : -1)); });
+list.addEventListener('click', e => { const act = e.target.closest('button')?.dataset.act; if (!act) return; const key = act.slice(0, -1), l = cart.lines.find(x => x.key === key); if (l) setQty(key, l.qty + (act.endsWith('+') ? 1 : -1)); });
 $('#cart-ship').addEventListener('change', e => { cart.shippingId = e.target.value; fail(); save(); $(`#cart-ship [value=${cart.shippingId}]`).focus(); });
 $('#cart-empty button').onclick = () => { read(); add('A'); save(); };
 document.addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (!b) return; e.preventDefault(); read(); if (!('buy' in b.dataset) || !cart.lines.some(l => l.variantId === b.dataset.add)) add(b.dataset.add, +b.dataset.qty || 1); save(); open(); });
@@ -90,7 +96,7 @@ form.addEventListener('submit', async e => {
   if (cart.shippingId === 'mtl') return location.assign(page('/pickup/'));
   pending = true; paint();
   try {
-    const f = new FormData(form), body = { lines: cart.lines.map(l => ({ variantId: l.variantId, qty: l.qty })), shippingId: cart.shippingId, locale: isFr() ? 'fr' : 'en' };
+    const f = new FormData(form), body = { lines: cart.lines.map(l => ({ variantId: l.variantId, qty: l.qty, sizeCm: l.sizeCm })), shippingId: cart.shippingId, locale: isFr() ? 'fr' : 'en' };
     if (wait) body.waitlist = { name: f.get('name'), email: f.get('email'), phone: f.get('phone'), quantity: wait.qty, note: '' };
     const res = await fetch('/api/checkout/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), data = await res.json().catch(() => ({}));
     if (!res.ok || !data.url) throw new Error(isFr() ? '' : data.error);

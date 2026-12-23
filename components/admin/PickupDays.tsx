@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { CUSTOM_MAKE_DAYS, customReadyAt } from '@/lib/commerce/custom';
 import { getTorontoParts, shiftMonth, type OpenDays, type TimeWindow } from '@/lib/pickup/hours';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -153,6 +154,9 @@ export default function PickupDays({
           <>
             <h3>Select days</h3>
             <p className="meta">Click one or more days to set their hours. Days without hours are closed.</p>
+            <p className="meta" style={{ marginTop: '0.75rem' }}>
+              Custom pots take {CUSTOM_MAKE_DAYS} days to print. If one is ordered now, its buyer only sees days from {formatDay(getTorontoParts(customReadyAt()).dateStr, 'long')} on.
+            </p>
           </>
         ) : (
           <>

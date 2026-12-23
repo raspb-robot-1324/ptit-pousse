@@ -3,10 +3,11 @@
 import { useState } from 'react';
 import { useStore } from '@/components/store/StoreProvider';
 import { ArrowIcon } from '@/components/ui/Icons';
+import { lineCents } from '@/lib/commerce/bundles';
 import { useProduct, useUi } from '@/lib/i18n/LocaleProvider';
 
 /** Minimal cart CTA for product pages (no full shop card chrome). */
-export default function AddToCartButton({ variantId, qty = 1 }: { variantId: 'A' | 'B'; qty?: number }) {
+export default function AddToCartButton({ variantId, qty = 1, sizeCm }: { variantId: 'A' | 'B' | 'C'; qty?: number; /** Width, for a custom pot. */ sizeCm?: number }) {
   const { add } = useStore();
   const product = useProduct();
   const ui = useUi();
@@ -19,11 +20,12 @@ export default function AddToCartButton({ variantId, qty = 1 }: { variantId: 'A'
       variantId: v.id,
       variantName: v.name,
       sku: v.sku,
-      finishId: 'pla',
+      finishId: sizeCm ? String(sizeCm) : 'pla',
       finishName: waitlist ? `${ui.waitlistBadge} · PLA` : 'PLA',
-      unitCents: v.priceCents,
+      unitCents: sizeCm ? lineCents(v.id, 1, sizeCm) : v.priceCents,
       qty,
       model: v.model,
+      ...(sizeCm && { sizeCm }),
     });
     setSent(true);
     window.setTimeout(() => setSent(false), 1400);

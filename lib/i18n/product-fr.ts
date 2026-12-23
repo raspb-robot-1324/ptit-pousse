@@ -227,6 +227,16 @@ export const productFr: ProductCatalog = {
       model: 'screen',
       waitlist: true,
     },
+    {
+      id: 'C',
+      sku: 'CUSTOM',
+      name: 'Sur mesure',
+      blurb: 'Un Core fait à la largeur de votre choix. Imprimé après votre commande.',
+      priceCents: 2499,
+      includes: ['1 × Core à votre taille', 'Réservoir d’eau à visser', 'Mèche en coton'],
+      placeholderPrice: false,
+      model: 'core',
+    },
   ],
 
   faq: [

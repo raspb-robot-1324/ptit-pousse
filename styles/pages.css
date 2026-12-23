@@ -94,6 +94,10 @@
 .p-sets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,340px);margin-bottom:12px}
 .p-sets button{height:64px;padding:0;border:0;border-radius:18px;background:#fff;color:var(--ink);font:500 15px/1.35 var(--text);cursor:pointer;transition:transform .16s var(--out),background-color .16s,color .16s}.p-sets b,.p-sets span{display:block}
 .p-sets [aria-pressed=true]{background:var(--ink);color:#fff}.p-sets button:active{transform:scale(.96)}
+/* standard or custom, above the price */
+.p-sizes{grid-template-columns:1fr 1fr;margin:20px 0 0}.p-sizes a{display:grid;align-content:center;height:64px;border-radius:18px;background:#fff;color:var(--ink);text-align:center;text-decoration:none;font:500 15px/1.35 var(--text);transition:transform .16s var(--out),background-color .16s}
+.p-sizes [aria-current]{background:var(--ink);color:#fff}.p-sizes a:active{transform:scale(.96)}.p-custom .p-sizes{width:min(100%,400px)}
+@media(hover:hover){.p-sizes a:not([aria-current]):hover{background:var(--cream)}}
 @media(hover:hover){.p-sets button:not([aria-pressed=true]):hover{background:var(--lime)}}
 .p-wide,.p-buy .btn-cta{width:min(100%,340px);height:56px;font-size:17px}
 .p-stage{display:grid;height:min(66vh,50vw);min-height:360px}.p-stage>div{grid-area:1/1;min-height:0;opacity:0;visibility:hidden;transform:scale(.97);transition:opacity .2s,transform .45s var(--out),visibility 0s .2s}
@@ -144,3 +148,39 @@
   .p-body .p-cut{padding:20px}
 }
 .order .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* custom size: a slider, and two pots drawn to one scale (--cm is a centimetre on screen) */
+.p-custom .p-big{font-size:clamp(3.4rem,6.6vw,7.4rem);white-space:nowrap}
+.p-custom .p-big:lang(fr){font-size:clamp(2.6rem,5vw,5.8rem)}
+.p-buy .p-size{margin-top:26px}
+.p-size{width:min(100%,400px)}
+.p-size label{display:flex;justify-content:space-between;align-items:baseline;font:750 1.45rem/1.2 var(--big)}.p-size output{font-variant-numeric:tabular-nums}
+.p-slide{display:grid;grid-template-columns:46px 1fr 46px;gap:12px;align-items:center;margin:10px 0 26px}
+.p-slide button{width:46px;height:46px;padding:0;border:0;border-radius:99px;background:#fff;color:var(--ink);font:500 22px/1 var(--text);cursor:pointer;touch-action:manipulation;transition:transform .16s var(--out),background-color .16s}
+.p-slide button:active{transform:scale(.96)}.p-slide button:disabled{background:rgba(23,41,12,.1);color:rgba(23,41,12,.45);cursor:not-allowed}
+.p-track{position:relative}
+.p-track input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:46px;margin:0;background:linear-gradient(var(--ink) 0 0) 0 50%/calc(17px + (100% - 34px)*var(--at)) 6px no-repeat,linear-gradient(rgba(23,41,12,.22) 0 0) 50%/100% 6px no-repeat;cursor:grab;touch-action:pan-y}
+.p-track input:active{cursor:grabbing}
+.p-track input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:29.4px;border:0;background:var(--ink);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.p-track input::-moz-range-thumb{width:34px;height:29.4px;border:0;border-radius:0;background:var(--ink);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.p-track input:focus-visible{border-radius:12px}
+.p-track span{position:absolute;top:38px;left:calc(17px + (100% - 34px)*var(--core));transform:translateX(-50%);font-size:14px;line-height:1;font-weight:600;pointer-events:none}
+.p-track span::before{content:"";position:absolute;left:50%;bottom:calc(100% + 1px);width:2px;height:7px;margin-left:-1px;background:var(--ink)}
+.p-dims{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;width:min(100%,400px);margin:0 0 20px}
+.p-dims>div{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:2px solid var(--ink)}.p-dims dt{font-weight:500}.p-dims dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.order .p-custom .btn-cta{width:min(100%,400px)}
+.p-buy .p-near{min-height:2.9em;font-size:15px;line-height:1.45;margin:14px 0 0}.p-near a{font-weight:600;text-underline-offset:.2em}
+@media(hover:hover){.p-slide button:not(:disabled):hover{background:var(--cream)}}
+
+.p-scale{container-type:inline-size;width:100%;max-width:min(100%,82vh)}
+.p-scale{justify-self:center;position:relative;aspect-ratio:44/43}
+.p-scale figure{--cm:calc(100cqw/44);position:absolute;bottom:calc(var(--cm)*2.6);margin:0;width:calc(var(--cm)*20)}
+.p-scale img{width:100%;transform-origin:52.7% 98.6%}
+.p-ref{left:calc(var(--cm)*-1.6)}.p-ref img{opacity:.42}
+.p-yours{left:calc(var(--cm)*19.5)}.p-yours img{transform:scale(var(--k));transition:transform .35s var(--out)}
+/* the bar under each pot is exactly as wide as the pot */
+.p-scale figcaption{--w:14.8;position:absolute;top:calc(100% + var(--cm)*.5);left:52.7%;width:calc(var(--cm)*var(--w));transform:translateX(-50%);border-top:3px solid var(--ink);padding-top:6px;text-align:center;font:750 clamp(1rem,1.4vw,1.35rem)/1.1 var(--big);white-space:nowrap;transition:width .35s var(--out)}
+.p-yours figcaption{width:calc(var(--cm)*14.8*var(--k))}
+@media(max-width:860px){
+  .p-scale{order:-1;max-width:min(100%,40vh)}.p-size,.p-dims,.p-custom .p-sizes,.order .p-custom .btn-cta{width:100%}.p-custom .p-big{font-size:clamp(3rem,15vw,5.4rem)}.p-custom .p-big:lang(fr){font-size:clamp(2.2rem,12vw,5rem)}
+}

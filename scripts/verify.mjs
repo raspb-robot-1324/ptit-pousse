@@ -29,12 +29,12 @@ const html = page('en'), homes = { en: html, fr: page('fr') };
 
 const anchors = ['top', 'fill', 'wick', 'join', 'screen', 'shop', 'faq', 'end'];
 for (const [lang, h] of Object.entries(homes)) for (const id of anchors) ok(h.includes(`id="${id}"`), `${lang} home: missing section #${id}`);
-for (const [lang, price] of [['en', '$19.99'], ['en', '2 for $34.99'], ['en', '3 for $44.99'], ['fr', '19,99 $'], ['fr', '2 pour 34,99 $'], ['fr', '3 pour 44,99 $']]) ok(homes[lang].replace(/\u00a0|\u202f/g, ' ').includes(price), `${lang} home does not say ${price}`);
+for (const [lang, price] of [['en', '$19.99'], ['en', '2 for $34.99'], ['en', '3 for $44.99'], ['fr', '19,99 $'], ['fr', '2 pour 34,99 $'], ['fr', '3 pour 44,99 $'], ['en', 'from $24.99'], ['fr', 'dès 24,99 $']]) ok(homes[lang].replace(/\u00a0|\u202f/g, ' ').includes(price), `${lang} home does not say ${price}`);
 
 /* ---------------------------------------------------------------- search and sharing */
 
 const SITE = 'https://www.ptit-pousse.com';
-const paths = ['', '/shop/core', '/shop/screen', '/about', '/guide', '/guide/watering-without-an-app', '/guide/desk-plants-small-spaces', '/guide/modular-planter-vs-smart-pot', '/press', '/waitlist', '/returns', '/privacy'];
+const paths = ['', '/shop/core', '/shop/custom', '/shop/screen', '/about', '/guide', '/guide/watering-without-an-app', '/guide/desk-plants-small-spaces', '/guide/modular-planter-vs-smart-pot', '/press', '/waitlist', '/returns', '/privacy'];
 const sitemap = readFileSync(join(app, 'sitemap.xml.body'), 'utf8'), titles = new Set();
 for (const p of paths) for (const lang of ['en', 'fr']) {
   const h = page(lang + p), url = `${SITE}${lang === 'fr' ? '/fr' : ''}${p}/`, where = `${lang}${p}`;
@@ -54,7 +54,7 @@ const data = readFileSync(join(root, 'lib', 'product-data.ts'), 'utf8');
 const config = readFileSync(join(root, 'lib', 'site-config.ts'), 'utf8');
 
 // Prices are the one claim a shopper can hold us to.
-for (const cents of ['1999', '3499']) {
+for (const cents of ['1999', '3499', '2499']) {
   ok(data.includes(`priceCents: ${cents}`), `variant price ${cents} (cents) missing from product-data.ts`);
 }
 // The homepage cart is plain JS and repeats the prices: they must match what Stripe charges.
@@ -62,7 +62,11 @@ const homeCart = readFileSync(join(root, 'public', 'home', 'cart.js'), 'utf8');
 const sets = [...readFileSync(join(root, 'lib', 'commerce', 'bundles.ts'), 'utf8').matchAll(/size: (\d), cents: (\d+)/g)];
 ok(sets.length === 2, 'expected two Core set prices in lib/commerce/bundles.ts');
 for (const [, size, cents] of sets) ok(homeCart.includes(`[${size}, ${cents}]`), `set of ${size} at ${cents} is missing from public/home/cart.js`);
-for (const cents of ['1999', '3499']) ok(homeCart.includes(`unitCents: ${cents}`), `price ${cents} is missing from public/home/cart.js`);
+const customTs = readFileSync(join(root, 'lib', 'commerce', 'custom.ts'), 'utf8'), extra = customTs.match(/most: \d+, round: \d+/)?.[0];
+ok(extra && homeCart.includes(`{ ${extra} }`), `custom price rule ${extra} is missing from public/home/cart.js`);
+const range = customTs.match(/min: [\d.]+, max: [\d.]+, step: [\d.]+/)?.[0];
+ok(range && homeCart.includes(`{ ${range} }`), `custom size limits ${range} are missing from public/home/cart.js`);
+for (const cents of ['1999', '3499', '2499']) ok(homeCart.includes(`unitCents: ${cents}`), `price ${cents} is missing from public/home/cart.js`);
 ok(!data.includes('placeholderPrice: true'), 'a variant still carries placeholderPrice: true');
 
 // Real CAD figures that are safe to print. If one changes upstream, this trips.

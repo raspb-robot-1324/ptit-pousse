@@ -25,3 +25,11 @@
   #offer .lead{font-size:1.75rem;margin-bottom:6px;max-width:none!important}#offer p{font-size:15px;line-height:1.35}#offer .lead{line-height:1}
   #off-sets{margin:12px 0 8px}#off-sets button{height:54px;border-radius:15px;font-size:14px}#off-add{height:52px;font-size:17px}#offer .fine{font-size:13px;margin-top:8px}
 }
+
+/* standard or custom: chosen before anything else, in the first screen and the shop */
+.sizes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.sizes>*{display:grid;align-content:center;height:62px;border-radius:18px;background:#fff;color:var(--ink);text-align:center;text-decoration:none;font-size:15px;line-height:1.35;transition:transform .16s var(--out),background-color .16s}
+.sizes :is(b,span){display:block}.sizes .on{background:var(--ink);color:#fff}.sizes a:active{transform:scale(.96)}
+@media(hover:hover){.sizes a:hover{background:var(--lime)}#offer .sizes a:hover{background:var(--cream)}}
+#shop .sizes{margin:14px 0 0}
+@media(max-width:760px){.sizes>*{height:54px;border-radius:15px;font-size:14px}#offer .sizes{margin:12px 0 0}#offer #off-sets{margin-top:8px}#shop .sizes{grid-column:1/-1;margin-top:8px}}

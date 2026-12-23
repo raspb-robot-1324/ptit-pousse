@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { getTorontoParts, shiftMonth } from '@/lib/pickup/hours';
+import { PICKUP_TZ, getTorontoParts, shiftMonth } from '@/lib/pickup/hours';
+import { customReadyAt } from '@/lib/commerce/custom';
 import type { Locale } from '@/lib/i18n/ui';
 
 function pad(n: number) {
@@ -26,11 +27,17 @@ export default function PickupCalendar({
   value,
   onChange,
   label,
+  custom = false,
+  refresh = 0,
 }: {
   locale: Locale;
   value: string; // YYYY-MM-DD
   onChange: (date: string) => void;
   label: string;
+  /** The order has a custom pot, which needs time to print. */
+  custom?: boolean;
+  /** Change it to load the open days again. */
+  refresh?: number;
 }) {
   const today = getTorontoParts(new Date()).dateStr;
   const initial = value >= today ? value : today;
@@ -38,6 +45,7 @@ export default function PickupCalendar({
   const [viewMonth, setViewMonth] = useState(() => Number(initial.slice(5, 7)));
   const [available, setAvailable] = useState<Set<string>>(new Set());
   const [noDays, setNoDays] = useState(false);
+  const [tooSoon, setTooSoon] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [didAutoAdvance, setDidAutoAdvance] = useState(false);
@@ -51,6 +59,10 @@ export default function PickupCalendar({
     }).format(new Date(Date.UTC(viewYear, viewMonth - 1, 1)));
   }, [locale, viewYear, viewMonth]);
 
+  const readyDay = new Intl.DateTimeFormat(locale === 'fr' ? 'fr-CA' : 'en-CA', {
+    month: 'long', day: 'numeric', timeZone: PICKUP_TZ,
+  }).format(customReadyAt());
+
   const weekdayLabels = locale === 'fr'
     ? ['D', 'L', 'M', 'M', 'J', 'V', 'S']
     : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -59,13 +71,14 @@ export default function PickupCalendar({
     let cancelled = false;
     setLoading(true);
     setError(null);
-    fetch(`/api/pickup/availability/?month=${encodeURIComponent(monthKey(viewYear, viewMonth))}`, {
+    fetch(`/api/pickup/availability/?month=${encodeURIComponent(monthKey(viewYear, viewMonth))}${custom ? '&custom=1' : ''}`, {
       cache: 'no-store',
     })
       .then(async (res) => {
         const data = (await res.json()) as {
           available?: string[];
           next?: string | null;
+          tooSoon?: boolean;
           error?: string;
         };
         if (!res.ok) throw new Error(data.error ?? 'Could not load calendar.');
@@ -73,6 +86,7 @@ export default function PickupCalendar({
         const dates = data.available ?? [];
         setAvailable(new Set(dates));
         setNoDays(!data.next);
+        setTooSoon(Boolean(data.tooSoon));
 
         // Nothing left this month: open on the month of the next pickup day, once.
         if (dates.length === 0 && data.next && !didAutoAdvance) {
@@ -93,7 +107,7 @@ export default function PickupCalendar({
     return () => {
       cancelled = true;
     };
-  }, [viewYear, viewMonth, didAutoAdvance]);
+  }, [viewYear, viewMonth, didAutoAdvance, custom, refresh]);
 
   useEffect(() => {
     if (loading) return;
@@ -154,7 +168,7 @@ export default function PickupCalendar({
             return <span key={`b-${i}`} className="pp-cal-cell is-blank" />;
           }
           const open = available.has(cell.dateStr);
-          const selected = value === cell.dateStr;
+          const selected = open && value === cell.dateStr;
           const past = cell.dateStr < today;
           const disabled = past || !open;
           return (
@@ -186,7 +200,11 @@ export default function PickupCalendar({
         <p className="cart-alert" role="alert">{error}</p>
       ) : noDays && !loading ? (
         <p className="meta pp-cal-legend">
-          {locale === 'fr' ? 'Aucun jour de ramassage n’est ouvert pour le moment.' : 'No pickup days are open right now.'}
+          {tooSoon
+            ? locale === 'fr'
+              ? `Les jours ouverts sont trop tôt pour un pot sur mesure, qui sera prêt le ${readyDay}. Revenez bientôt ou choisissez la livraison.`
+              : `The open days are too soon for a custom pot, which will be ready on ${readyDay}. Check back soon or choose shipping.`
+            : locale === 'fr' ? 'Aucun jour de ramassage n’est ouvert pour le moment.' : 'No pickup days are open right now.'}
         </p>
       ) : (
         <p className="meta pp-cal-legend">

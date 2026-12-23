@@ -84,6 +84,7 @@ export function OrderFooter() {
       <Blades />
       <nav aria-label={fr ? 'Plus' : 'More'}>
         <a href={localePath(locale, '/shop/core/')}>Core</a>
+        <a href={localePath(locale, '/shop/custom/')}>{fr ? 'Sur mesure' : 'Custom size'}</a>
         <a href={localePath(locale, '/shop/screen/')}>Screen</a>
         <a href={localePath(locale, '/about/')}>{fr ? 'À propos' : 'About'}</a>
         <a href={localePath(locale, '/guide/')}>Guides</a>

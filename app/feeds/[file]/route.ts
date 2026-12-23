@@ -5,7 +5,7 @@ import { absoluteUrl, SITE_NAME } from '@/lib/seo';
 import { siteConfig } from '@/lib/site-config';
 
 /* Product list for Google Merchant Center: /feeds/google-en.xml and /feeds/google-fr.xml, for shoppers in Canada.
-   Only pots that can be bought today are in it. Screen joins once `waitlist` is removed in lib/product-data.ts,
+   Only pots that can be bought today are in it, without the custom size, which has no single size to list. Screen joins once `waitlist` is removed in lib/product-data.ts,
    and will need its own words below. The prices are the ones checkout charges. */
 export const dynamic = 'force-static';
 export const dynamicParams = false;
@@ -32,7 +32,7 @@ const cad = (cents: number) => `${(cents / 100).toFixed(2)} CAD`;
 export function GET(_req: Request, { params }: { params: { file: string } }) {
   const locale: Locale = params.file === 'google-fr.xml' ? 'fr' : 'en';
   const canada = siteConfig.commerce.shipping.find((s) => s.id === 'ca')!;
-  const items = product.variants.filter((v) => !v.waitlist).map((v) => {
+  const items = product.variants.filter((v) => !v.waitlist && v.id !== 'C').map((v) => {
     const copy = COPY[v.id]?.[locale];
     if (!copy) throw new Error(`No Google listing words for ${v.name}`);
     const tags: [string, string][] = [

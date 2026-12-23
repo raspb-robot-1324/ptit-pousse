@@ -26,7 +26,7 @@ export const homeFr: Record<string, string> = {
   buyNow: 'Acheter 19,99 $', set2: '2 pour 34,99 $', set3: '3 pour 44,99 $',
   teamH: '<span>Fait par</span> <span>11 élèves</span>',
   teamP: 'P’tit Pousse est notre entreprise étudiante, avec JA Québec. Nous concevons et fabriquons chaque pot à Montréal, et nous avons fait nos 14 premières ventes au Marché des fêtes.', teamA: 'Notre histoire',
-  q9: 'Quelle est sa taille, et quelles plantes conviennent ?', a9: 'Le Core fait 14,8 cm de large, 13,4 cm de profond et 12,7 cm de haut. L’ouverture fait 11,7 cm et la terre, environ 6 cm de profond. Il convient aux petites plantes à racines peu profondes, comme un jeune pothos ou un pépéromia.',
+  q9: 'Quelle est sa taille, et quelles plantes conviennent ?', a9: 'Le Core fait 14,8 cm de large, 13,4 cm de profond et 12,7 cm de haut. L’ouverture fait 11,7 cm et la terre, environ 6 cm de profond. Il convient aux petites plantes à racines peu profondes, comme un jeune pothos ou un pépéromia. Une autre taille ? Nous faisons des pots sur mesure de 10 à 22 cm de large, de 24,99 $ à 29,99 $.',
   buy: 'Ajouter au panier', wait: 'Liste d’attente',
   faqH: '<span>Avant</span> <span>d’acheter</span>',
   q1: 'Ai-je besoin des deux pots ?', a1: 'Non. Chaque pot fonctionne seul. Vous pourrez fixer un Screen à votre Core dès sa sortie.',
@@ -40,6 +40,6 @@ export const homeFr: Record<string, string> = {
   q8: 'En quoi est-ce éco-responsable ?', a8: 'Il est conçu pour durer sur un rebord, pas pour finir en plastique à usage unique. Comme membre Stripe Climate, nous versons 1 % de nos revenus à l’élimination permanente du carbone. <a href="https://climate.stripe.com/lPVNId">Voir notre engagement</a>',
   endLead: 'Les belles choses poussent lentement.',
   endP: 'Achetez un pot, mettez-y une plante, et voyez comment ça va.',
-  m1: 'Tout sur le Core', m2: 'Tout sur le Screen',
+  m1: 'Tout sur le Core', sz1: '<b>Ordinaire</b><span>14,8 cm</span>', sz2: '<b>Sur mesure</b><span>dès 24,99 $</span>', m2: 'Tout sur le Screen',
   f1: 'À propos', f2: 'Guides', f3: 'Presse et photos', f6: 'Retours', f7: 'Confidentialité', f4: 'Nous écrire', f5: 'Conçu et fabriqué à Montréal, Québec.',
 };

@@ -4,7 +4,7 @@ import { languageUrls, LAST_UPDATED } from '@/lib/seo';
 /* A plain route, not app/sitemap.ts: Next cannot build that one from a folder with an apostrophe in its name. */
 export const dynamic = 'force-static';
 
-const PATHS = ['/', '/shop/core/', '/shop/screen/', '/about/', '/guide/', ...v2Guides('en').map((g) => `/guide/${g.slug}/`), '/press/', '/waitlist/', '/returns/', '/privacy/'];
+const PATHS = ['/', '/shop/core/', '/shop/custom/', '/shop/screen/', '/about/', '/guide/', ...v2Guides('en').map((g) => `/guide/${g.slug}/`), '/press/', '/waitlist/', '/returns/', '/privacy/'];
 
 /** Every public page in both languages, each pointing to the other. */
 export function GET() {

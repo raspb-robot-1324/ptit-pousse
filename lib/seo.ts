@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { CUSTOM_EXTRA } from '@/lib/commerce/custom';
 import { product } from '@/lib/product-data';
 import { siteConfig } from '@/lib/site-config';
 import { LOCALE_HTML, type Locale } from '@/lib/i18n/ui';
@@ -14,7 +15,7 @@ export const SITE_NAME = "P'tit Pousse";
 export const SITE_NAME_ALIASES = ['P’tit Pousse', 'Ptit Pousse', 'ptit pousse', 'ptit-pousse'] as const;
 
 /** When the words on the site last changed. Used by the sitemap and the guides. */
-export const LAST_UPDATED = '2026-12-22';
+export const LAST_UPDATED = '2026-12-23';
 
 export const homeCopy: Record<Locale, { title: string; description: string }> = {
   en: {
@@ -115,18 +116,23 @@ export function organizationLd(locale: Locale) {
 
 const cm = (value: number) => ({ '@type': 'QuantitativeValue', value, unitCode: 'CMT' });
 
-export function productLd(variantId: 'A' | 'B', locale: Locale) {
+export function productLd(variantId: 'A' | 'B' | 'C', locale: Locale) {
   const v = product.variants.find((x) => x.id === variantId)!;
   const fr = locale === 'fr';
-  const core = variantId === 'A';
-  const path = core ? '/shop/core/' : '/shop/screen/';
+  const custom = variantId === 'C';
+  const core = variantId !== 'B';
+  const path = custom ? '/shop/custom/' : core ? '/shop/core/' : '/shop/screen/';
   const url = absoluteUrl(localePath(locale, path));
   const photos = core ? ['cut-core-shadow', 'cut-open', 'rim', 'sill'] : ['cut-screen-shadow', 'cut-duo', 'desk'];
   return {
     '@type': 'Product',
     '@id': `${url}#product`,
     name: `${SITE_NAME} ${v.name}`,
-    description: core
+    description: custom
+      ? fr
+        ? 'Pot auto-arrosant fait à la largeur de votre choix, de 10 à 22 cm, avec une base d’eau à visser et une mèche en coton. Imprimé après la commande.'
+        : 'Self-watering planter made in the width you choose, from 10 to 22 cm, with a screw-on water base and a cotton wick. Printed after you order.'
+      : core
       ? fr
         ? 'Pot auto-arrosant modulaire avec une base d’eau à visser et une mèche en coton. Un plein dure de 30 à 40 jours pour une plante ordinaire. Sans électronique.'
         : 'Modular self-watering planter with a screw-on water base and a cotton wick. One fill lasts an average plant 30 to 40 days. No electronics.'
@@ -140,17 +146,17 @@ export function productLd(variantId: 'A' | 'B', locale: Locale) {
     manufacturer: { '@id': ORG },
     image: photos.map((p) => absoluteUrl(`/photos/${p}.webp`)),
     material: 'PLA',
-    width: cm(14.8),
-    depth: cm(core ? 13.4 : 13.3),
-    height: cm(12.7),
+    ...(!custom && { width: cm(14.8), depth: cm(core ? 13.4 : 13.3), height: cm(12.7) }),
     countryOfOrigin: { '@type': 'Country', name: 'Canada' },
     offers: {
-      '@type': 'Offer',
+      '@type': custom ? 'AggregateOffer' : 'Offer',
       url,
       priceCurrency: siteConfig.commerce.currency,
-      price: (v.priceCents / 100).toFixed(2),
+      ...(custom
+        ? { lowPrice: (v.priceCents / 100).toFixed(2), highPrice: ((v.priceCents + CUSTOM_EXTRA.most) / 100).toFixed(2) }
+        : { price: (v.priceCents / 100).toFixed(2) }),
       itemCondition: 'https://schema.org/NewCondition',
-      availability: v.waitlist ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+      availability: v.waitlist ? 'https://schema.org/OutOfStock' : custom ? 'https://schema.org/MadeToOrder' : 'https://schema.org/InStock',
       seller: { '@id': ORG },
       ...(!v.waitlist && {
         hasMerchantReturnPolicy: {

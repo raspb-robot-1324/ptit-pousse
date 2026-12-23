@@ -18,6 +18,7 @@ const text = (html: string) => html.replace(/<a [^>]*>.*?<\/a>/g, '').replace(/<
 /** Text in attributes, which data-t does not reach. */
 const ATTRS_FR: [string, string][] = [
   ['aria-label="Open cart"', 'aria-label="Ouvrir le panier"'],
+  ['aria-label="Pot size"', 'aria-label="Taille du pot"'],
   ['aria-label="Number of pots"', 'aria-label="Nombre de pots"'],
   ['aria-label="Arrange your pots"', 'aria-label="Disposez vos pots"'],
   ['aria-label="What the display shows"', 'aria-label="Ce que montre l’écran"'],

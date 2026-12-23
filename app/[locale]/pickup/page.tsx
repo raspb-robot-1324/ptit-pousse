@@ -16,6 +16,8 @@ export default function PickupPage() {
   const payable = useMemo(() => lines.filter((l) => isPayableVariantId(l.variantId)), [lines]);
   const hasWaitlist = useMemo(() => lines.some((l) => isWaitlistVariantId(l.variantId)), [lines]);
 
+  const hasCustom = lines.some((l) => l.sizeCm);
+
   const today = getTorontoParts(new Date()).dateStr;
   const [date, setDate] = useState(today);
   const [slots, setSlots] = useState<string[]>([]);
@@ -24,9 +26,11 @@ export default function PickupPage() {
   const [waitlist, setWaitlist] = useState(emptyWaitlistForm);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [refresh, setRefresh] = useState(0);
 
   const onDateChange = useCallback((next: string) => {
     setDate(next);
+    setSlot(null);
     setError(null);
   }, []);
 
@@ -34,7 +38,8 @@ export default function PickupPage() {
     locale === 'fr'
       ? {
           title: ['Choisissez', 'une heure'],
-          lede: 'Le ramassage à Montréal est gratuit. Choisissez un jour et une heure, puis payez votre Core.',
+          lede: 'Le ramassage à Montréal est gratuit. Choisissez un jour et une heure, puis payez votre commande.',
+          customNote: 'Votre pot sur mesure doit d’abord être imprimé : les heures commencent dans 5 jours.',
           date: 'Date',
           time: 'Heure',
           none: 'Aucune heure libre ce jour-là. Essayez une autre date.',
@@ -53,7 +58,8 @@ export default function PickupPage() {
         }
       : {
           title: ['Pick', 'a time'],
-          lede: 'Pickup in Montréal is free. Choose a day and a time, then pay for your Core.',
+          lede: 'Pickup in Montréal is free. Choose a day and a time, then pay for your order.',
+          customNote: 'Your custom pot has to be printed first, so times start 5 days from now.',
           date: 'Date',
           time: 'Time',
           none: 'No times left that day. Try another date.',
@@ -85,6 +91,15 @@ export default function PickupPage() {
     return () => window.removeEventListener('pageshow', onShow);
   }, []);
 
+  // Hours can change in the admin while this page is open: load them again when the visitor comes back to it.
+  useEffect(() => {
+    const onShow = () => {
+      if (document.visibilityState === 'visible') setRefresh((n) => n + 1);
+    };
+    document.addEventListener('visibilitychange', onShow);
+    return () => document.removeEventListener('visibilitychange', onShow);
+  }, []);
+
   useEffect(() => {
     if (!hydrated) return;
     if (payable.length === 0 || shippingId !== 'mtl') {
@@ -93,14 +108,17 @@ export default function PickupPage() {
   }, [hydrated, payable.length, shippingId, locale]);
 
   useEffect(() => {
+    if (!hydrated) return;
     let cancelled = false;
     setLoadingSlots(true);
-    setSlot(null);
-    fetch(`/api/pickup/availability/?date=${encodeURIComponent(date)}`, { cache: 'no-store' })
+    fetch(`/api/pickup/availability/?date=${encodeURIComponent(date)}${hasCustom ? '&custom=1' : ''}`, { cache: 'no-store' })
       .then(async (res) => {
         const data = (await res.json()) as { slots?: string[]; error?: string };
         if (!res.ok) throw new Error(data.error ?? 'Could not load slots.');
-        if (!cancelled) setSlots(data.slots ?? []);
+        if (cancelled) return;
+        const free = data.slots ?? [];
+        setSlots(free);
+        setSlot((s) => (s && free.includes(s) ? s : null));
       })
       .catch((err) => {
         if (!cancelled) {
@@ -116,7 +134,7 @@ export default function PickupPage() {
     };
     // `copy` only changes with the locale, which reloads the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [date]);
+  }, [date, hydrated, hasCustom, refresh]);
 
   const onPay = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -132,7 +150,7 @@ export default function PickupPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          lines: lines.map((l) => ({ variantId: l.variantId, qty: l.qty })),
+          lines: lines.map((l) => ({ variantId: l.variantId, qty: l.qty, sizeCm: l.sizeCm })),
           shippingId,
           locale,
           pickupAt,
@@ -160,7 +178,7 @@ export default function PickupPage() {
       title={copy.title}
       aside={
         <form className="flow-form" onSubmit={onPay}>
-          <PickupCalendar locale={locale} value={date} onChange={onDateChange} label={copy.date} />
+          <PickupCalendar locale={locale} value={date} onChange={onDateChange} label={copy.date} custom={hasCustom} refresh={refresh} />
 
           <fieldset className="pp-slots">
             <legend>{copy.time}</legend>
@@ -202,6 +220,7 @@ export default function PickupPage() {
       }
     >
       <p>{copy.lede}</p>
+      {hasCustom && <p>{copy.customNote}</p>}
     </OrderPage>
   );
 }

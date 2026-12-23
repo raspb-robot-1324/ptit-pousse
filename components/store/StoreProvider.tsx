@@ -2,11 +2,12 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { lineCents } from '@/lib/commerce/bundles';
+import { isCustomSize } from '@/lib/commerce/custom';
 import { product } from '@/lib/product-data';
 import { siteConfig } from '@/lib/site-config';
 
 export interface CartLine {
-  /** `${variantId}:${finishId}` */
+  /** `${variantId}:${finishId}`. For a custom pot, finishId is its width. */
   key: string;
   variantId: string;
   variantName: string;
@@ -17,6 +18,8 @@ export interface CartLine {
   qty: number;
   /** Model key so the cart can draw the right module. */
   model: 'core' | 'tower' | 'screen';
+  /** Width in cm, for a custom pot (variant C). */
+  sizeCm?: number;
 }
 
 export interface StoreState {
@@ -59,13 +62,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             parsed.lines
               .filter(
                 (l) =>
-                  (l.variantId === 'A' || l.variantId === 'B') &&
-                  (l.sku === 'CORE' || l.sku === 'SCREEN' || l.sku === 'PP-A' || l.sku === 'PP-B'),
+                  l.variantId === 'C'
+                    ? isCustomSize(l.sizeCm)
+                    : (l.variantId === 'A' || l.variantId === 'B') &&
+                      (l.sku === 'CORE' || l.sku === 'SCREEN' || l.sku === 'PP-A' || l.sku === 'PP-B'),
               )
               // A saved cart may hold an old price; Stripe charges the current one.
               .map((l) => ({
                 ...l,
-                unitCents: product.variants.find((v) => v.id === l.variantId)?.priceCents ?? l.unitCents,
+                unitCents: l.sizeCm
+                  ? lineCents(l.variantId, 1, l.sizeCm)
+                  : product.variants.find((v) => v.id === l.variantId)?.priceCents ?? l.unitCents,
               })),
           );
         }
@@ -115,7 +122,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<StoreState>(() => {
     const count = lines.reduce((n, l) => n + l.qty, 0);
-    const subtotalCents = lines.reduce((n, l) => n + lineCents(l.variantId, l.qty), 0);
+    const subtotalCents = lines.reduce((n, l) => n + lineCents(l.variantId, l.qty, l.sizeCm), 0);
     const tier = siteConfig.commerce.shipping.find((s) => s.id === shippingId);
     const shippingCents = count === 0 ? 0 : (tier?.priceCents ?? 0);
     return {

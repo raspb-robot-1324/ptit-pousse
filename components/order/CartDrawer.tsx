@@ -3,9 +3,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useStore } from '@/components/store/StoreProvider';
-import { useUi, useLocale } from '@/lib/i18n/LocaleProvider';
+import { useProduct, useUi, useLocale } from '@/lib/i18n/LocaleProvider';
 import { siteConfig } from '@/lib/site-config';
 import { CORE_SETS, lineCents } from '@/lib/commerce/bundles';
+import { CUSTOM_MAKE_DAYS, customLabel } from '@/lib/commerce/custom';
 import { isPayableVariantId, isWaitlistVariantId } from '@/lib/commerce/variants';
 import WaitlistFields, { emptyWaitlistForm, type WaitlistFormState } from '@/components/store/WaitlistFields';
 import { CloseIcon } from '@/components/ui/Icons';
@@ -24,6 +25,7 @@ export default function CartDrawer() {
     lines, open, setOpen, remove, setQty, shippingId, setShippingId, count,
   } = useStore();
   const ui = useUi();
+  const catalog = useProduct();
   const { locale, formatMoney } = useLocale();
   const router = useRouter();
   const pathname = usePathname();
@@ -50,7 +52,7 @@ export default function CartDrawer() {
   const hasWaitlist = waitlistLines.length > 0;
   const hasPayable = payableLines.length > 0;
 
-  const payableSubtotal = payableLines.reduce((n, l) => n + lineCents(l.variantId, l.qty), 0);
+  const payableSubtotal = payableLines.reduce((n, l) => n + lineCents(l.variantId, l.qty, l.sizeCm), 0);
   const shippingCents = hasPayable
     ? (siteConfig.commerce.shipping.find((s) => s.id === shippingId)?.priceCents ?? 0)
     : 0;
@@ -70,7 +72,7 @@ export default function CartDrawer() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          lines: lines.map((l) => ({ variantId: l.variantId, qty: l.qty })),
+          lines: lines.map((l) => ({ variantId: l.variantId, qty: l.qty, sizeCm: l.sizeCm })),
           shippingId,
           locale,
           site: 'v2',
@@ -148,24 +150,27 @@ export default function CartDrawer() {
             <ul role="list">
               {lines.map((line) => {
                 const waitlisted = isWaitlistVariantId(line.variantId);
+                const name = catalog.variants.find((v) => v.id === line.variantId)?.name ?? line.variantName;
+                const label = line.sizeCm ? `${name}, ${customLabel(line.sizeCm, locale)}` : name;
                 return (
                   <li className="cart-line" key={line.key}>
                     <div className="cart-line-media">
                       <PotIcon screen={waitlisted} />
                     </div>
                     <div className="cart-line-copy">
-                      <h3>{line.variantName}</h3>
+                      <h3>{name}</h3>
                       <p className="sub">{line.finishName}</p>
-                      {!waitlisted && <p className="cart-deal">{deal(line.qty)}</p>}
-                      <div className="cart-qty" role="group" aria-label={line.variantName}>
+                      {line.variantId === 'A' && <p className="cart-deal">{deal(line.qty)}</p>}
+                      {line.sizeCm && <p className="cart-deal">{customLabel(line.sizeCm, locale)}. {locale === 'fr' ? `Prêt en ${CUSTOM_MAKE_DAYS} jours.` : `Ready in ${CUSTOM_MAKE_DAYS} days.`}</p>}
+                      <div className="cart-qty" role="group" aria-label={label}>
                         <button type="button" onClick={() => setQty(line.key, line.qty - 1)} disabled={line.qty <= 1} aria-label={ui.decreaseQty}>−</button>
                         <span>{line.qty}</span>
                         <button type="button" onClick={() => setQty(line.key, line.qty + 1)} disabled={line.qty >= 99} aria-label={ui.increaseQty}>+</button>
-                        <button type="button" onClick={() => remove(line.key)} className="cart-remove" aria-label={`${ui.remove} ${line.variantName}`}>{ui.remove}</button>
+                        <button type="button" onClick={() => remove(line.key)} className="cart-remove" aria-label={`${ui.remove} ${label}`}>{ui.remove}</button>
                       </div>
                     </div>
                     <span className="price">
-                      {waitlisted ? ui.waitlistBadge : money(lineCents(line.variantId, line.qty))}
+                      {waitlisted ? ui.waitlistBadge : money(lineCents(line.variantId, line.qty, line.sizeCm))}
                     </span>
                   </li>
                 );
