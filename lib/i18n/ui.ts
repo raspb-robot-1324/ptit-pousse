@@ -81,7 +81,7 @@ export const ui: Record<Locale, UiCopy> = {
     footerShop: 'Shop all',
     footerTop: 'Back to top',
     footerBlurb:
-      'An eco-friendly modular planter from Montréal, Québec. Fill the base. Let it grow.',
+      'An eco-friendly modular planter from Montréal, Québec. Just add water. Let it grow.',
     footerPhotoNote: 'Product photos show the modular planter assembled with a living plant.',
     footerRights: '©',
     footerMade: 'Designed in Montréal, Québec · eco-friendly',
@@ -126,7 +126,7 @@ export const ui: Record<Locale, UiCopy> = {
     footerShop: 'Tout voir',
     footerTop: 'Retour en haut',
     footerBlurb:
-      'Un pot de plantes modulaire éco-responsable de Montréal, Québec. Remplissez la base et laissez pousser.',
+      'Un pot de plantes modulaire éco-responsable de Montréal, Québec. Un peu d’eau. Ça pousse.',
     footerPhotoNote: 'Les photos produit montrent le pot modulaire assemblé avec une plante vivante.',
     footerRights: '©',
     footerMade: 'Conçu à Montréal, Québec · éco-responsable',

@@ -45,7 +45,7 @@ export default function BuyCustom() {
           <div><dt>{fr ? 'Ouverture' : 'Opening'}</dt><dd>{cm(d.opening)}</dd></div>
           <div><dt>{fr ? 'Hauteur' : 'Height'}</dt><dd>{cm(d.height)}</dd></div>
           <div><dt>{fr ? 'Terre' : 'Soil depth'}</dt><dd>≈ {cm(d.soil)}</dd></div>
-          <div><dt>{fr ? 'Eau' : 'Water'}</dt><dd>≈ {d.waterMl}{'\u00a0'}ml</dd></div>
+          <div><dt>{fr ? 'Eau dans la base' : 'Water in the base'}</dt><dd>≈ {d.waterMl}{'\u00a0'}ml</dd></div>
         </dl>
 
         <AddToCartButton variantId="C" sizeCm={width} />

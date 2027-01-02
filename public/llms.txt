@@ -1,6 +1,6 @@
 # P'tit Pousse
 
-> P'tit Pousse makes modular self-watering planters in Montréal, Québec. Each pot has a screw-on water base, and a cotton wick draws the water up to the roots. One fill lasts an average plant 30 to 40 days. It is a student company of 11, run with JA Québec. Core costs CAD $19.99 and is in stock. Screen, a pot with a small round display, is on a waitlist.
+> P'tit Pousse makes modular self-watering planters in Montréal, Québec. Each pot keeps water under the soil, and a cotton wick draws the water up to the roots. One fill lasts an average plant 30 to 40 days. It is a student company of 11, run with JA Québec. Core costs CAD $19.99 and is in stock. Screen, a pot with a small round display, is on a waitlist.
 
 The name is spelled P'tit Pousse, with an apostrophe after the P. People also write Ptit Pousse or ptit-pousse. It is not related to businesses called "Petit Pousse". The site is in English and French.
 
@@ -15,8 +15,8 @@ The name is spelled P'tit Pousse, with an apostrophe after the P. People also wr
 - Size: 14.8 cm wide, 13.4 cm deep, 12.7 cm tall
 - Opening: 11.7 cm across
 - Soil: about 6 cm deep, half a litre
-- Water: the base holds about 200 ml, 30 to 40 days per fill for an average plant
-- Filling: pour into a hole in the rim, or unscrew the base and fill it at the sink
+- Water: kept in the space under the soil, 30 to 40 days per fill for an average plant
+- Filling: pour into a hole in the rim, with the base screwed on. Filling only the base gives much less water
 - Suits small plants with shallow roots, such as a young pothos or a peperomia
 - Joining: side rails, side by side only. Pots do not stack, and each keeps its own water
 - Material: PLA, made in Montréal
@@ -39,7 +39,7 @@ The name is spelled P'tit Pousse, with an apostrophe after the P. People also wr
 
 ## Guides
 
-- [How to water with a wick](https://www.ptit-pousse.com/guide/watering-without-an-app/): what a wick does and two ways to fill the base
+- [How to water with a wick](https://www.ptit-pousse.com/guide/watering-without-an-app/): what a wick does and how to fill the pot
 - [Desk plants for small spaces](https://www.ptit-pousse.com/guide/desk-plants-small-spaces/): measuring, light and keeping water contained
 - [Modular planter or smart pot?](https://www.ptit-pousse.com/guide/modular-planter-vs-smart-pot/): a side-by-side comparison
 

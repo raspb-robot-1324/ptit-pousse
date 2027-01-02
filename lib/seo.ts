@@ -20,11 +20,11 @@ export const LAST_UPDATED = '2026-12-23';
 export const homeCopy: Record<Locale, { title: string; description: string }> = {
   en: {
     title: `${SITE_NAME} | Modular self-watering planter made in Montréal`,
-    description: 'A modular planter that waters an average plant for 30 to 40 days per fill, with a refillable base and a cotton wick. Made by 11 students in Montréal. From $19.99.',
+    description: 'A modular planter that waters an average plant for 30 to 40 days per fill, with its own water reserve and a cotton wick. Made by 11 students in Montréal. From $19.99.',
   },
   fr: {
     title: `${SITE_NAME} | Pot auto-arrosant modulaire fait à Montréal`,
-    description: 'Un pot modulaire qui arrose une plante ordinaire de 30 à 40 jours par plein, avec une base d’eau et une mèche en coton. Fait par 11 élèves à Montréal. Dès 19,99 $.',
+    description: 'Un pot modulaire qui arrose une plante ordinaire de 30 à 40 jours par plein, avec une réserve d’eau et une mèche en coton. Fait par 11 élèves à Montréal. Dès 19,99 $.',
   },
 };
 
@@ -99,7 +99,7 @@ export function organizationLd(locale: Locale) {
     '@id': ORG,
     name: SITE_NAME,
     alternateName: [...SITE_NAME_ALIASES],
-    slogan: fr ? 'Un peu d’eau. Ça pousse.' : 'Fill the base. Let it grow.',
+    slogan: fr ? 'Un peu d’eau. Ça pousse.' : 'Just add water. Let it grow.',
     description: fr
       ? 'Entreprise étudiante de 11 élèves, avec JA Québec, qui conçoit et fabrique des pots auto-arrosants modulaires à Montréal.'
       : 'A student company of 11, run with JA Québec, that designs and makes modular self-watering planters in Montréal.',

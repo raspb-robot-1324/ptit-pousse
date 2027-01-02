@@ -33,7 +33,7 @@ export default function AboutPage({ params }: Props) {
         <Photo name="desk" sizes="(min-width: 861px) 55vw, 100vw" alt={fr ? 'Un pot Screen souriant sur un bureau orange' : 'A smiling Screen pot on an orange desk'} />
         <div className="p-text">
           <Lines lines={fr ? ['Un peu de', 'compagnie'] : ['A little', 'company']} />
-          <p>{fr ? 'Chaque pot garde son eau dans une base à visser, et une mèche en coton la fait monter jusqu’aux racines. Un plein dure de 30 à 40 jours pour une plante ordinaire.' : 'Each pot keeps its water in a screw-on base, and a cotton wick draws it up to the roots. One fill lasts an average plant 30 to 40 days.'}</p>
+          <p>{fr ? 'Chaque pot garde son eau sous la terre, et une mèche en coton la fait monter jusqu’aux racines. Un plein dure de 30 à 40 jours pour une plante ordinaire.' : 'Each pot keeps its water under the soil, and a cotton wick draws it up to the roots. One fill lasts an average plant 30 to 40 days.'}</p>
           <p>{fr ? 'Les pots se relient côte à côte. Le Screen y ajoute un visage, et sa batterie reste au sec derrière la paroi avant.' : 'Pots join side by side. Screen adds a face, and its battery stays dry behind the front wall.'}</p>
         </div>
       </Band>

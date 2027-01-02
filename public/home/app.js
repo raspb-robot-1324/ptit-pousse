@@ -289,7 +289,7 @@ const others = [
   g => { place(g, leafGeometry(.12, .75, .4, .7), GREENS[0], 26, (o, i) => { o.rotation.set(-lerp(.45, 1.35, (i % 13) / 12), i * 2.39996, 0); o.scale.setScalar(rnd(2.1, 3)); }); }];
 const SNAKE = leafMat('#2f7d46', '#4fa35a', '#f2dc6b'), ROSE = leafMat('#7fd0a8', '#c4f0d6', '#ff9fb8');
 
-/* ───────── first pot: opened, filled, sliced and grown ───────── */
+/* ───────── first pot: sliced, filled through the rim and grown ───────── */
 const main = new THREE.Group(), upper = new THREE.Group(), base = new THREE.Group(); main.add(upper, base); scene.add(main);
 const plant = growPlant(15, i => .5 + i * 2.39996); upper.add(plant.group);
 const WY = 3.55, wickMats = [];
@@ -306,14 +306,16 @@ for (const s of [-1, 1]) mesh(upper, wickGeometry(s), wickMat);
 const rootMat = new THREE.MeshStandardMaterial({ color: '#f0d9b0', roughness: .8 });
 for (let i = 0; i < 11; i++) { const x = lerp(-1.75, 1.75, i / 10) * rnd(.85, 1.1), y = rnd(2.8, 3.35); mesh(upper, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(x * .06, SOIL + .12, .02), new THREE.Vector3(x * .35, lerp(SOIL, y, .3), .02), new THREE.Vector3(x * .7 + rnd(-.1, .1), lerp(SOIL, y, .62), .02), new THREE.Vector3(x, y, .02)]), 24, .034, 6), rootMat, [0, 0, 0], false); }
 
-/* water in the base, the pour, and drops that climb */
+/* water under the soil, the pour, and drops that climb */
 /* the water also reaches into the base: its floor is at .096 and its wall runs from 2.0 to 2.3 */
-const LMIN = .1, LMAX = .98, WR = 2.15, BED = .05;
+/* above the base the reservoir is as wide as the pot, a hexagon up to the soil floor at 2.44 */
+const LMIN = .1, LMAX = 2.3, WR = 2.15, BED = .05, STEP = 1.28, HEX = 2.9;
 /* only its surface is drawn; the solid below just shapes the cut, because its sides are buried in the base */
 const body = new THREE.Group(); body.position.y = BED; base.add(body); capped({ geometry: new THREE.CylinderGeometry(WR, WR, 1, 64, 1).translate(0, .5, 0) }, C.water, 2, body);
+const upperBody = new THREE.Group(); upperBody.position.y = STEP; base.add(upperBody); capped({ geometry: new THREE.CylinderGeometry(HEX, HEX, 1, 6, 1).rotateY(Math.PI / 2).translate(0, .5, 0) }, C.water, 2, upperBody);
 const skin = (() => { const R = 16, A = 64, pos = [0, 0, 0], idx = []; for (let j = 1; j <= R; j++) for (let i = 0; i < A; i++) pos.push(Math.cos(i / A * TAU) * j / R * WR, 0, Math.sin(i / A * TAU) * j / R * WR); for (let i = 0; i < A; i++) idx.push(0, 1 + (i + 1) % A, 1 + i); for (let j = 0; j < R - 1; j++) for (let i = 0; i < A; i++) { const a = 1 + j * A + i, b = 1 + j * A + (i + 1) % A; idx.push(a, b, a + A, b, b + A, a + A); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return mesh(base, g, waterMat, [0, 0, 0], false); })();
-const JA = 14, JL = 46, jet = mesh(base, new THREE.CylinderGeometry(1, 1, 1, JA, JL, true), jetMat, [0, 0, 0], false), jetY = Float32Array.from({ length: jet.geometry.attributes.position.count }, (_, i) => jet.geometry.attributes.position.getY(i) + .5), jetA = Float32Array.from(jetY, (_, i) => Math.atan2(jet.geometry.attributes.position.getZ(i), jet.geometry.attributes.position.getX(i))); jet.frustumCulled = false;
-const BALL = new THREE.SphereGeometry(1, 14, 10), splash = new THREE.InstancedMesh(BALL, jetMat, 26); splash.frustumCulled = false; base.add(splash);
+const wideSkin = mesh(base, new THREE.CircleGeometry(HEX, 6).rotateX(-Math.PI / 2), waterMat, [0, 0, 0], false);
+const BALL = new THREE.SphereGeometry(1, 14, 10);
 /* the CAD has an open channel in the left and right corners: rim, inside of the wall, under the soil floor, base */
 const HOLE = 2.6, chute = new THREE.CatmullRomCurve3([[HOLE, 17], [HOLE, 12], [HOLE, 7], [HOLE, 3], [HOLE, 1.95], [HOLE - .1, 1.55], [2.3, 1.47], [1.95, 1.43], [1.7, 1.2], [1.62, .6], [1.62, .1]].map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal').getSpacedPoints(400);
 const PA = 10, PL = 90, rill = mesh(main, new THREE.CylinderGeometry(1, 1, 1, PA, PL, true), jetMat, [0, 0, 0], false); rill.frustumCulled = false; rill.visible = false;
@@ -343,19 +345,19 @@ const slots = cells.slice(1).map((c, i) => { const g = new THREE.Group(), flora 
 /* fm, fs: where the two pots stand across the screen, as a fraction of its width. 9 is far off stage. */
 const wide = [
   { p: [-6, 9.5, 25], t: [0, 3.55, 0], sy: -.045, ry: .45, fm: .5, fs: 9, leaves: 4, shadow: .26 },
-  { p: [0, 13, 25.5], t: [0, 3.5, 0], sx: .205, sy: .03, open: 1, fm: .5, fs: 9, leaves: 4, shadow: .2 },
+  { p: [0, 8.6, 22], t: [0, 4, 0], sx: .19, cut: 1, fm: .5, fs: 9, leaves: 4, shadow: .2 },
   { p: [0, 5.6, 19.5], t: [0, 3.55, 0], sx: .15, cut: 1, fm: .5, fs: 9, leaves: 9, shadow: .16 },
   { p: [0, 24, 28.5], t: [0, 1.9, .4], sx: .225, sy: .02, row: 1, fm: .5, fs: 9, leaves: 9, shadow: .22 },
   { p: [-3.9, 4.9, 15.5], t: [0, 3.7, 1], sx: .23, sy: .04, fm: -4, fs: .5, leaves: 9, shadow: .2 },
   { p: [0, 9, 29], t: [0, 3.6, 0], sy: .09, ry: .5, rs: -.22, fm: .365, fs: .845, leaves: 9, shadow: .2 },
   { p: [-6, 9.5, 27], t: [0, 4.15, 0], sy: -.05, ry: .45, fm: .5, fs: 9, leaves: 15, shadow: .3 }];
 const tall = [
-  { p: [-7.4, 13, 35], t: [0, 3.4, 0], sy: -.045 }, { p: [0, 19, 38], t: [0, 3.5, 0], sy: -.15 }, { p: [0, 6.5, 28], t: [0, 3.4, 0], sy: -.15 },
+  { p: [-7.4, 13, 35], t: [0, 3.4, 0], sy: -.045 }, { p: [0, 10.5, 31], t: [0, 3.6, 0], sy: -.15 }, { p: [0, 6.5, 28], t: [0, 3.4, 0], sy: -.15 },
   { p: [0, 46, 51.5], t: [0, 1.5, .4], sx: 0, sy: -.315 }, { p: [-6, 8.3, 34.5], t: [0, 4.2, 1], sy: -.255 }, { p: [0, 13.2, 51], t: [0, 3.6, 0], sy: -.17, fm: .26, fs: .74 }, { p: [-7, 12.5, 37], t: [0, 3.9, 0], sy: -.03 }].map((k, i) => ({ ...wide[i], sx: 0, ...k }));
 /* step back when more pots join, so none is cut off */
 function frameOffer() { const w = [1, 1.25, 1.32][pick - 1], h = [1.22, 1.6, 1.75][pick - 1]; Object.assign(wide[0], { p: [-6 * w, 9.5 * w, 25 * w], sx: [0, .04, 0][pick - 1], sy: -.06 }); Object.assign(tall[0], { p: [-7.4 * h, 13 * h, 35 * h], sx: [0, .06, 0][pick - 1], sy: -.14 }); }
 frameOffer();
-const KEYS = ['sx', 'sy', 'ry', 'rs', 'open', 'cut', 'row', 'fm', 'fs', 'leaves', 'shadow'], goal = { p: new THREE.Vector3(), t: new THREE.Vector3() }, view = { p: new THREE.Vector3(), t: new THREE.Vector3(), ready: false }, va = new THREE.Vector3(), vb = new THREE.Vector3();
+const KEYS = ['sx', 'sy', 'ry', 'rs', 'cut', 'row', 'fm', 'fs', 'leaves', 'shadow'], goal = { p: new THREE.Vector3(), t: new THREE.Vector3() }, view = { p: new THREE.Vector3(), t: new THREE.Vector3(), ready: false }, va = new THREE.Vector3(), vb = new THREE.Vector3();
 let W = 1, H = 1, top = [], bottom = [], chapter = 0, inside = 0, glue = 0, half = 0;
 function layout() {
   W = innerWidth; H = innerHeight; renderer.setSize(W, H, false); camera.aspect = W / H;
@@ -403,25 +405,17 @@ function tick(dt, time) {
   main.position.x = spot(view.fm); star.position.x = spot(view.fs); main.visible = Math.abs(main.position.x) < across; star.visible = Math.abs(star.position.x) < across;
   main.rotation.y = view.ry; star.rotation.y = view.rs; shade.material.opacity = view.shadow * land;
 
-  /* unscrew, part, and come back together */
-  const o = view.open, turn = smooth(0, .5, o), split = smooth(.35, 1, o);
-  base.rotation.y = -turn * TAU * 5 / 6; base.position.set(-split * 2.5, 0, split * 1.4); upper.position.set(split * 2.35, turn * .7 + split * 1.35 + (1 - land) * 9, -split * 1.6); upper.rotation.z = -split * .13;
+  upper.position.y = (1 - land) * 9;
   const sliced = view.cut >= .01; caps.visible = sliced; for (const m of marks) m.visible = sliced; cut.constant = view.cut < .01 ? 60 : lerp(3.2, .001, smooth(.05, .95, view.cut)); caps.position.z = cut.constant; lip.constant = cut.constant + .025;
 
-  /* pour, then fill */
-  const here = chapter < 1 ? 0 : chapter >= 2 ? 1 : inside, pour = chapter >= 1 && chapter < 2 ? 1 : 0, head = smooth(.0, .12, here) * pour, tail = smooth(.68, .84, here) * pour;
-  let level = lerp(LMIN, LMAX, clamp((here - .1) / .62)); const topped = chapter >= 2 && chapter < 3 ? smooth(.64, .86, inside) : 1; if (chapter >= 2) level = LMAX - smooth(.08, .56, inside) * .6 * (1 - topped);
-  body.scale.y = level - BED; body.visible = skin.visible = level > LMIN + .004; skin.position.y = level;
-  const busy = head * (1 - tail), S0 = skin.geometry.attributes.position; if (view.open > .02) { for (let i = 0; i < S0.count; i++) { const r = Math.hypot(S0.getX(i), S0.getZ(i)); S0.setY(i, calm ? 0 : busy * .075 * Math.sin(r * 8 - time * 13) * Math.exp(-r * .8)); } S0.needsUpdate = true; skin.geometry.computeVertexNormals(); }
-  const hi = lerp(17, level, tail), lo = lerp(17, level - .05, head); jet.visible = splash.visible = !!pour && hi - lo > .05;
-  if (jet.visible) {
-    const P = jet.geometry.attributes.position; for (let i = 0; i < P.count; i++) { const y = lerp(lo, hi, jetY[i]), a = jetA[i], w = calm ? 0 : 1, r = .27 + .035 * Math.sin(y * 2.4 + time * 15 * w) + .03 * Math.sin(a * 3 + y * 1.8 + time * 9 * w) + .16 * smooth(level + .5, level, y); P.setXYZ(i, Math.cos(a) * r + Math.sin(y * .7 + time * 4 * w) * .05, y, Math.sin(a) * r); }
-    P.needsUpdate = true; jet.geometry.computeVertexNormals();
-    for (let i = 0; i < 26; i++) { const q = (time * 1.7 + i * .618) % 1, a = i * 2.4 + Math.floor(time * 1.7 + i * .618) * 1.3, r = .3 + q * (.6 + (i % 5) * .13); obj.position.set(Math.cos(a) * r, level + q * (1 - q) * (2.4 + (i % 4) * .7), Math.sin(a) * r); obj.scale.setScalar(busy > .5 && !calm ? .075 * (1 - q) + .012 : 0); obj.updateMatrix(); splash.setMatrixAt(i, obj.matrix); } splash.instanceMatrix.needsUpdate = true;
-    if (busy > .5 && time > nextDrip) { drip(.7); nextDrip = time + rnd(.07, .2); }
-  }
+  /* pour into the rim: the water runs down the wall and fills everything under the soil */
+  const here = chapter < 1 ? 0 : chapter >= 2 ? 1 : inside, pouring = chapter >= 1 && chapter < 2, head = smooth(.02, .16, here), tail = smooth(.74, .9, here);
+  let level = lerp(LMIN, LMAX, clamp((here - .14) / .64)); const topped = chapter >= 2 && chapter < 3 ? smooth(.64, .86, inside) : 1; if (chapter >= 2) level = LMAX - smooth(.08, .56, inside) * 1.5 * (1 - topped);
+  const high = level > STEP + .01; body.scale.y = Math.min(level, STEP + .02) - BED; body.visible = level > LMIN + .004; upperBody.visible = high; upperBody.scale.y = Math.max(.01, level - STEP);
+  skin.visible = body.visible && !high; wideSkin.visible = high; skin.position.y = wideSkin.position.y = level;
+  if (pouring) { pourInside(tail, head, level, time); if (rill.visible && time > nextDrip) { drip(.6); nextDrip = time + rnd(.07, .2); } }
 
-  if (chapter >= 2 && chapter < 3) { pourInside(smooth(.8, .92, inside), smooth(.54, .66, inside), level, time); if (rill.visible && inside > .64 && time > nextDrip) { drip(.5); nextDrip = time + rnd(.08, .22); } } else rill.visible = false;
+  if (chapter >= 2 && chapter < 3) { pourInside(smooth(.8, .92, inside), smooth(.54, .66, inside), level, time); if (rill.visible && inside > .64 && time > nextDrip) { drip(.5); nextDrip = time + rnd(.08, .22); } } else if (!pouring) rill.visible = false;
 
   /* up the wick, through the soil, into the plant */
   const climb = chapter < 2 ? 0 : chapter >= 3 ? 1 : smooth(.0, .5, inside); wet.value = lerp(.1, WY + .3, smooth(0, .75, climb)); climbers.visible = view.cut > .5 && climb > .01;

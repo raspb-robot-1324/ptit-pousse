@@ -31,7 +31,7 @@ const en: V2Guide[] = [
     photo: 'sill',
     photoAlt: 'Two P’tit Pousse pots on a sunny windowsill, one with a smiling display and one with tulips',
     title: 'How to water with a wick',
-    description: 'Fill the base, and cotton rope carries the water up to the roots. No sensor, no schedule.',
+    description: 'Pour water in at the rim, and cotton rope carries the water up to the roots. No sensor, no schedule.',
     intro: [
       'Most “smart” plant products treat forgetting as a software problem. That works until the sensor drifts, the battery dies midweek, or you mute the alerts.',
       'There is a simpler way. Keep water under the plant and let a cotton wick move it.',
@@ -40,18 +40,18 @@ const en: V2Guide[] = [
       {
         heading: 'What a wick does',
         paragraphs: [
-          'Cotton rope runs through holes in the pot’s floor, from the water in the base up into the soil. The rope pulls water upward the way a paper towel does. This is called capillary action.',
+          'Cotton rope runs through holes in the pot’s floor, from the water below up into the soil. The rope pulls water upward the way a paper towel does. This is called capillary action.',
           'There is nothing to calibrate and nothing to update. Each pot keeps its own water, even when several are joined.',
         ],
         photo: 'cut-open',
         photoAlt: 'The pot lifted off its base, with two cotton wicks hanging below it',
       },
       {
-        heading: 'Two ways to fill it',
-        paragraphs: ['One fill lasts an average plant 30 to 40 days. When it runs low, pick whichever is easier:'],
+        heading: 'How to fill it',
+        paragraphs: ['One fill lasts an average plant 30 to 40 days. When it runs low:'],
         list: [
-          'Pour water into one of the holes in the rim. It runs down inside the wall to the base.',
-          'Unscrew the base, fill it at the sink and screw it back on. The plant and soil stay in the pot.',
+          'Pour water into one of the holes in the rim. It runs down inside the wall and fills the space under the soil.',
+          'Keep the base screwed on. Filling only the base gives your plant much less water.',
         ],
         photo: 'rim',
         photoAlt: 'Water pouring into the hole in the corner of the pot’s rim',
@@ -66,13 +66,13 @@ const en: V2Guide[] = [
       {
         heading: 'Finding your rhythm',
         paragraphs: [
-          'How long a full base lasts depends on your plant and your light. Check it now and then for the first two or three fills, and you will know when to top it up.',
+          'How long a fill lasts depends on your plant and your light. Check it now and then for the first two or three fills, and you will know when to top it up.',
           'If you have a Screen, its app uses Bluetooth and Wi-Fi for faces, time, weather and AI chat. The wick keeps watering when you are offline.',
         ],
       },
     ],
     faq: [
-      { q: 'Do joined pots share water?', a: 'No. Each pot has its own base and its own wick. The rails only hold the pots together.' },
+      { q: 'Do joined pots share water?', a: 'No. Each pot has its own water and its own wick. The rails only hold the pots together.' },
       { q: 'Is this a moisture sensor pot?', a: 'No. There is no probe in the soil and no timer. Water moves up the cotton by itself.' },
     ],
   },
@@ -106,9 +106,9 @@ const en: V2Guide[] = [
       },
       {
         heading: 'Keep the water contained',
-        paragraphs: ['In a rented room, a leaking saucer is a real problem. Here the water stays in a screw-on base under the pot.'],
+        paragraphs: ['In a rented room, a leaking saucer is a real problem. Here the water stays inside the pot, under the soil.'],
         list: [
-          'Pour into a rim hole, or unscrew the base and fill it at the sink.',
+          'Pour into a rim hole, with the base screwed on.',
           'One fill lasts an average plant 30 to 40 days.',
           'Pots join side by side. They never stack.',
         ],
@@ -178,7 +178,7 @@ const fr: V2Guide[] = [
     ...en[0],
     photoAlt: 'Deux pots P’tit Pousse sur un rebord de fenêtre ensoleillé, l’un souriant, l’autre garni de tulipes',
     title: 'Arroser avec une mèche',
-    description: 'Remplissez la base et une corde de coton amène l’eau aux racines. Sans capteur ni horaire.',
+    description: 'Versez l’eau dans le rebord et une corde de coton amène l’eau aux racines. Sans capteur ni horaire.',
     intro: [
       'La plupart des produits « intelligents » pour plantes règlent l’oubli avec un logiciel. Ça marche jusqu’à ce que le capteur dérive, que la pile lâche en pleine semaine ou que vous coupiez les alertes.',
       'Il y a plus simple. Gardez de l’eau sous la plante et laissez une mèche en coton la faire monter.',
@@ -187,18 +187,18 @@ const fr: V2Guide[] = [
       {
         heading: 'Ce que fait la mèche',
         paragraphs: [
-          'Une corde de coton passe par des trous au fond du pot, de l’eau de la base jusqu’à la terre. Elle tire l’eau vers le haut, comme un essuie-tout. C’est la capillarité.',
+          'Une corde de coton passe par des trous au fond du pot, de l’eau du dessous jusqu’à la terre. Elle tire l’eau vers le haut, comme un essuie-tout. C’est la capillarité.',
           'Rien à calibrer, rien à mettre à jour. Chaque pot garde sa propre eau, même quand plusieurs sont reliés.',
         ],
         photo: 'cut-open',
         photoAlt: 'Le pot soulevé au-dessus de sa base, avec deux mèches en coton qui dépassent',
       },
       {
-        heading: 'Deux façons de remplir',
-        paragraphs: ['Un plein dure de 30 à 40 jours pour une plante ordinaire. Quand le niveau baisse, choisissez le plus simple :'],
+        heading: 'Comment le remplir',
+        paragraphs: ['Un plein dure de 30 à 40 jours pour une plante ordinaire. Quand le niveau baisse :'],
         list: [
-          'Versez l’eau dans un des trous du rebord. Elle descend dans la paroi jusqu’à la base.',
-          'Dévissez la base, remplissez-la au robinet et revissez-la. La plante et la terre restent dans le pot.',
+          'Versez l’eau dans un des trous du rebord. Elle descend dans la paroi et remplit l’espace sous la terre.',
+          'Gardez la base vissée. Si vous remplissez seulement la base, votre plante a beaucoup moins d’eau.',
         ],
         photo: 'rim',
         photoAlt: 'De l’eau versée dans le trou au coin du rebord du pot',
@@ -219,7 +219,7 @@ const fr: V2Guide[] = [
       },
     ],
     faq: [
-      { q: 'Les pots reliés partagent-ils leur eau ?', a: 'Non. Chaque pot a sa base et sa mèche. Les rails servent seulement à tenir les pots ensemble.' },
+      { q: 'Les pots reliés partagent-ils leur eau ?', a: 'Non. Chaque pot a son eau et sa mèche. Les rails servent seulement à tenir les pots ensemble.' },
       { q: 'Est-ce un pot à capteur d’humidité ?', a: 'Non. Il n’y a ni sonde dans la terre ni minuterie. L’eau monte toute seule dans le coton.' },
     ],
   },
@@ -251,9 +251,9 @@ const fr: V2Guide[] = [
       },
       {
         heading: 'Gardez l’eau au bon endroit',
-        paragraphs: ['En appartement, une soucoupe qui coule est un vrai problème. Ici, l’eau reste dans une base vissée sous le pot.'],
+        paragraphs: ['En appartement, une soucoupe qui coule est un vrai problème. Ici, l’eau reste dans le pot, sous la terre.'],
         list: [
-          'Versez dans un trou du rebord, ou dévissez la base et remplissez-la au robinet.',
+          'Versez dans un trou du rebord, avec la base vissée.',
           'Un plein dure de 30 à 40 jours pour une plante ordinaire.',
           'Les pots se relient côte à côte. Ils ne s’empilent pas.',
         ],

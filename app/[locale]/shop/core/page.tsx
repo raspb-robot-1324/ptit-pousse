@@ -12,8 +12,8 @@ type Props = { params: { locale: Locale } };
 
 export function generateMetadata({ params: { locale } }: Props): Metadata {
   const copy = locale === 'fr'
-    ? { title: 'Core, un pot auto-arrosant à 19,99 $', description: 'Un pot modulaire avec une base d’eau à visser et une mèche en coton. De 30 à 40 jours d’eau pour une plante ordinaire. Fait à Montréal, livré au Canada et aux États-Unis.' }
-    : { title: 'Core, a self-watering planter for $19.99', description: 'A modular planter with a screw-on water base and a cotton wick. 30 to 40 days of water for an average plant. Made in Montréal, ships to Canada and the US.' };
+    ? { title: 'Core, un pot auto-arrosant à 19,99 $', description: 'Un pot modulaire avec une réserve d’eau et une mèche en coton. De 30 à 40 jours d’eau pour une plante ordinaire. Fait à Montréal, livré au Canada et aux États-Unis.' }
+    : { title: 'Core, a self-watering planter for $19.99', description: 'A modular planter with its own water reserve and a cotton wick. 30 to 40 days of water for an average plant. Made in Montréal, ships to Canada and the US.' };
   return buildPageMetadata({ ...copy, locale, path: '/shop/core/', image: 'core' });
 }
 
@@ -21,8 +21,8 @@ export default function CorePage({ params }: Props) {
   const { locale } = params;
   const fr = locale === 'fr';
   const specs = fr
-    ? [['Taille', '14,8 cm de large, 13,4 cm de profond et 12,7 cm de haut'], ['Ouverture', '11,7 cm'], ['Terre', 'Environ 6 cm de profond, un demi-litre'], ['Eau', 'Base d’environ 200 ml. De 30 à 40 jours par plein, pour une plante ordinaire'], ['Remplissage', 'Par le rebord ou base à visser'], ['Arrosage', 'Mèche en coton'], ['Assemblage', 'Rails latéraux, côte à côte'], ['Matière', 'PLA éco-responsable'], ['Fabrication', 'Montréal, Québec']]
-    : [['Size', '14.8 cm wide, 13.4 cm deep and 12.7 cm tall'], ['Opening', '11.7 cm across'], ['Soil', 'About 6 cm deep, half a litre'], ['Water', 'The base holds about 200 ml. 30 to 40 days per fill, for an average plant'], ['Filling', 'Through the rim, or screw-on base'], ['Watering', 'Cotton wick'], ['Joining', 'Side rails, side by side'], ['Material', 'Eco-friendly PLA'], ['Made in', 'Montréal, Québec']];
+    ? [['Taille', '14,8 cm de large, 13,4 cm de profond et 12,7 cm de haut'], ['Ouverture', '11,7 cm'], ['Terre', 'Environ 6 cm de profond, un demi-litre'], ['Eau', 'Réserve sous la terre. De 30 à 40 jours par plein, pour une plante ordinaire'], ['Remplissage', 'Par le rebord, base vissée'], ['Arrosage', 'Mèche en coton'], ['Assemblage', 'Rails latéraux, côte à côte'], ['Matière', 'PLA éco-responsable'], ['Fabrication', 'Montréal, Québec']]
+    : [['Size', '14.8 cm wide, 13.4 cm deep and 12.7 cm tall'], ['Opening', '11.7 cm across'], ['Soil', 'About 6 cm deep, half a litre'], ['Water', 'Reserve under the soil. 30 to 40 days per fill, for an average plant'], ['Filling', 'Through the rim, with the base on'], ['Watering', 'Cotton wick'], ['Joining', 'Side rails, side by side'], ['Material', 'Eco-friendly PLA'], ['Made in', 'Montréal, Québec']];
   const questions = fr
     ? [
         { q: 'Quelles plantes conviennent ?', a: 'De petites plantes aux racines peu profondes, comme un jeune pothos ou un pépéromia. La terre fait environ 6 cm de profond et l’ouverture, 11,7 cm.' },
@@ -62,8 +62,8 @@ export default function CorePage({ params }: Props) {
         <Photo name="rim" sizes="(min-width: 861px) 55vw, 100vw" alt={fr ? 'De l’eau versée dans un trou du rebord' : 'Water pouring into a hole in the rim'} />
         <div className="p-text">
           <Lines lines={fr ? ['Versez dans', 'le rebord'] : ['Pour it in', 'at the rim']} />
-          <p>{fr ? 'L’eau descend dans la paroi jusqu’à la base, sous la terre. La mèche en coton la remonte ensuite vers les racines.' : 'Water runs down inside the wall to the base, under the soil. The cotton wick then draws it back up to the roots.'}</p>
-          <p>{fr ? 'Vous préférez le robinet ? Dévissez la base, remplissez-la et revissez-la.' : 'Prefer the sink? Unscrew the base, fill it and screw it back on.'}</p>
+          <p>{fr ? 'L’eau descend dans la paroi et remplit l’espace sous la terre. La mèche en coton la remonte ensuite vers les racines.' : 'Water runs down inside the wall and fills the space under the soil. The cotton wick then draws it back up to the roots.'}</p>
+          <p>{fr ? 'Gardez la base vissée. Si vous remplissez seulement la base, votre plante a beaucoup moins d’eau.' : 'Keep the base screwed on. Filling only the base gives your plant much less water.'}</p>
         </div>
       </Band>
 
